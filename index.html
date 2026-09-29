@@ -668,6 +668,181 @@
         </div>
     </template>
 
+    <!-- View: Guru Inval (Guru Pengganti) -->
+    <template id="view-inval">
+        <div class="fade-in max-w-5xl mx-auto pb-16">
+            <!-- Header Bar -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-3">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="window.navigate('dashboard')" class="w-10 h-10 shrink-0 rounded-full bg-white shadow-sm border border-gray-200 flex items-center justify-center text-gray-600 hover:text-amber-600 hover:border-amber-600 transition cursor-pointer">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-2">
+                            <i class="fa-solid fa-user-clock text-amber-600"></i> Guru Inval (Guru Pengganti)
+                        </h2>
+                        <p class="text-xs md:text-sm text-gray-500 mt-0.5">Penugasan guru pengganti dan pengisian presensi & kepribadian kelas</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Identitas Guru Inval (Guru Login) -->
+            <div class="bg-gradient-to-r from-amber-500 to-amber-700 rounded-2xl p-4 sm:p-5 text-white shadow-md mb-6 relative overflow-hidden">
+                <div class="flex items-center gap-4 relative z-10">
+                    <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl text-white shrink-0">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-amber-100">Guru Inval Siap Bertugas</span>
+                            <span class="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Aktif</span>
+                        </div>
+                        <h3 class="text-lg font-bold" id="inval-teacher-name">-</h3>
+                        <p class="text-xs text-amber-100 mt-0.5" id="inval-teacher-info">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Step 1: Pemilihan Kelas & Guru/Mapel yang Digantikan -->
+            <div id="inval-setup-container" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 md:p-6 mb-6">
+                <h3 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-amber-600"></i> Pilih Kelas & Guru yang Digantikan
+                </h3>
+                <form id="form-inval-setup" onsubmit="window.submitReadyInval(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">1. Pilih Kelas / Rombel</label>
+                            <select id="inval-select-class" onchange="window.onInvalClassChange()" required class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-amber-500 transition cursor-pointer">
+                                <option value="">-- Pilih Rombel --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">2. Pilih Jadwal & Guru yang Digantikan</label>
+                            <select id="inval-select-schedule" required class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-amber-500 transition cursor-pointer">
+                                <option value="">-- Pilih Kelas Terlebih Dahulu --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">3. Status Guru yang Digantikan</label>
+                            <select id="inval-select-status" required class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-amber-500 transition cursor-pointer font-medium">
+                                <option value="Sakit">Sakit</option>
+                                <option value="Izin">Izin</option>
+                                <option value="Alpa">Alpa</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit" id="btn-siap-inval" class="w-full sm:w-auto px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-semibold transition shadow-md shadow-amber-500/20 active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-user-check"></i>
+                            <span>Siap Inval Sekarang</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Area Step 2: Workspace Input Absensi & Kepribadian Siswa (Muncul setelah Siap Inval) -->
+            <div id="inval-active-workspace" class="hidden flex-col gap-4">
+                <!-- Info Penugasan Inval Berjalan -->
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-amber-800" id="inval-current-task-title">-</div>
+                            <div class="text-[11px] text-amber-700 mt-0.5" id="inval-current-task-detail">-</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="window.cancelActiveInval()" class="px-3.5 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Ganti Penugasan
+                    </button>
+                </div>
+
+                <!-- Tabs: Absensi Siswa & Kepribadian Siswa -->
+                <div class="flex w-full bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200">
+                    <button type="button" id="tab-inval-att" onclick="window.switchInvalWorkspaceTab('att')" class="flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-amber-600 text-amber-600 bg-amber-50/30 text-center cursor-pointer">
+                        <i class="fa-solid fa-clipboard-user mr-1.5"></i> Absensi Siswa
+                    </button>
+                    <button type="button" id="tab-inval-pers" onclick="window.switchInvalWorkspaceTab('pers')" class="flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 text-center cursor-pointer">
+                        <i class="fa-solid fa-star mr-1.5"></i> Kepribadian Siswa
+                    </button>
+                </div>
+
+                <!-- Kontainer Input Absensi Siswa -->
+                <div id="inval-attendance-container" class="space-y-3">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-user text-amber-600"></i>
+                                <span>Presensi Siswa</span>
+                            </h4>
+                            <p class="text-xs text-gray-500 mt-0.5" id="inval-att-subtitle">Pencatatan presensi siswa rombel ini</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                            <button type="button" onclick="window.openInvalManualAttendanceModal()" class="flex-1 sm:flex-none px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>Absen Manual</span>
+                            </button>
+                            <button type="button" onclick="window.openBarcodeScanner('inval')" class="flex-1 sm:flex-none px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-qrcode"></i>
+                                <span>Scan Barcode</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Rekap Singkat Kehadiran Inval -->
+                    <div class="grid grid-cols-4 gap-2 sm:gap-3" id="inval-att-counts">
+                        <div class="bg-white border border-emerald-100 p-2.5 sm:p-3 rounded-xl shadow-xs flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0">H</div>
+                            <div>
+                                <div class="text-[10px] text-gray-500 uppercase font-semibold">Hadir</div>
+                                <div class="text-sm sm:text-base font-bold text-emerald-700" id="inval-count-h">0</div>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-blue-100 p-2.5 sm:p-3 rounded-xl shadow-xs flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0">S</div>
+                            <div>
+                                <div class="text-[10px] text-gray-500 uppercase font-semibold">Sakit</div>
+                                <div class="text-sm sm:text-base font-bold text-blue-700" id="inval-count-s">0</div>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-amber-100 p-2.5 sm:p-3 rounded-xl shadow-xs flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs shrink-0">I</div>
+                            <div>
+                                <div class="text-[10px] text-gray-500 uppercase font-semibold">Izin</div>
+                                <div class="text-sm sm:text-base font-bold text-amber-700" id="inval-count-i">0</div>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-red-100 p-2.5 sm:p-3 rounded-xl shadow-xs flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-bold text-xs shrink-0">A</div>
+                            <div>
+                                <div class="text-[10px] text-gray-500 uppercase font-semibold">Alpa</div>
+                                <div class="text-sm sm:text-base font-bold text-red-700" id="inval-count-a">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cards Siswa dengan Status Absensinya -->
+                    <div id="inval-attendance-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Kontainer Input Kepribadian Siswa -->
+                <div id="inval-personality-container" class="hidden space-y-3">
+                    <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm flex items-center justify-between">
+                        <span class="text-xs font-bold text-gray-700">Daftar Penilaian Sikap Siswa Rombel Ini</span>
+                        <span class="text-[11px] text-gray-400 bg-gray-50 px-2 py-0.5 rounded border border-gray-200">Tersimpan Otomatis</span>
+                    </div>
+                    <div id="inval-personality-list" class="space-y-2.5">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
     <!-- View: Absensi Siswa (Dibuat Ulang: Format Kartu, Tanpa Tombol Hadir/Simpan, Exclude Istirahat) -->
     <template id="view-attendance">
         <div class="fade-in min-h-full flex flex-col relative max-w-5xl mx-auto pb-16">
@@ -2806,6 +2981,35 @@
         </div>
     </div>
 
+    <!-- Modal Absen Manual Guru Inval -->
+    <div id="inval-manual-attendance-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="inval-manual-attendance-content">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800" id="inval-manual-modal-title">Absen Manual Guru Inval</h3>
+                    <p class="text-xs text-gray-500 mt-0.5" id="inval-manual-modal-subtitle">Pencatatan presensi siswa</p>
+                </div>
+                <button type="button" onclick="window.closeInvalManualAttendanceModal()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200/60 active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="p-3.5 bg-amber-50/60 border-b border-amber-100 flex items-center justify-between shrink-0">
+                <span class="text-xs font-semibold text-amber-800" id="inval-manual-info">-</span>
+                <span class="text-[10px] text-amber-700 font-bold px-2 py-0.5 bg-white rounded shadow-2xs border border-amber-200">Tersimpan Otomatis</span>
+            </div>
+
+            <div class="overflow-y-auto flex-1 p-4 space-y-2.5" id="inval-manual-list">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 flex justify-end shrink-0">
+                <button type="button" onclick="window.closeInvalManualAttendanceModal()" class="w-full sm:w-auto px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-semibold transition shadow-md shadow-amber-500/20 active:scale-95 cursor-pointer">
+                    Selesai & Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Jadwal Mingguan Siswa -->
     <div id="student-weekly-schedule-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
         <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="student-weekly-schedule-content">
@@ -3528,6 +3732,9 @@
                 if (viewId === 'personality') {
                     setTimeout(() => window.initPersonalityView(), 50);
                 }
+                if (viewId === 'inval') {
+                    setTimeout(() => window.initInvalView(), 50);
+                }
                 if (viewId === 'finance') {
                     setTimeout(() => window.initFinanceView(), 50);
                 }
@@ -3599,7 +3806,7 @@
             const isKepsek = window.appState.role === 'staff' && window.appState.currentUser?.position === 'Kepala Sekolah';
             const isKesiswaan = window.appState.role === 'staff' && window.appState.currentUser?.position === 'Waka Kesiswaan';
             const isBendahara = window.appState.role === 'staff' && window.appState.currentUser?.position === 'Bendahara';
-            if (window.appState.role === 'admin' || isWaka || isKepsek || isKesiswaan || isBendahara) {
+            if (window.appState.role === 'admin' || window.appState.role === 'staff' || isWaka || isKepsek || isKesiswaan || isBendahara) {
                 const unsubStaff = onSnapshot(collection(db, getColPath('staff')), (snapshot) => {
                     window.appState.data.staff = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     if (document.getElementById('table-staff')) renderStaffTable();
@@ -3650,6 +3857,8 @@
                 const unsubSchedules = onSnapshot(collection(db, getColPath('schedules')), (snapshot) => {
                     window.appState.data.schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     if (document.getElementById('table-schedules')) window.renderSchedulesTable();
+                    if (document.getElementById('table-rapor')) window.renderRaporTable();
+                    updateDashboardStats();
                 }, (error) => console.warn("Snapshot error (Schedules):", error));
 
                 const unsubFinanceConfig = onSnapshot(doc(db, getColPath('config'), 'finance'), (docSnap) => {
@@ -3677,25 +3886,19 @@
                     window.populateTimePresetDropdown();
                 }, (error) => console.warn("Snapshot error (TimeSlots):", error));
 
-                window.appState.unsubscribers.push(unsubStaff, unsubStudents, unsubMapel, unsubEkskul, unsubClasses, unsubAlumni, unsubSchedules, unsubTimeSlots, unsubPenanganan, unsubFinanceConfig, unsubTransactions, unsubPerangkat);
-            } else if (window.appState.role === 'staff') {
-                const unsubSchedules = onSnapshot(collection(db, getColPath('schedules')), (snapshot) => {
-                    window.appState.data.schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    updateDashboardStats();
-                }, (error) => console.warn("Snapshot error (Schedules):", error));
-                
-                const todayStr = new Date().toISOString().split('T')[0];
-                const docKey = `${todayStr}_staff`;
-                const unsubTodayAttendance = onSnapshot(doc(db, getColPath('attendance'), docKey), (docSnap) => {
+                // Langganan real-time absensi staf hari ini untuk Dasbor Staf
+                const todayStaffStr = new Date().toISOString().split('T')[0];
+                const staffAttDocKey = `${todayStaffStr}_staff`;
+                const unsubTodayStaffAtt = onSnapshot(doc(db, getColPath('attendance'), staffAttDocKey), (docSnap) => {
                     if (docSnap.exists() && docSnap.data().records) {
-                        window.appState.data.attendanceRecords[docKey] = docSnap.data().records;
+                        window.appState.data.attendanceRecords[staffAttDocKey] = docSnap.data().records;
                     } else {
-                        window.appState.data.attendanceRecords[docKey] = {};
+                        window.appState.data.attendanceRecords[staffAttDocKey] = {};
                     }
                     updateDashboardStats();
-                }, (error) => console.warn("Snapshot error (Attendance):", error));
+                }, (error) => console.warn("Snapshot error (Staff Today Attendance):", error));
 
-                window.appState.unsubscribers.push(unsubSchedules, unsubTodayAttendance);
+                window.appState.unsubscribers.push(unsubStaff, unsubStudents, unsubMapel, unsubEkskul, unsubClasses, unsubAlumni, unsubSchedules, unsubTimeSlots, unsubPenanganan, unsubFinanceConfig, unsubTransactions, unsubPerangkat, unsubTodayStaffAtt);
             }
             else if (window.appState.role === 'student') {
                 const me = window.appState.currentUser;
@@ -3846,10 +4049,14 @@
                 const me = window.appState.currentUser;
                 const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                 const todayName = dayNames[new Date().getDay()];
+                const norm = str => String(str || '').trim().toLowerCase();
                 const avatarUrl = me.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(me.name)}&background=0891b2&color=fff`;
 
-                const mySchedules = (window.appState.data.schedules || []).filter(s => s.teacherId === me.id);
-                const todaySchedules = mySchedules.filter(s => s.day === todayName).sort((a, b) => (a.startTime||'').localeCompare(b.startTime||''));
+                const mySchedules = (window.appState.data.schedules || []).filter(s => 
+                    s.teacherId === me.id || 
+                    (s.teacherName && me.name && norm(s.teacherName) === norm(me.name))
+                );
+                const todaySchedules = mySchedules.filter(s => norm(s.day) === norm(todayName)).sort((a, b) => (a.startTime||'').localeCompare(b.startTime||''));
 
                 container.className = "mb-6 md:mb-8";
                 container.innerHTML = `
@@ -3879,7 +4086,7 @@
                     
                     <div class="mt-5 fade-in" style="animation-delay: 0.1s;">
                         <h3 class="text-sm font-bold text-gray-800 mb-3"><i class="fa-solid fa-toolbox text-blue-600 mr-2"></i>Layanan Guru</h3>
-                        <div class="grid grid-cols-4 gap-2 md:gap-3">
+                        <div class="grid grid-cols-3 gap-2.5 md:gap-3.5">
                             <button onclick="window.openTeacherService('attendance')" class="flex flex-col items-center justify-center p-3 bg-emerald-50 text-emerald-700 rounded-xl hover:bg-emerald-100 transition shadow-sm active:scale-95 group">
                                 <i class="fa-solid fa-clipboard-user text-xl mb-1.5 group-hover:scale-110 transition-transform"></i>
                                 <span class="text-[10px] md:text-xs font-bold leading-tight text-center">Absensi</span>
@@ -3895,6 +4102,10 @@
                             <button onclick="window.openTeacherService('perangkat')" class="flex flex-col items-center justify-center p-3 bg-fuchsia-50 text-fuchsia-700 rounded-xl hover:bg-fuchsia-100 transition shadow-sm active:scale-95 group">
                                 <i class="fa-solid fa-folder-open text-xl mb-1.5 group-hover:scale-110 transition-transform"></i>
                                 <span class="text-[10px] md:text-xs font-bold leading-tight text-center">Perangkat</span>
+                            </button>
+                            <button onclick="window.openTeacherInvalPage()" class="flex flex-col items-center justify-center p-3 bg-amber-50 text-amber-700 rounded-xl hover:bg-amber-100 transition shadow-sm active:scale-95 group">
+                                <i class="fa-solid fa-user-clock text-xl mb-1.5 group-hover:scale-110 transition-transform"></i>
+                                <span class="text-[10px] md:text-xs font-bold leading-tight text-center">Guru Inval</span>
                             </button>
                         </div>
                     </div>
@@ -3932,20 +4143,29 @@
                     if (myRecs) {
                         const periodStatuses = Object.values(myRecs);
                         if (periodStatuses.length > 0) {
-                            if (periodStatuses.some(v => v === 'Hadir' || v === 'H')) {
+                            if (periodStatuses.some(v => {
+                                const s = String(v).toLowerCase();
+                                return s.includes('hadir') || s === 'h';
+                            })) {
                                 todayStatus = 'Hadir';
                                 badgeColor = 'bg-emerald-100 text-emerald-700 border-emerald-200 border-4 border-white';
                                 iconStr = '<i class="fa-solid fa-circle-check"></i>';
                             }
-                            else if (periodStatuses.some(v => v === 'Sakit' || v === 'S')) {
-                                todayStatus = 'Sakit';
-                                badgeColor = 'bg-blue-100 text-blue-700 border-blue-200 border-4 border-white';
-                                iconStr = '<i class="fa-solid fa-bed-pulse"></i>';
-                            }
-                            else if (periodStatuses.some(v => v === 'Izin' || v === 'I')) {
+                            else if (periodStatuses.some(v => {
+                                const s = String(v).toLowerCase();
+                                return s.includes('izin') || s === 'i';
+                            })) {
                                 todayStatus = 'Izin';
                                 badgeColor = 'bg-amber-100 text-amber-700 border-amber-200 border-4 border-white';
                                 iconStr = '<i class="fa-solid fa-envelope-open-text"></i>';
+                            }
+                            else if (periodStatuses.some(v => {
+                                const s = String(v).toLowerCase();
+                                return s.includes('sakit') || s === 's';
+                            })) {
+                                todayStatus = 'Sakit';
+                                badgeColor = 'bg-blue-100 text-blue-700 border-blue-200 border-4 border-white';
+                                iconStr = '<i class="fa-solid fa-bed-pulse"></i>';
                             }
                             else {
                                 todayStatus = 'Alpa';
@@ -4271,7 +4491,612 @@
         }
 
         // ==========================================
-        // MODAL JADWAL DAN ABSENSI SISWA MINGGUAN
+        // FITUR GURU INVAL (PENGGANTI)
+        // ==========================================
+        window.openTeacherInvalPage = () => {
+            window.navigate('inval');
+        };
+
+        // Konversi string waktu format jam:menit ke total menit absolut
+        window.parseTimeToMinutes = (timeStr) => {
+            if (!timeStr) return null;
+            const str = String(timeStr).trim().replace(/\./g, ':');
+            const match = str.match(/(\d{1,2})\s*:\s*(\d{1,2})/);
+            if (!match) return null;
+            const hours = parseInt(match[1], 10);
+            const mins = parseInt(match[2], 10);
+            if (isNaN(hours) || isNaN(mins)) return null;
+            return hours * 60 + mins;
+        };
+
+        // Ekstraksi waktu mulai dan selesai dari data jadwal dalam berbagai format
+        window.extractScheduleTimes = (sch) => {
+            let sTimeStr = sch.startTime || '';
+            let eTimeStr = sch.endTime || '';
+
+            if ((!sTimeStr || !eTimeStr) && sch.time) {
+                const raw = String(sch.time).replace(/–|—/g, '-');
+                const allMatches = [...raw.matchAll(/(\d{1,2})[:.](\d{1,2})/g)];
+                if (allMatches.length >= 2) {
+                    sTimeStr = sTimeStr || `${allMatches[0][1]}:${allMatches[0][2]}`;
+                    eTimeStr = eTimeStr || `${allMatches[1][1]}:${allMatches[1][2]}`;
+                } else if (allMatches.length === 1) {
+                    sTimeStr = sTimeStr || `${allMatches[0][1]}:${allMatches[0][2]}`;
+                }
+            }
+            return { sTimeStr, eTimeStr };
+        };
+
+        // Cek apakah jadwal tertentu sedang aktif pada waktu saat ini
+        window.isScheduleActiveAtTime = (sch, now = new Date()) => {
+            if (!sch) return false;
+
+            // 1. Cek kecocokan hari (case-insensitive & toleran karakter tanda petik)
+            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const todayName = dayNames[now.getDay()];
+            const norm = (str) => String(str || '').replace(/['`’]/g, '').trim().toLowerCase();
+            const sDay = norm(sch.day);
+            const tDay = norm(todayName);
+
+            if (sDay && sDay !== tDay && !sDay.includes(tDay) && sDay !== 'all' && sDay !== 'semua') {
+                return false;
+            }
+
+            // 2. Kecualikan jam istirahat murni
+            if (sch.category === 'istirahat' || (sch.activityName && sch.activityName.toLowerCase().includes('istirahat'))) {
+                return false;
+            }
+
+            // 3. Hitung rentang waktu
+            const { sTimeStr, eTimeStr } = window.extractScheduleTimes(sch);
+            let startMin = window.parseTimeToMinutes(sTimeStr);
+            let endMin = window.parseTimeToMinutes(eTimeStr);
+
+            if (startMin === null) return false;
+            if (endMin === null) endMin = startMin + 45; // Default 1 jam pelajaran jika tidak ada jam selesai
+
+            const curMinutes = now.getHours() * 60 + now.getMinutes();
+
+            if (startMin <= endMin) {
+                return curMinutes >= startMin && curMinutes <= endMin;
+            } else {
+                // Mendukung rentang melintasi tengah malam
+                return curMinutes >= startMin || curMinutes <= endMin;
+            }
+        };
+
+        window.initInvalView = () => {
+            const me = window.appState.currentUser;
+            if (!me) return;
+
+            const nameEl = document.getElementById('inval-teacher-name');
+            const infoEl = document.getElementById('inval-teacher-info');
+            if (nameEl) nameEl.textContent = me.name || 'Guru';
+            if (infoEl) infoEl.textContent = `Nomor Sesi: ${me.session_number || '-'} • Jabatan: ${me.position || 'Guru'}`;
+
+            // Reset status guru yang digantikan ke Sakit secara default
+            const statusSelect = document.getElementById('inval-select-status');
+            if (statusSelect) statusSelect.value = 'Sakit';
+
+            // Waktu realtime saat ini
+            const now = new Date();
+            const curHours = String(now.getHours()).padStart(2, '0');
+            const curMins = String(now.getMinutes()).padStart(2, '0');
+            const curTimeStr = `${curHours}:${curMins}`;
+
+            // Ambil semua jadwal yang sedang aktif di jam dan hari ini
+            const allSchedules = window.appState.data.schedules || [];
+            const activeRealtimeSchedules = allSchedules.filter(sch => window.isScheduleActiveAtTime(sch, now));
+
+            // Kumpulkan ID dan Nama rombel yang memiliki jadwal aktif
+            const activeClassIds = new Set();
+            const activeClassNames = new Set();
+            let isAllClassActive = false;
+
+            activeRealtimeSchedules.forEach(sch => {
+                if (sch.classId === 'all' || (sch.className && sch.className.toLowerCase().includes('semua'))) {
+                    isAllClassActive = true;
+                }
+                if (sch.classId) activeClassIds.add(String(sch.classId).trim());
+                if (sch.className) activeClassNames.add(String(sch.className).trim().toLowerCase());
+            });
+
+            // Cocokkan dengan data kelas yang ada
+            let classes = (window.appState.data.classes || []).filter(c => {
+                if (isAllClassActive) return true;
+                const cId = String(c.id || '').trim();
+                const cName = String(c.name || '').trim().toLowerCase();
+                return activeClassIds.has(cId) || activeClassNames.has(cName);
+            });
+
+            // Fallback: Jika data classes di Firestore belum tersinkron atau ID berbeda, bangun kelas langsung dari jadwal aktif
+            if (classes.length === 0 && activeRealtimeSchedules.length > 0) {
+                const virtualMap = new Map();
+                activeRealtimeSchedules.forEach(sch => {
+                    const id = sch.classId || sch.className || 'virtual';
+                    const name = sch.className || sch.classId || 'Kelas Aktif';
+                    if (!virtualMap.has(id)) {
+                        virtualMap.set(id, { id: id, name: name, level: '' });
+                    }
+                });
+                classes = Array.from(virtualMap.values());
+            }
+
+            const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
+            classes.sort((a, b) => {
+                const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
+                if (diff !== 0) return diff;
+                return (a.name || '').localeCompare(b.name || '');
+            });
+
+            const classSelect = document.getElementById('inval-select-class');
+            const schedSelect = document.getElementById('inval-select-schedule');
+            const btnSubmit = document.getElementById('btn-siap-inval');
+
+            if (classSelect) {
+                if (classes.length === 0) {
+                    classSelect.innerHTML = `<option value="">-- Tidak ada kelas dengan jadwal aktif jam ini (${curTimeStr} WIB) --</option>`;
+                    classSelect.disabled = true;
+                    if (schedSelect) {
+                        schedSelect.innerHTML = `<option value="">-- Di luar jam pelajaran aktif --</option>`;
+                        schedSelect.disabled = true;
+                    }
+                    if (btnSubmit) {
+                        btnSubmit.disabled = true;
+                        btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+                } else {
+                    classSelect.disabled = false;
+                    if (schedSelect) schedSelect.disabled = false;
+                    if (btnSubmit) {
+                        btnSubmit.disabled = false;
+                        btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                    classSelect.innerHTML = '<option value="">-- Pilih Kelas Aktif Jam Ini --</option>' + 
+                        classes.map(c => `<option value="${c.id}">${c.name}${c.level ? ` (${c.level})` : ''}</option>`).join('');
+
+                    // Jika hanya ada 1 kelas aktif, pilih otomatis dan muat jadwalnya
+                    if (classes.length === 1) {
+                        classSelect.value = classes[0].id;
+                        window.onInvalClassChange();
+                    }
+                }
+            }
+
+            // Pulihkan tugas aktif jika sudah bertugas sebelumnya
+            if (window.appState.activeInvalTask) {
+                window.renderInvalActiveWorkspace();
+            } else {
+                document.getElementById('inval-setup-container')?.classList.remove('hidden');
+                document.getElementById('inval-active-workspace')?.classList.add('hidden');
+                document.getElementById('inval-active-workspace')?.classList.remove('flex');
+            }
+        };
+
+        window.onInvalClassChange = () => {
+            const classSelect = document.getElementById('inval-select-class');
+            const schedSelect = document.getElementById('inval-select-schedule');
+            const btnSubmit = document.getElementById('btn-siap-inval');
+            if (!classSelect || !schedSelect) return;
+
+            const classId = classSelect.value;
+            if (!classId) {
+                schedSelect.innerHTML = '<option value="">-- Pilih Kelas Terlebih Dahulu --</option>';
+                return;
+            }
+
+            const now = new Date();
+            const curHours = String(now.getHours()).padStart(2, '0');
+            const curMins = String(now.getMinutes()).padStart(2, '0');
+            const curTimeStr = `${curHours}:${curMins}`;
+
+            const classItem = (window.appState.data.classes || []).find(c => c.id === classId || c.name === classId);
+            const targetName = classItem ? classItem.name : classId;
+
+            // Filter jadwal HANYA yang aktif di jam ini realtime untuk kelas yang dipilih
+            const activeSchedules = (window.appState.data.schedules || []).filter(s => {
+                if (!window.isScheduleActiveAtTime(s, now)) return false;
+                const matchesClass = s.classId === classId || 
+                                     s.classId === 'all' || 
+                                     (s.className && s.className === targetName) ||
+                                     (s.classId && s.classId === targetName);
+                return matchesClass;
+            }).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+
+            if (activeSchedules.length === 0) {
+                schedSelect.innerHTML = `<option value="">-- Tidak ada jadwal aktif di jam ini (${curTimeStr} WIB) --</option>`;
+                if (btnSubmit) {
+                    btnSubmit.disabled = true;
+                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+                return;
+            }
+
+            if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            schedSelect.innerHTML = '<option value="">-- Pilih Guru & Mapel Aktif yang Digantikan --</option>' +
+                activeSchedules.map(sch => {
+                    const teacherName = sch.teacherName || (sch.teacherId ? window.appState.data.staff?.find(st => st.id === sch.teacherId)?.name : '') || 'Guru Pengajar';
+                    const actName = sch.activityName || sch.mapelName || 'Pelajaran';
+                    return `<option value="${sch.id}">[AKTIF: ${sch.time || 'Jam Ini'}] ${actName} - Guru: ${teacherName}</option>`;
+                }).join('');
+        };
+
+        window.submitReadyInval = async (e) => {
+            e.preventDefault();
+            const classId = document.getElementById('inval-select-class')?.value;
+            const schedId = document.getElementById('inval-select-schedule')?.value;
+            const teacherStatus = document.getElementById('inval-select-status')?.value || 'Sakit';
+            if (!classId || !schedId) return UI.showToast('Silakan pilih kelas dan jadwal', 'error');
+
+            const me = window.appState.currentUser;
+            const schedule = (window.appState.data.schedules || []).find(s => s.id === schedId);
+            const classItem = (window.appState.data.classes || []).find(c => c.id === classId || c.name === classId) || { id: classId, name: classId };
+            if (!schedule) return;
+
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            // Catat status absensi guru asli yang digantikan sesuai pilihan (Sakit, Izin, atau Alpa)
+            if (schedule.teacherId) {
+                const staffDocKey = `${todayStr}_staff`;
+                if (!window.currentStaffAttendanceState[schedule.teacherId]) {
+                    window.currentStaffAttendanceState[schedule.teacherId] = {};
+                }
+                window.currentStaffAttendanceState[schedule.teacherId][schedule.id] = `${teacherStatus} (diinval oleh ${me.name})`;
+
+                // Auto save staff attendance
+                try {
+                    if (auth.currentUser) {
+                        await setDoc(doc(db, getColPath('attendance'), staffDocKey), {
+                            date: todayStr,
+                            classId: 'staff',
+                            records: window.currentStaffAttendanceState,
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    }
+                } catch (err) {
+                    console.warn("Save staff attendance inval status error:", err);
+                }
+            }
+
+            // Simpan penugasan aktif ke memori state
+            window.appState.activeInvalTask = {
+                classId,
+                scheduleId: schedId,
+                className: classItem.name,
+                schedule,
+                teacherStatus,
+                invalTeacherName: me.name,
+                invalTeacherId: me.id,
+                date: todayStr
+            };
+
+            UI.showToast(`Berhasil menjadi Guru Inval di kelas ${classItem.name}! Status guru: ${teacherStatus}`);
+            window.renderInvalActiveWorkspace();
+        };
+
+        window.renderInvalActiveWorkspace = () => {
+            const task = window.appState.activeInvalTask;
+            if (!task) return;
+
+            document.getElementById('inval-setup-container')?.classList.add('hidden');
+            const ws = document.getElementById('inval-active-workspace');
+            if (ws) {
+                ws.classList.remove('hidden');
+                ws.classList.add('flex');
+            }
+
+            const titleEl = document.getElementById('inval-current-task-title');
+            const detailEl = document.getElementById('inval-current-task-detail');
+            if (titleEl) titleEl.textContent = `Sedang Menginval di Kelas ${task.className}`;
+            if (detailEl) detailEl.textContent = `${task.schedule.time} • ${task.schedule.activityName || task.schedule.mapelName} (Menggantikan: ${task.schedule.teacherName || '-'} - ${task.teacherStatus || 'Sakit'})`;
+
+            window.switchInvalWorkspaceTab('att');
+        };
+
+        window.cancelActiveInval = () => {
+            window.appState.activeInvalTask = null;
+            document.getElementById('inval-setup-container')?.classList.remove('hidden');
+            const ws = document.getElementById('inval-active-workspace');
+            if (ws) {
+                ws.classList.add('hidden');
+                ws.classList.remove('flex');
+            }
+            window.onInvalClassChange();
+        };
+
+        window.switchInvalWorkspaceTab = (tab) => {
+            const btnAtt = document.getElementById('tab-inval-att');
+            const btnPers = document.getElementById('tab-inval-pers');
+            const contAtt = document.getElementById('inval-attendance-container');
+            const contPers = document.getElementById('inval-personality-container');
+
+            if (!btnAtt || !btnPers || !contAtt || !contPers) return;
+
+            if (tab === 'att') {
+                btnAtt.classList.add('border-amber-600', 'text-amber-600', 'bg-amber-50/30');
+                btnAtt.classList.remove('border-transparent', 'text-slate-500');
+                btnPers.classList.remove('border-amber-600', 'text-amber-600', 'bg-amber-50/30');
+                btnPers.classList.add('border-transparent', 'text-slate-500');
+
+                contAtt.classList.remove('hidden');
+                contPers.classList.add('hidden');
+                window.renderInvalStudentAttendance();
+            } else {
+                btnPers.classList.add('border-amber-600', 'text-amber-600', 'bg-amber-50/30');
+                btnPers.classList.remove('border-transparent', 'text-slate-500');
+                btnAtt.classList.remove('border-amber-600', 'text-amber-600', 'bg-amber-50/30');
+                btnAtt.classList.add('border-transparent', 'text-slate-500');
+
+                contPers.classList.remove('hidden');
+                contAtt.classList.add('hidden');
+                window.renderInvalStudentPersonality();
+            }
+        };
+
+        window.renderInvalStudentAttendance = async () => {
+            const task = window.appState.activeInvalTask;
+            const container = document.getElementById('inval-attendance-list');
+            if (!task || !container) return;
+
+            const students = (window.appState.data.students || []).filter(s => s.classId === task.classId);
+            if (students.length === 0) {
+                container.innerHTML = '<div class="col-span-full p-6 text-center text-gray-400 bg-white rounded-xl border border-gray-200">Belum ada siswa di kelas ini.</div>';
+                return;
+            }
+
+            const docKey = `${task.date}_${task.classId}`;
+            let classRecords = window.appState.data.attendanceRecords[docKey];
+            if (!classRecords) {
+                try {
+                    const snap = await getDoc(doc(db, getColPath('attendance'), docKey));
+                    if (snap.exists() && snap.data().records) {
+                        classRecords = snap.data().records;
+                        window.appState.data.attendanceRecords[docKey] = classRecords;
+                    } else {
+                        classRecords = {};
+                    }
+                } catch (e) {
+                    classRecords = {};
+                }
+            }
+
+            let h = 0, s = 0, i = 0, a = 0;
+            container.innerHTML = students.map((st, idx) => {
+                const cur = (classRecords[st.id] && classRecords[st.id][task.scheduleId]) || 'Alpa';
+                if (cur === 'Hadir') h++;
+                else if (cur === 'Sakit') s++;
+                else if (cur === 'Izin') i++;
+                else a++;
+
+                const avatarUrl = st.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(st.name)}&background=random`;
+                const badgeCls = cur === 'Hadir' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' :
+                                 cur === 'Sakit' ? 'bg-blue-100 text-blue-700 border-blue-200' :
+                                 cur === 'Izin' ? 'bg-amber-100 text-amber-700 border-amber-200' :
+                                 'bg-red-100 text-red-700 border-red-200';
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200/90 hover:shadow-md transition flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${avatarUrl}" class="w-11 h-11 rounded-full object-cover border border-gray-200 shrink-0" alt="${st.name}">
+                            <div class="min-w-0">
+                                <div class="font-bold text-gray-900 text-sm truncate flex items-center gap-1.5">
+                                    <span class="text-xs font-semibold text-gray-400">#${idx + 1}</span>
+                                    <span class="truncate">${st.name}</span>
+                                </div>
+                                <div class="text-[11px] font-mono text-gray-400 mt-0.5">NISN: ${st.nisn || '-'}</div>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl text-xs font-bold border ${badgeCls} shadow-2xs shrink-0">
+                            ${cur}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            // Update summary count badges
+            const countH = document.getElementById('inval-count-h');
+            const countS = document.getElementById('inval-count-s');
+            const countI = document.getElementById('inval-count-i');
+            const countA = document.getElementById('inval-count-a');
+            if (countH) countH.textContent = h;
+            if (countS) countS.textContent = s;
+            if (countI) countI.textContent = i;
+            if (countA) countA.textContent = a;
+        };
+
+        window.setInvalStudentAttendance = async (studentId, status) => {
+            const task = window.appState.activeInvalTask;
+            if (!task) return;
+
+            const docKey = `${task.date}_${task.classId}`;
+            if (!window.appState.data.attendanceRecords[docKey]) {
+                window.appState.data.attendanceRecords[docKey] = {};
+            }
+            if (!window.appState.data.attendanceRecords[docKey][studentId]) {
+                window.appState.data.attendanceRecords[docKey][studentId] = {};
+            }
+            window.appState.data.attendanceRecords[docKey][studentId][task.scheduleId] = status;
+
+            window.renderInvalStudentAttendance();
+
+            try {
+                if (auth.currentUser) {
+                    await setDoc(doc(db, getColPath('attendance'), docKey), {
+                        date: task.date,
+                        classId: task.classId,
+                        records: window.appState.data.attendanceRecords[docKey],
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                }
+            } catch (e) {
+                console.warn("Auto save inval attendance error:", e);
+            }
+        };
+
+        window.openInvalManualAttendanceModal = () => {
+            const task = window.appState.activeInvalTask;
+            if (!task) return UI.showToast("Tidak ada penugasan Inval aktif", "error");
+
+            const modal = document.getElementById('inval-manual-attendance-modal');
+            const content = document.getElementById('inval-manual-attendance-content');
+            if (!modal || !content) return;
+
+            const titleEl = document.getElementById('inval-manual-modal-title');
+            const subtitleEl = document.getElementById('inval-manual-modal-subtitle');
+            const infoEl = document.getElementById('inval-manual-info');
+
+            if (titleEl) titleEl.textContent = `Absen Manual: ${task.className}`;
+            if (subtitleEl) subtitleEl.textContent = `Tanggal: ${task.date} • ${task.schedule.time}`;
+            if (infoEl) infoEl.textContent = `${task.schedule.activityName || task.schedule.mapelName} (Menggantikan: ${task.schedule.teacherName || '-'})`;
+
+            window.renderInvalManualList();
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('translate-y-full', 'md:scale-95');
+                content.classList.add('translate-y-0', 'md:scale-100');
+            }, 10);
+        };
+
+        window.closeInvalManualAttendanceModal = () => {
+            const modal = document.getElementById('inval-manual-attendance-modal');
+            const content = document.getElementById('inval-manual-attendance-content');
+            if (!modal || !content) return;
+
+            modal.classList.add('opacity-0');
+            content.classList.remove('translate-y-0', 'md:scale-100');
+            content.classList.add('translate-y-full', 'md:scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                window.renderInvalStudentAttendance();
+            }, 300);
+        };
+
+        window.renderInvalManualList = async () => {
+            const task = window.appState.activeInvalTask;
+            const container = document.getElementById('inval-manual-list');
+            if (!task || !container) return;
+
+            const students = (window.appState.data.students || []).filter(s => s.classId === task.classId);
+            if (students.length === 0) {
+                container.innerHTML = '<div class="p-6 text-center text-gray-400">Belum ada siswa di kelas ini.</div>';
+                return;
+            }
+
+            const docKey = `${task.date}_${task.classId}`;
+            const classRecords = window.appState.data.attendanceRecords[docKey] || {};
+            const statusOptions = ['Hadir', 'Sakit', 'Izin', 'Alpa'];
+
+            container.innerHTML = students.map((st, idx) => {
+                const cur = (classRecords[st.id] && classRecords[st.id][task.scheduleId]) || 'Alpa';
+                return `
+                    <div class="bg-white p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-3 shadow-2xs">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold text-gray-800 truncate">${idx + 1}. ${st.name}</div>
+                            <div class="text-[10px] text-gray-400 font-mono">NISN: ${st.nisn || '-'}</div>
+                        </div>
+                        <div class="w-32 shrink-0">
+                            <select onchange="window.handleInvalManualSelect('${st.id}', this)" class="w-full h-8 px-2 py-1 rounded-lg border text-xs outline-none focus:ring-2 focus:ring-amber-500 font-semibold cursor-pointer transition ${window.getAttendanceDropdownColor(cur)}">
+                                ${statusOptions.map(opt => `<option value="${opt}" ${cur === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.handleInvalManualSelect = (studentId, selectEl) => {
+            const status = selectEl.value;
+            window.setInvalStudentAttendance(studentId, status);
+            selectEl.className = `w-full h-8 px-2 py-1 rounded-lg border text-xs outline-none focus:ring-2 focus:ring-amber-500 font-semibold cursor-pointer transition ${window.getAttendanceDropdownColor(status)}`;
+        };
+
+        window.renderInvalStudentPersonality = async () => {
+            const task = window.appState.activeInvalTask;
+            const container = document.getElementById('inval-personality-list');
+            if (!task || !container) return;
+
+            const students = (window.appState.data.students || []).filter(s => s.classId === task.classId);
+            if (students.length === 0) {
+                container.innerHTML = '<div class="p-6 text-center text-gray-400 bg-white rounded-xl border border-gray-200">Belum ada siswa di kelas ini.</div>';
+                return;
+            }
+
+            const docKey = `${task.date}_${task.classId}`;
+            let classRecords = window.appState.data.personalityRecords[docKey];
+            if (!classRecords) {
+                try {
+                    const snap = await getDoc(doc(db, getColPath('personality'), docKey));
+                    if (snap.exists() && snap.data().records) {
+                        classRecords = snap.data().records;
+                        window.appState.data.personalityRecords[docKey] = classRecords;
+                    } else {
+                        classRecords = {};
+                    }
+                } catch (e) {
+                    classRecords = {};
+                }
+            }
+
+            container.innerHTML = students.map((st, idx) => {
+                const cur = (classRecords[st.id] && classRecords[st.id][task.scheduleId]) || 'D';
+                return `
+                    <div class="bg-white p-3.5 rounded-xl border border-gray-200 flex items-center justify-between gap-3 shadow-2xs">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-gray-800 truncate">${idx + 1}. ${st.name}</div>
+                            <div class="text-[10px] text-gray-400 font-mono">NISN: ${st.nisn || '-'}</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${['A', 'B', 'C', 'D'].map(grade => {
+                                const isSel = cur === grade;
+                                const cls = grade === 'A' ? (isSel ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100') :
+                                            grade === 'B' ? (isSel ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-700 hover:bg-blue-100') :
+                                            grade === 'C' ? (isSel ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-700 hover:bg-amber-100') :
+                                            (isSel ? 'bg-red-600 text-white' : 'bg-red-50 text-red-700 hover:bg-red-100');
+                                return `<button type="button" onclick="window.setInvalStudentPersonality('${st.id}', '${grade}')" class="w-8 h-8 rounded-lg text-xs font-bold transition active:scale-95 cursor-pointer flex items-center justify-center ${cls}">${grade}</button>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.setInvalStudentPersonality = async (studentId, grade) => {
+            const task = window.appState.activeInvalTask;
+            if (!task) return;
+
+            const docKey = `${task.date}_${task.classId}`;
+            if (!window.appState.data.personalityRecords[docKey]) {
+                window.appState.data.personalityRecords[docKey] = {};
+            }
+            if (!window.appState.data.personalityRecords[docKey][studentId]) {
+                window.appState.data.personalityRecords[docKey][studentId] = {};
+            }
+            window.appState.data.personalityRecords[docKey][studentId][task.scheduleId] = grade;
+
+            window.renderInvalStudentPersonality();
+
+            try {
+                if (auth.currentUser) {
+                    await setDoc(doc(db, getColPath('personality'), docKey), {
+                        date: task.date,
+                        classId: task.classId,
+                        records: window.appState.data.personalityRecords[docKey],
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                }
+            } catch (e) {
+                console.warn("Auto save inval personality error:", e);
+            }
+        };
+
+        // ==========================================
+        // FITUR PENILAIAN SIKAP / KEPRIBADIAN
         // ==========================================
         window.openStudentWeeklySchedule = () => {
             const modal = document.getElementById('student-weekly-schedule-modal');
@@ -4987,9 +5812,19 @@
                         if (records && records[me.id]) {
                             const periodStatuses = Object.values(records[me.id]);
                             if (periodStatuses.length > 0) {
-                                if (periodStatuses.some(v => v === 'Hadir' || v === 'H')) finalStatus = 'Hadir';
-                                else if (periodStatuses.some(v => v === 'Sakit' || v === 'S')) finalStatus = 'Sakit';
-                                else if (periodStatuses.some(v => v === 'Izin' || v === 'I')) finalStatus = 'Izin';
+                                if (periodStatuses.some(v => {
+                                    const s = String(v).toLowerCase();
+                                    return s.includes('hadir') || s === 'h';
+                                })) finalStatus = 'Hadir';
+                                else if (periodStatuses.some(v => {
+                                    const s = String(v).toLowerCase();
+                                    return s.includes('izin') || s === 'i';
+                                })) finalStatus = 'Izin';
+                                else if (periodStatuses.some(v => {
+                                    const s = String(v).toLowerCase();
+                                    return s.includes('sakit') || s === 's';
+                                })) finalStatus = 'Sakit';
+                                else finalStatus = 'Alpa';
                             }
                         } else {
                             finalStatus = (dt.dateObj > today) ? '-' : 'Alpa';
@@ -5269,20 +6104,7 @@
                 return false;
             }
 
-            const curHours = String(now.getHours()).padStart(2, '0');
-            const curMins = String(now.getMinutes()).padStart(2, '0');
-            const curTime = `${curHours}:${curMins}`;
-
-            let sTime = sch.startTime || '';
-            let eTime = sch.endTime || '';
-            if ((!sTime || !eTime) && sch.time && sch.time.includes('-')) {
-                const parts = sch.time.split('-').map(p => p.trim());
-                sTime = parts[0] || '';
-                eTime = parts[1] || '';
-            }
-
-            if (!sTime || !eTime) return false;
-            return curTime >= sTime && curTime <= eTime;
+            return window.isScheduleActiveAtTime(sch, now);
         };
 
         // ==========================================
@@ -6434,7 +7256,83 @@
             
             const rawCode = String(decodedText).trim();
 
-            if (window.currentScannerTarget === 'staff') {
+            if (window.currentScannerTarget === 'inval') {
+                const task = window.appState.activeInvalTask;
+                if (!task) {
+                    UI.showToast("Tidak ada tugas guru inval yang aktif!", "error");
+                    return;
+                }
+
+                // Validasi jam realtime jadwal inval
+                if (!window.isScheduleActiveRealtime(task.schedule, task.date)) {
+                    const badge = document.getElementById('scanner-result-badge');
+                    if (badge) {
+                        badge.className = "mt-4 w-full p-3 rounded-xl bg-amber-50 border border-amber-200 text-center transition";
+                        badge.innerHTML = `<span class="text-xs text-amber-700 font-bold"><i class="fa-solid fa-lock mr-1"></i> Presensi hanya dapat diisi pada jam pelajaran aktif (${task.schedule.time})</span>`;
+                    }
+                    UI.showToast(`Di luar jam pelajaran aktif (${task.schedule.time})!`, "error");
+                    return;
+                }
+
+                const students = window.appState.data.students || [];
+                const student = students.find(s => String(s.nisn).trim() === rawCode);
+
+                if (!student) {
+                    const badge = document.getElementById('scanner-result-badge');
+                    if (badge) {
+                        badge.className = "mt-4 w-full p-3 rounded-xl bg-amber-50 border border-amber-200 text-center transition";
+                        badge.innerHTML = `<span class="text-xs text-amber-700 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Barcode [${rawCode}] tidak terdaftar</span>`;
+                    }
+                    return;
+                }
+
+                if (student.classId !== task.classId) {
+                    const badge = document.getElementById('scanner-result-badge');
+                    if (badge) {
+                        badge.className = "mt-4 w-full p-3 rounded-xl bg-red-50 border border-red-200 text-center transition";
+                        badge.innerHTML = `<span class="text-xs text-red-700 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i> Siswa (${student.name}) bukan rombel ${task.className}</span>`;
+                    }
+                    return;
+                }
+
+                window.isScanningLocked = true;
+                window.playBeepSound();
+
+                const docKey = `${task.date}_${task.classId}`;
+                if (!window.appState.data.attendanceRecords[docKey]) window.appState.data.attendanceRecords[docKey] = {};
+                if (!window.appState.data.attendanceRecords[docKey][student.id]) window.appState.data.attendanceRecords[docKey][student.id] = {};
+                window.appState.data.attendanceRecords[docKey][student.id][task.scheduleId] = 'Hadir';
+
+                window.renderInvalStudentAttendance();
+
+                try {
+                    if (auth.currentUser) {
+                        setDoc(doc(db, getColPath('attendance'), docKey), {
+                            date: task.date,
+                            classId: task.classId,
+                            records: window.appState.data.attendanceRecords[docKey],
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    }
+                } catch(e) {
+                    console.warn("Auto save inval barcode attendance error:", e);
+                }
+
+                const badge = document.getElementById('scanner-result-badge');
+                if (badge) {
+                    badge.className = "mt-4 w-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center transition";
+                    badge.innerHTML = `
+                        <div class="text-xs text-emerald-800 font-bold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
+                            <span>${student.name} (NISN: ${student.nisn})</span>
+                        </div>
+                        <div class="text-[11px] text-emerald-600 mt-0.5">Presensi Inval Hadir berhasil dicatat!</div>
+                    `;
+                }
+
+                UI.showToast(`✅ Absensi Inval Hadir: ${student.name}`);
+                setTimeout(() => { window.isScanningLocked = false; }, 2000);
+            } else if (window.currentScannerTarget === 'staff') {
                 const staffList = window.appState.data.staff || [];
                 const staff = staffList.find(s => String(s.session_number).trim() === rawCode);
 
@@ -7119,11 +8017,11 @@
                 let hCount = 0, sCount = 0, iCount = 0, aCount = 0;
                 mySchedules.forEach(sch => {
                     if (!stRecords[sch.id]) stRecords[sch.id] = 'Alpa';
-                    const cur = stRecords[sch.id];
-                    if (cur === 'Hadir') hCount++;
-                    else if (cur === 'Sakit') sCount++;
-                    else if (cur === 'Izin') iCount++;
-                    else if (cur === 'Alpa') aCount++;
+                    const cur = String(stRecords[sch.id]).toLowerCase();
+                    if (cur.includes('hadir') || cur === 'h') hCount++;
+                    else if (cur.includes('sakit') || cur === 's') sCount++;
+                    else if (cur.includes('izin') || cur === 'i') iCount++;
+                    else aCount++;
                 });
 
                 const avatarUrl = st.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(st.name)}&background=random`;
@@ -7173,6 +8071,38 @@
                 `;
             });
             window.updateStaffAttendanceSummary();
+        };
+
+        window.updateStaffAttendanceSummary = () => {
+            let hadir = 0, sakit = 0, izin = 0, alpa = 0;
+            const staffList = window.activeStaffForDay || [];
+            
+            staffList.forEach(s => {
+                const stMap = window.currentStaffAttendanceState[s.id] || {};
+                const mySchedules = window.currentStaffDailySchedules.filter(sch => sch.teacherId === s.id);
+                
+                mySchedules.forEach(sch => {
+                    const st = String(stMap[sch.id] || 'Alpa').toLowerCase();
+                    if (st.includes('hadir') || st === 'h') hadir++;
+                    else if (st.includes('sakit') || st === 's') sakit++;
+                    else if (st.includes('izin') || st === 'i') izin++;
+                    else alpa++;
+                });
+            });
+
+            if (document.getElementById('staff-count-hadir')) document.getElementById('staff-count-hadir').textContent = hadir;
+            if (document.getElementById('staff-count-sakit')) document.getElementById('staff-count-sakit').textContent = sakit;
+            if (document.getElementById('staff-count-izin')) document.getElementById('staff-count-izin').textContent = izin;
+            if (document.getElementById('staff-count-alpa')) document.getElementById('staff-count-alpa').textContent = alpa;
+        };
+
+        window.getAttendanceFullBadgeClass = (status) => {
+            const s = String(status || '').toLowerCase();
+            if (s.includes('hadir') || s === 'h') return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
+            if (s.includes('sakit') || s === 's') return 'bg-blue-100 text-blue-700 border border-blue-200';
+            if (s.includes('izin') || s === 'i') return 'bg-amber-100 text-amber-700 border border-amber-200';
+            if (s.includes('alpa') || s === 'a') return 'bg-red-100 text-red-700 border border-red-200';
+            return 'bg-gray-100 text-gray-400 border border-gray-200';
         };
 
         window.updateStaffAttendanceSummary = () => {
@@ -7461,9 +8391,18 @@
                         if (dailyRecs && dailyRecs[st.id]) {
                             const periodStatuses = Object.values(dailyRecs[st.id]);
                             if (periodStatuses.length > 0) {
-                                if (periodStatuses.some(v => v === 'Hadir' || v === 'H')) finalStatus = 'H';
-                                else if (periodStatuses.some(v => v === 'Sakit' || v === 'S')) finalStatus = 'S';
-                                else if (periodStatuses.some(v => v === 'Izin' || v === 'I')) finalStatus = 'I';
+                                if (periodStatuses.some(v => {
+                                    const s = String(v).toLowerCase();
+                                    return s.includes('hadir') || s === 'h';
+                                })) finalStatus = 'H';
+                                else if (periodStatuses.some(v => {
+                                    const s = String(v).toLowerCase();
+                                    return s.includes('izin') || s === 'i';
+                                })) finalStatus = 'I';
+                                else if (periodStatuses.some(v => {
+                                    const s = String(v).toLowerCase();
+                                    return s.includes('sakit') || s === 's';
+                                })) finalStatus = 'S';
                                 else finalStatus = 'A';
                             }
                         }
@@ -7621,9 +8560,19 @@
                             if (dailyRecs && dailyRecs[st.id]) {
                                 const periodStatuses = Object.values(dailyRecs[st.id]);
                                 if (periodStatuses.length > 0) {
-                                    if (periodStatuses.some(v => v === 'Hadir' || v === 'H')) finalStatus = 'H';
-                                    else if (periodStatuses.some(v => v === 'Sakit' || v === 'S')) finalStatus = 'S';
-                                    else if (periodStatuses.some(v => v === 'Izin' || v === 'I')) finalStatus = 'I';
+                                    if (periodStatuses.some(v => {
+                                        const s = String(v).toLowerCase();
+                                        return s.includes('hadir') || s === 'h';
+                                    })) finalStatus = 'H';
+                                    else if (periodStatuses.some(v => {
+                                        const s = String(v).toLowerCase();
+                                        return s.includes('izin') || s === 'i';
+                                    })) finalStatus = 'I';
+                                    else if (periodStatuses.some(v => {
+                                        const s = String(v).toLowerCase();
+                                        return s.includes('sakit') || s === 's';
+                                    })) finalStatus = 'S';
+                                    else finalStatus = 'A';
                                 }
                             }
                         }
