@@ -3134,7 +3134,7 @@
         // Import Firebase modules
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, enableIndexedDbPersistence, collection, getDocs, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Firebase Configuration (User provided + Sandbox fallback)
         let firebaseConfig = {
@@ -3158,19 +3158,6 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Aktifkan offline persistence IndexedDB untuk memuat dan menyimpan data secara instan saat offline
-        try {
-            enableIndexedDbPersistence(db).catch((err) => {
-                if (err.code === 'failed-precondition') {
-                    console.warn("Firestore offline persistence: Tab multiple terbuka, persistence aktif di tab utama.");
-                } else if (err.code === 'unimplemented') {
-                    console.warn("Firestore offline persistence: Browser ini tidak mendukung IndexedDB persistence.");
-                }
-            });
-        } catch (e) {
-            console.warn("Firestore offline persistence note:", e);
-        }
-
         // App ID for data scoping (Crucial for sandbox permissions)
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'darussalam-web-app';
         const isStrictEnv = typeof __firebase_config !== 'undefined';
@@ -3182,28 +3169,24 @@
 
         function initPWA() {
             try {
-                // Generate Dynamic Web App Manifest
+                // Generate Dynamic Web App Manifest safely
                 const manifestData = {
                     name: "Sistem Informasi Darussalam",
                     short_name: "Darussalam",
                     start_url: "./",
-                    scope: "./",
                     display: "standalone",
                     background_color: "#f3f4f6",
                     theme_color: "#2563eb",
-                    description: "Sistem Informasi Manajemen Sekolah Darussalam",
                     icons: [
                         {
                             src: "https://placehold.co/192x192/2563eb/ffffff?text=DS",
                             sizes: "192x192",
-                            type: "image/png",
-                            purpose: "any maskable"
+                            type: "image/png"
                         },
                         {
-                            src: "https://placehold.co/512x512/2563eb/ffffff?text=DS",
+                            src: "https://placehold.co/512x512/512/ffffff?text=DS",
                             sizes: "512x512",
-                            type: "image/png",
-                            purpose: "any maskable"
+                            type: "image/png"
                         }
                     ]
                 };
@@ -3218,36 +3201,6 @@
                     document.head.appendChild(manifestLink);
                 }
                 manifestLink.href = manifestUrl;
-
-                // Cache aset statis aplikasi ke Cache Storage untuk pemuatan cepat saat offline
-                if ('caches' in window) {
-                    const cacheName = 'darussalam-app-v2';
-                    const criticalAssets = [
-                        window.location.href,
-                        'https://cdn.tailwindcss.com',
-                        'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap',
-                        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-                        'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
-                        'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-                        'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js',
-                        'https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js',
-                        'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
-                        'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js',
-                        'https://cdn.jsdelivr.net/npm/chart.js'
-                    ];
-
-                    caches.open(cacheName).then((cache) => {
-                        criticalAssets.forEach((url) => {
-                            cache.match(url).then((exists) => {
-                                if (!exists) {
-                                    fetch(url, { mode: 'no-cors' }).then((res) => {
-                                        cache.put(url, res);
-                                    }).catch(() => {});
-                                }
-                            }).catch(() => {});
-                        });
-                    }).catch(() => {});
-                }
 
                 // Pantau status online / offline
                 const updateOnlineStatus = () => {
@@ -3264,9 +3217,10 @@
                 window.addEventListener('offline', updateOnlineStatus);
                 setTimeout(updateOnlineStatus, 300);
 
-                // Service worker registration untuk PWA offline
+                // Service worker registration check for standard static hosting
                 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                    // Pendaftaran SW via blob dihindari pada HTTPS produksi Vercel untuk mencegah DOMException SecurityError
+                    navigator.serviceWorker.getRegistrations().catch(() => {});
                 }
             } catch (err) {
                 console.warn("PWA Init Note:", err);
@@ -3387,20 +3341,12 @@
                 // Ambil info profil sekolah sejak awal agar nama & logo di halaman login langsung cocok
                 await fetchInitialProfile();
                 
-                // Periksa apakah pengguna sebelumnya sudah login, jika ada langsung masuk ke aplikasi
+                // Menghapus sesi lokal secara paksa setiap kali aplikasi dimuat awal
+                // Hal ini memastikan aplikasi tidak pernah melewati (bypass) layar login.
                 try {
-                    const savedRole = localStorage.getItem('ds_session_role');
-                    const savedUserJson = localStorage.getItem('ds_session_user');
-                    if (savedRole && savedUserJson) {
-                        const savedUser = JSON.parse(savedUserJson);
-                        if (savedUser && (savedUser.id || savedUser.email || savedUser.nisn || savedUser.session_number)) {
-                            setupSession(savedRole, savedUser, false);
-                            UI.showToast(`Selamat datang kembali, ${savedUser.name || 'Pengguna'}!`);
-                        }
-                    }
-                } catch (sessionErr) {
-                    console.warn("Gagal memulihkan sesi login:", sessionErr);
-                }
+                    localStorage.removeItem('ds_session_role');
+                    localStorage.removeItem('ds_session_user');
+                } catch(e) {}
             } catch (e) {
                 console.error("Auth init error:", e);
             }
