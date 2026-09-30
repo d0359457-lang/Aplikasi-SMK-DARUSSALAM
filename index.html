@@ -1255,16 +1255,17 @@
                 <h2 class="text-xl md:text-2xl font-bold text-gray-800">Manajemen Staf & Guru</h2>
                 
                 <div class="hidden md:flex flex-wrap gap-2">
-                    <button onclick="openModal('staff')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-plus mr-2"></i>Tambah Staf</button>
+                    <button onclick="openModal('staff')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-plus mr-2"></i>Tambah Staf</button>
                     <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm cursor-pointer"><i class="fa-solid fa-file-import mr-2"></i>Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'staff')"></label>
                     <button onclick="handleExport('staff')" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-file-export mr-2"></i>Export</button>
                     <button onclick="downloadTemplate('staff')" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-download mr-2"></i>Template</button>
                 </div>
                 
                 <div class="flex md:hidden w-full gap-2 flex-wrap">
-                    <label class="flex-[1_1_30%] text-center bg-emerald-600 text-white px-2 py-2.5 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'staff')"></label>
-                    <button onclick="handleExport('staff')" class="flex-[1_1_30%] text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
-                    <button onclick="downloadTemplate('staff')" class="flex-[1_1_30%] text-center bg-amber-500 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-download mr-1"></i> Template</button>
+                    <button onclick="openModal('staff')" class="w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer"><i class="fa-solid fa-plus"></i> Tambah Staf</button>
+                    <label class="flex-1 text-center bg-emerald-600 text-white px-2 py-2.5 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'staff')"></label>
+                    <button onclick="handleExport('staff')" class="flex-1 text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
+                    <button onclick="downloadTemplate('staff')" class="flex-1 text-center bg-amber-500 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-download mr-1"></i> Template</button>
                 </div>
             </div>
 
@@ -1303,10 +1304,6 @@
                 <div id="list-staff-mobile" class="flex flex-col gap-3"></div>
                 <div id="empty-staff-mobile" class="hidden py-12 text-center text-gray-500 bg-white rounded-xl border border-gray-100">Belum ada data staf.</div>
             </div>
-
-            <button onclick="openModal('staff')" class="md:hidden fixed bottom-20 right-4 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center hover:bg-blue-700 transition z-10 active:scale-95">
-                <i class="fa-solid fa-plus text-xl"></i>
-            </button>
         </div>
     </template>
 
@@ -1317,16 +1314,17 @@
                 <h2 class="text-xl md:text-2xl font-bold text-gray-800">Manajemen Siswa</h2>
                 
                 <div class="hidden md:flex flex-wrap gap-2">
-                    <button onclick="openModal('student')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-plus mr-2"></i>Tambah Siswa</button>
+                    <button onclick="openModal('student')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-plus mr-2"></i>Tambah Siswa</button>
                     <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm cursor-pointer"><i class="fa-solid fa-file-import mr-2"></i>Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'students')"></label>
                     <button onclick="handleExport('students')" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-file-export mr-2"></i>Export</button>
                     <button onclick="downloadTemplate('students')" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-download mr-2"></i>Template</button>
                 </div>
                 
                 <div class="flex md:hidden w-full gap-2 flex-wrap">
-                    <label class="flex-[1_1_30%] text-center bg-emerald-600 text-white px-2 py-2.5 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'students')"></label>
-                    <button onclick="handleExport('students')" class="flex-[1_1_30%] text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
-                    <button onclick="downloadTemplate('students')" class="flex-[1_1_30%] text-center bg-amber-500 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-download mr-1"></i> Template</button>
+                    <button onclick="openModal('student')" class="w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer"><i class="fa-solid fa-plus"></i> Tambah Siswa</button>
+                    <label class="flex-1 text-center bg-emerald-600 text-white px-2 py-2.5 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'students')"></label>
+                    <button onclick="handleExport('students')" class="flex-1 text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
+                    <button onclick="downloadTemplate('students')" class="flex-1 text-center bg-amber-500 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-download mr-1"></i> Template</button>
                 </div>
             </div>
 
@@ -1364,10 +1362,6 @@
                 <div id="list-students-mobile" class="flex flex-col gap-3"></div>
                 <div id="empty-students-mobile" class="hidden py-12 text-center text-gray-500 bg-white rounded-xl border border-gray-100">Belum ada data siswa.</div>
             </div>
-
-            <button onclick="openModal('student')" class="md:hidden fixed bottom-20 right-4 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center hover:bg-blue-700 transition z-10 active:scale-95">
-                <i class="fa-solid fa-plus text-xl"></i>
-            </button>
         </div>
     </template>
 
@@ -1589,14 +1583,24 @@
         <div class="fade-in min-h-full flex flex-col relative max-w-5xl mx-auto pb-12">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 md:mb-6 gap-4">
                 <h2 class="text-xl md:text-2xl font-bold text-gray-800">Manajemen Kurikulum</h2>
-                <div id="desktop-actions-curriculum" class="hidden md:flex flex-wrap gap-2"></div>
-                <div id="mobile-actions-curriculum" class="flex md:hidden w-full gap-2 flex-wrap"></div>
+                <div id="desktop-actions-curriculum" class="hidden md:flex flex-wrap gap-2">
+                    <button onclick="window.openModalCurriculum()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-plus mr-2"></i>Tambah Data</button>
+                    <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm cursor-pointer"><i class="fa-solid fa-file-import mr-2"></i>Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, window.appState.currentCurriculumTab)"></label>
+                    <button onclick="handleExport(window.appState.currentCurriculumTab)" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-file-export mr-2"></i>Export</button>
+                    <button onclick="downloadTemplate(window.appState.currentCurriculumTab)" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-download mr-2"></i>Template</button>
+                </div>
+                <div id="mobile-actions-curriculum" class="flex md:hidden w-full gap-2 flex-wrap">
+                    <button onclick="window.openModalCurriculum()" class="w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer"><i class="fa-solid fa-plus"></i> Tambah Data</button>
+                    <label class="flex-1 text-center bg-emerald-600 text-white px-2 py-2 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, window.appState.currentCurriculumTab)"></label>
+                    <button onclick="handleExport(window.appState.currentCurriculumTab)" class="flex-1 text-center bg-slate-700 text-white px-2 py-2 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
+                    <button onclick="downloadTemplate(window.appState.currentCurriculumTab)" class="flex-1 text-center bg-amber-500 text-white px-2 py-2 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-download mr-1"></i> Template</button>
+                </div>
             </div>
             
             <!-- Tabs -->
             <div class="flex space-x-1 border-b border-gray-200 mb-4 shrink-0">
-                <button id="tab-mapel" onclick="switchCurriculumTab('mapel')" class="px-4 py-2 border-b-2 font-medium text-sm transition-colors border-blue-600 text-blue-600">Mata Pelajaran</button>
-                <button id="tab-ekskul" onclick="switchCurriculumTab('ekskul')" class="px-4 py-2 border-b-2 font-medium text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700">Ekstrakurikuler</button>
+                <button id="tab-mapel" onclick="switchCurriculumTab('mapel')" class="px-4 py-2 border-b-2 font-medium text-sm transition-colors border-blue-600 text-blue-600 cursor-pointer">Mata Pelajaran</button>
+                <button id="tab-ekskul" onclick="switchCurriculumTab('ekskul')" class="px-4 py-2 border-b-2 font-medium text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 cursor-pointer">Ekstrakurikuler</button>
             </div>
 
             <!-- Table Container -->
@@ -1616,8 +1620,6 @@
                 <div id="list-curriculum-mobile" class="flex flex-col gap-3"></div>
                 <div id="empty-curriculum-mobile" class="hidden py-12 text-center text-gray-500 bg-white rounded-xl border border-gray-100">Belum ada data.</div>
             </div>
-            
-            <button onclick="openModalCurriculum()" class="md:hidden fixed bottom-20 right-4 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center hover:bg-blue-700 transition z-10 active:scale-95"><i class="fa-solid fa-plus text-xl"></i></button>
         </div>
     </template>
 
@@ -1627,12 +1629,12 @@
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 md:mb-6 gap-4">
                 <h2 class="text-xl md:text-2xl font-bold text-gray-800">Data Alumni</h2>
                 <div class="hidden md:flex flex-wrap gap-2">
-                    <button onclick="window.openModalAlumni()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-plus mr-2"></i>Tambah Alumni</button>
+                    <button onclick="window.openModalAlumni()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-plus mr-2"></i>Tambah Alumni</button>
                     <button onclick="handleExport('alumni')" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-file-export mr-2"></i>Export</button>
                 </div>
                 <div class="flex md:hidden w-full gap-2 flex-wrap">
-                    <button onclick="window.openModalAlumni()" class="flex-[1_1_30%] text-center bg-blue-600 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-plus mr-1"></i> Tambah</button>
-                    <button onclick="handleExport('alumni')" class="flex-[1_1_30%] text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export PDF</button>
+                    <button onclick="window.openModalAlumni()" class="w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer"><i class="fa-solid fa-plus"></i> Tambah Alumni</button>
+                    <button onclick="handleExport('alumni')" class="flex-1 text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export PDF</button>
                 </div>
             </div>
             
@@ -1667,8 +1669,6 @@
                 <div id="list-alumni-mobile" class="flex flex-col gap-3"></div>
                 <div id="empty-alumni-mobile" class="hidden py-12 text-center text-gray-500 bg-white rounded-xl border border-gray-100">Belum ada data alumni.</div>
             </div>
-            
-            <button onclick="window.openModalAlumni()" class="md:hidden fixed bottom-20 right-4 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center hover:bg-blue-700 transition z-10 active:scale-95"><i class="fa-solid fa-plus text-xl"></i></button>
         </div>
     </template>
 
@@ -1678,12 +1678,12 @@
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 md:mb-6 gap-4">
                 <h2 class="text-xl md:text-2xl font-bold text-gray-800">Penanganan Siswa</h2>
                 <div class="hidden md:flex flex-wrap gap-2">
-                    <button onclick="window.openModalPenanganan()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-plus mr-2"></i>Tambah Data</button>
+                    <button onclick="window.openModalPenanganan()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-plus mr-2"></i>Tambah Data</button>
                     <button onclick="handleExport('penanganan')" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-file-export mr-2"></i>Export</button>
                 </div>
                 <div class="flex md:hidden w-full gap-2 flex-wrap">
-                    <button onclick="window.openModalPenanganan()" class="flex-[1_1_30%] text-center bg-blue-600 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-plus mr-1"></i> Tambah</button>
-                    <button onclick="handleExport('penanganan')" class="flex-[1_1_30%] text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export PDF</button>
+                    <button onclick="window.openModalPenanganan()" class="w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer"><i class="fa-solid fa-plus"></i> Tambah Data</button>
+                    <button onclick="handleExport('penanganan')" class="flex-1 text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export PDF</button>
                 </div>
             </div>
 
@@ -1739,8 +1739,6 @@
                 <div id="list-penanganan-mobile" class="flex flex-col gap-3"></div>
                 <div id="empty-penanganan-mobile" class="hidden py-12 text-center text-gray-500 bg-white rounded-xl border border-gray-100">Belum ada data penanganan siswa.</div>
             </div>
-            
-            <button onclick="window.openModalPenanganan()" class="md:hidden fixed bottom-20 right-4 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center hover:bg-blue-700 transition z-10 active:scale-95"><i class="fa-solid fa-plus text-xl"></i></button>
         </div>
     </template>
 
@@ -1752,7 +1750,7 @@
                     <h2 class="text-xl md:text-2xl font-bold text-gray-800">Pengumuman Sekolah</h2>
                     <p class="text-xs md:text-sm text-gray-500 mt-0.5">Informasi dan agenda terkini sekolah</p>
                 </div>
-                <button id="btn-create-announcement" onclick="window.openModalAnnouncement()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center justify-center w-full md:w-auto active:scale-95">
+                <button id="btn-create-announcement" onclick="window.openModalAnnouncement()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center justify-center w-full md:w-auto active:scale-95 cursor-pointer">
                     <i class="fa-solid fa-bullhorn mr-2"></i>Buat Pengumuman
                 </button>
             </div>
@@ -1765,11 +1763,6 @@
                 <i class="fa-regular fa-bell-slash text-3xl mb-2 text-gray-300 block"></i>
                 Belum ada pengumuman yang diterbitkan.
             </div>
-
-            <!-- Mobile FAB Button -->
-            <button id="btn-fab-announcement" onclick="window.openModalAnnouncement()" class="md:hidden fixed bottom-20 right-4 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center hover:bg-blue-700 transition z-10 active:scale-95">
-                <i class="fa-solid fa-plus text-xl"></i>
-            </button>
         </div>
     </template>
 
@@ -1845,11 +1838,6 @@
                 <div id="list-schedules-mobile" class="flex flex-col gap-3"></div>
                 <div id="empty-schedules-mobile" class="hidden py-12 text-center text-gray-500 bg-white rounded-xl border border-gray-100">Belum ada jadwal yang cocok.</div>
             </div>
-
-            <!-- Mobile FAB Button -->
-            <button onclick="window.openModalSchedule()" class="md:hidden fixed bottom-20 right-4 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center hover:bg-blue-700 transition z-10 active:scale-95">
-                <i class="fa-solid fa-plus text-xl"></i>
-            </button>
         </div>
     </template>
 
@@ -8263,8 +8251,8 @@
             const dateInput = document.getElementById('staff-attendance-date');
 
             const isSpecialWaka = window.appState.specialAccessMode === 'waka';
-            const btnManual = document.querySelector('button[onclick*="openManualStaffAttendanceModal"]');
-            const btnScanner = document.querySelector('button[onclick*="openBarcodeScanner(\'staff\')"]');
+            const btnManual = document.getElementById('btn-manual-staff-attendance');
+            const btnScanner = document.getElementById('btn-scan-staff-attendance');
 
             if (isSpecialWaka) {
                 if (btnManual) btnManual.classList.add('hidden');
@@ -10775,9 +10763,10 @@
             }
             if(mobActions) {
                 mobActions.innerHTML = `
-                    <label class="flex-[1_1_30%] text-center bg-emerald-600 text-white px-2 py-2.5 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, '${tab}')"></label>
-                    <button onclick="handleExport('${tab}')" class="flex-[1_1_30%] text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
-                    <button onclick="downloadTemplate('${tab}')" class="flex-[1_1_30%] text-center bg-amber-500 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-download mr-1"></i> Template</button>
+                    <button onclick="openModalCurriculum()" class="w-full text-center bg-blue-600 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-plus"></i> Tambah ${tab === 'mapel' ? 'Mapel' : 'Ekskul'}</button>
+                    <label class="flex-1 text-center bg-emerald-600 text-white px-2 py-2 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, '${tab}')"></label>
+                    <button onclick="handleExport('${tab}')" class="flex-1 text-center bg-slate-700 text-white px-2 py-2 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
+                    <button onclick="downloadTemplate('${tab}')" class="flex-1 text-center bg-amber-500 text-white px-2 py-2 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-download mr-1"></i> Template</button>
                 `;
             }
 
@@ -13097,6 +13086,155 @@
                     </tr>
                 `;
             }).join('');
+        };
+
+        // ==========================================
+        // FITUR KONTROL INPUT NILAI SISWA
+        // ==========================================
+        window.currentGradeCategory = 'all';
+        window.currentSemester = 'ganjil';
+
+        window.initGradesView = () => {
+            window.currentGradeCategory = 'all';
+            window.currentSemester = 'ganjil';
+            const step1 = document.getElementById('grades-step-1');
+            const step2 = document.getElementById('grades-step-2');
+            if (step1) step1.classList.remove('hidden');
+            if (step2) {
+                step2.classList.add('hidden');
+                step2.classList.remove('flex');
+            }
+        };
+
+        window.openGradeInput = (cat, title) => {
+            window.currentGradeCategory = cat;
+            const step1 = document.getElementById('grades-step-1');
+            const step2 = document.getElementById('grades-step-2');
+            const titleEl = document.getElementById('grades-input-title');
+            
+            if (step1) step1.classList.add('hidden');
+            if (step2) {
+                step2.classList.remove('hidden');
+                step2.classList.add('flex');
+            }
+            if (titleEl) {
+                titleEl.innerHTML = `<i class="fa-solid fa-pen text-yellow-500"></i> ${title || 'Input Nilai'}`;
+            }
+
+            const classSelect = document.getElementById('grades-class');
+            const mapelSelect = document.getElementById('grades-mapel');
+
+            let classes = [...(window.appState.data.classes || [])];
+            const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
+            classes.sort((a, b) => {
+                const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
+                if (diff !== 0) return diff;
+                return (a.name || '').localeCompare(b.name || '');
+            });
+
+            let mapels = [...(window.appState.data.mapel || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
+            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
+            const isSupervisory = isSpecialWaka || isSpecialKepsek || window.appState.role === 'admin';
+
+            if (window.appState.role === 'staff' && !isSupervisory) {
+                const me = window.appState.currentUser;
+                const mySchedules = (window.appState.data.schedules || []).filter(s => s.teacherId === me?.id);
+                const allowedClassIds = new Set();
+                const allowedMapelIds = new Set();
+
+                mySchedules.forEach(s => {
+                    if (s.classId === 'all') {
+                        classes.forEach(c => allowedClassIds.add(c.id));
+                    } else if (s.classId) {
+                        allowedClassIds.add(s.classId);
+                    }
+                    if (s.activityId) allowedMapelIds.add(s.activityId);
+                    if (s.mapelId) allowedMapelIds.add(s.mapelId);
+                });
+
+                classes = classes.filter(c => allowedClassIds.has(c.id));
+                mapels = mapels.filter(m => allowedMapelIds.has(m.id));
+            }
+
+            if (classSelect) {
+                classSelect.innerHTML = classes.length > 0 
+                    ? classes.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('')
+                    : `<option value="">-- Tidak ada rombel --</option>`;
+            }
+
+            if (mapelSelect) {
+                mapelSelect.innerHTML = mapels.length > 0
+                    ? mapels.map(m => `<option value="${m.id}">${m.name} (${m.code})</option>`).join('')
+                    : `<option value="">-- Tidak ada mapel --</option>`;
+            }
+
+            window.switchGradesSemester('ganjil');
+        };
+
+        window.closeGradeInput = () => {
+            const step1 = document.getElementById('grades-step-1');
+            const step2 = document.getElementById('grades-step-2');
+            if (step2) {
+                step2.classList.add('hidden');
+                step2.classList.remove('flex');
+            }
+            if (step1) step1.classList.remove('hidden');
+        };
+
+        window.switchGradesSemester = (sem) => {
+            window.currentSemester = sem;
+            const tabGanjil = document.getElementById('tab-semester-ganjil');
+            const tabGenap = document.getElementById('tab-semester-genap');
+
+            if (sem === 'ganjil') {
+                if (tabGanjil) {
+                    tabGanjil.className = "flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-yellow-500 text-yellow-600 bg-yellow-50/30 focus:outline-none cursor-pointer text-center";
+                }
+                if (tabGenap) {
+                    tabGenap.className = "flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center";
+                }
+            } else {
+                if (tabGenap) {
+                    tabGenap.className = "flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-yellow-500 text-yellow-600 bg-yellow-50/30 focus:outline-none cursor-pointer text-center";
+                }
+                if (tabGanjil) {
+                    tabGanjil.className = "flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center";
+                }
+            }
+
+            window.loadGradesData();
+        };
+
+        window.loadGradesData = async () => {
+            const classId = document.getElementById('grades-class')?.value;
+            const mapelId = document.getElementById('grades-mapel')?.value;
+
+            if (!classId || !mapelId) {
+                window.renderGradesTable();
+                return;
+            }
+
+            const docKey = `${window.currentSemester}_${classId}_${mapelId}`;
+            window.currentGradesState = {};
+
+            if (window.appState.data.gradesRecords && window.appState.data.gradesRecords[docKey]) {
+                window.currentGradesState = JSON.parse(JSON.stringify(window.appState.data.gradesRecords[docKey]));
+            } else {
+                try {
+                    const snap = await getDoc(doc(db, getColPath('grades'), docKey));
+                    if (snap.exists() && snap.data().records) {
+                        window.currentGradesState = snap.data().records;
+                        if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
+                        window.appState.data.gradesRecords[docKey] = window.currentGradesState;
+                    }
+                } catch (e) {
+                    console.warn("Fetch grades error:", e);
+                }
+            }
+
+            window.renderGradesTable();
         };
 
         window.setGrade = (studentId, cat, val) => {
