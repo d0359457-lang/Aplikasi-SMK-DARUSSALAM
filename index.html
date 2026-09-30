@@ -873,7 +873,7 @@
             <!-- Tabs: Harian & Mingguan -->
             <div class="flex w-full bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 mb-6 shrink-0">
                 <button id="tab-att-harian" onclick="window.switchAttendanceTab('harian')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-indigo-600 text-indigo-600 bg-indigo-50/30 focus:outline-none cursor-pointer text-center hover:bg-slate-50">Presensi Harian</button>
-                <button id="tab-att-mingguan" onclick="window.switchAttendanceTab('mingguan')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center">Rekap Mingguan</button>
+                <button id="tab-att-mingguan" onclick="window.switchAttendanceTab('mingguan')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center">Rekap</button>
             </div>
 
             <!-- HARIAN CONTAINER -->
@@ -946,20 +946,20 @@
             <!-- MINGGUAN CONTAINER -->
             <div id="attendance-mingguan-container" class="hidden flex-col gap-5 pb-8">
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-center">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan & Tahun</label>
-                            <input type="month" id="weekly-month-input" onchange="window.loadWeeklyAttendanceData()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition cursor-pointer" />
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-600">Dari Tanggal</label>
+                                <span id="weekly-start-day-name" class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">Hari: -</span>
+                            </div>
+                            <input type="date" id="weekly-start-date" onchange="window.onAttendanceDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition cursor-pointer" />
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Minggu Ke-</label>
-                            <select id="weekly-week-select" onchange="window.loadWeeklyAttendanceData()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition cursor-pointer">
-                                <option value="1">Minggu 1 (Tgl 1 - 7)</option>
-                                <option value="2">Minggu 2 (Tgl 8 - 14)</option>
-                                <option value="3">Minggu 3 (Tgl 15 - 21)</option>
-                                <option value="4">Minggu 4 (Tgl 22 - 28)</option>
-                                <option value="5">Minggu 5 (Tgl 29 - Akhir)</option>
-                            </select>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-600">Sampai Tanggal (Maks 7 Hari)</label>
+                                <span id="weekly-end-day-name" class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">Hari: -</span>
+                            </div>
+                            <input type="date" id="weekly-end-date" onchange="window.onAttendanceDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition cursor-pointer" />
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Rombel / Kelas</label>
@@ -971,7 +971,7 @@
                 </div>
 
                 <!-- Desktop Table View for Weekly -->
-                <div class="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div id="weekly-desktop-table-wrap" class="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs border-collapse">
                             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold" id="weekly-table-head">
@@ -1020,7 +1020,7 @@
             <!-- Tabs: Harian & Mingguan -->
             <div class="flex w-full bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 mb-6 shrink-0">
                 <button id="tab-pers-harian" onclick="window.switchPersonalityTab('harian')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-pink-600 text-pink-600 bg-pink-50/30 focus:outline-none cursor-pointer text-center hover:bg-slate-50">Penilaian Harian</button>
-                <button id="tab-pers-mingguan" onclick="window.switchPersonalityTab('mingguan')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center">Rekap Mingguan</button>
+                <button id="tab-pers-mingguan" onclick="window.switchPersonalityTab('mingguan')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center">Rekap</button>
             </div>
 
             <!-- HARIAN CONTAINER -->
@@ -1052,22 +1052,21 @@
 
             <!-- MINGGUAN CONTAINER -->
             <div id="personality-mingguan-container" class="hidden flex-col gap-5 pb-8">
-                <!-- Filters for weekly -->
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-center">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan & Tahun</label>
-                            <input type="month" id="pers-weekly-month-input" onchange="window.loadWeeklyPersonalityData()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-pink-500 outline-none transition cursor-pointer" />
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-600">Dari Tanggal</label>
+                                <span id="pers-weekly-start-day-name" class="text-[10px] font-bold text-pink-700 bg-pink-50 px-2 py-0.5 rounded border border-pink-200">Hari: -</span>
+                            </div>
+                            <input type="date" id="pers-weekly-start-date" onchange="window.onPersonalityDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-pink-500 outline-none transition cursor-pointer" />
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Minggu Ke-</label>
-                            <select id="pers-weekly-week-select" onchange="window.loadWeeklyPersonalityData()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-pink-500 outline-none transition cursor-pointer">
-                                <option value="1">Minggu 1 (Tgl 1 - 7)</option>
-                                <option value="2">Minggu 2 (Tgl 8 - 14)</option>
-                                <option value="3">Minggu 3 (Tgl 15 - 21)</option>
-                                <option value="4">Minggu 4 (Tgl 22 - 28)</option>
-                                <option value="5">Minggu 5 (Tgl 29 - Akhir)</option>
-                            </select>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-600">Sampai Tanggal (Maks 7 Hari)</label>
+                                <span id="pers-weekly-end-day-name" class="text-[10px] font-bold text-pink-700 bg-pink-50 px-2 py-0.5 rounded border border-pink-200">Hari: -</span>
+                            </div>
+                            <input type="date" id="pers-weekly-end-date" onchange="window.onPersonalityDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-pink-500 outline-none transition cursor-pointer" />
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Rombel / Kelas</label>
@@ -1079,7 +1078,7 @@
                 </div>
                 
                 <!-- Desktop Table View for Weekly -->
-                <div class="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div id="pers-weekly-desktop-table-wrap" class="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs border-collapse">
                             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold" id="pers-weekly-table-head">
@@ -1132,7 +1131,7 @@
             <!-- Tabs: Harian & Mingguan -->
             <div class="flex w-full bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 mb-6 shrink-0">
                 <button id="tab-staff-att-harian" onclick="window.switchStaffAttendanceTab('harian')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-cyan-600 text-cyan-600 bg-cyan-50/30 focus:outline-none cursor-pointer text-center hover:bg-slate-50">Presensi Harian</button>
-                <button id="tab-staff-att-mingguan" onclick="window.switchStaffAttendanceTab('mingguan')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center">Rekap Mingguan</button>
+                <button id="tab-staff-att-mingguan" onclick="window.switchStaffAttendanceTab('mingguan')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center">Rekap</button>
             </div>
 
             <!-- HARIAN CONTAINER -->
@@ -1201,24 +1200,24 @@
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan & Tahun</label>
-                            <input type="month" id="staff-weekly-month-input" onchange="window.loadWeeklyStaffAttendanceData()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-cyan-500 outline-none transition cursor-pointer" />
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-600">Dari Tanggal</label>
+                                <span id="staff-weekly-start-day-name" class="text-[10px] font-bold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">Hari: -</span>
+                            </div>
+                            <input type="date" id="staff-weekly-start-date" onchange="window.onStaffAttendanceDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-cyan-500 outline-none transition cursor-pointer" />
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Minggu Ke-</label>
-                            <select id="staff-weekly-week-select" onchange="window.loadWeeklyStaffAttendanceData()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-cyan-500 outline-none transition cursor-pointer">
-                                <option value="1">Minggu 1 (Tgl 1 - 7)</option>
-                                <option value="2">Minggu 2 (Tgl 8 - 14)</option>
-                                <option value="3">Minggu 3 (Tgl 15 - 21)</option>
-                                <option value="4">Minggu 4 (Tgl 22 - 28)</option>
-                                <option value="5">Minggu 5 (Tgl 29 - Akhir)</option>
-                            </select>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-600">Sampai Tanggal (Maks 7 Hari)</label>
+                                <span id="staff-weekly-end-day-name" class="text-[10px] font-bold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">Hari: -</span>
+                            </div>
+                            <input type="date" id="staff-weekly-end-date" onchange="window.onStaffAttendanceDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-cyan-500 outline-none transition cursor-pointer" />
                         </div>
                     </div>
                 </div>
 
                 <!-- Desktop Table View for Weekly -->
-                <div class="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div id="staff-weekly-desktop-table-wrap" class="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs border-collapse">
                             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold" id="staff-weekly-table-head">
@@ -2150,28 +2149,23 @@
                 </div>
             </div>
 
-            <!-- Filter Kontrol Grafik -->
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/80 shadow-sm mb-6 shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Periode Filter</label>
-                    <select id="chart-filter-type" onchange="window.handleChartFilterChange()" class="w-full bg-slate-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer">
-                        <option value="minggu">Mingguan (Sumbu X Tanggal)</option>
-                        <option value="bulan">Bulanan (Sumbu X Tanggal)</option>
-                    </select>
-                </div>
-                <div id="wrap-chart-month">
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Bulan & Tahun</label>
-                    <input type="month" id="chart-filter-month" onchange="window.renderChartsData()" class="w-full bg-slate-50 border border-gray-300 rounded-xl px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer">
-                </div>
-                <div id="wrap-chart-week">
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Minggu Ke-</label>
-                    <select id="chart-filter-week" onchange="window.renderChartsData()" class="w-full bg-slate-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer">
-                        <option value="1">Minggu 1 (Tgl 1 - 7)</option>
-                        <option value="2">Minggu 2 (Tgl 8 - 14)</option>
-                        <option value="3">Minggu 3 (Tgl 15 - 21)</option>
-                        <option value="4">Minggu 4 (Tgl 22 - 28)</option>
-                        <option value="5">Minggu 5 (Tgl 29 - Akhir)</option>
-                    </select>
+            <!-- Filter Kontrol Grafik (Format Kalender seperti Rekap Absensi Staf) -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm mb-6 shrink-0">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-600">Dari Tanggal</label>
+                            <span id="chart-start-day-name" class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">Hari: -</span>
+                        </div>
+                        <input type="date" id="chart-start-date" onchange="window.onChartDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition cursor-pointer" />
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-600">Sampai Tanggal (Maks 7 Hari)</label>
+                            <span id="chart-end-day-name" class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">Hari: -</span>
+                        </div>
+                        <input type="date" id="chart-end-date" onchange="window.onChartDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition cursor-pointer" />
+                    </div>
                 </div>
             </div>
 
@@ -3954,6 +3948,42 @@
             window.appState.unsubscribers.push(unsubProfile, unsubAnnouncements);
         }
 
+        window.hasSchedulePassed = (sch, now = new Date()) => {
+            if (!sch) return false;
+            let sTimeStr = sch.startTime || '';
+            let eTimeStr = sch.endTime || '';
+
+            if ((!sTimeStr || !eTimeStr) && sch.time) {
+                const raw = String(sch.time).replace(/–|—/g, '-');
+                const allMatches = [...raw.matchAll(/(\d{1,2})[:.](\d{1,2})/g)];
+                if (allMatches.length >= 2) {
+                    sTimeStr = sTimeStr || `${allMatches[0][1]}:${allMatches[0][2]}`;
+                    eTimeStr = eTimeStr || `${allMatches[1][1]}:${allMatches[1][2]}`;
+                } else if (allMatches.length === 1) {
+                    sTimeStr = sTimeStr || `${allMatches[0][1]}:${allMatches[0][2]}`;
+                }
+            }
+
+            const parseMin = (str) => {
+                if (!str) return null;
+                const match = String(str).trim().replace(/\./g, ':').match(/(\d{1,2})\s*:\s*(\d{1,2})/);
+                if (!match) return null;
+                const h = parseInt(match[1], 10);
+                const m = parseInt(match[2], 10);
+                return (isNaN(h) || isNaN(m)) ? null : h * 60 + m;
+            };
+
+            let endMin = parseMin(eTimeStr);
+            if (endMin === null) {
+                const startMin = parseMin(sTimeStr);
+                if (startMin !== null) endMin = startMin + 45;
+            }
+
+            if (endMin === null) return false;
+            const curMinutes = now.getHours() * 60 + now.getMinutes();
+            return curMinutes > endMin;
+        };
+
         function updateDashboardStats() {
             const container = document.getElementById('admin-stats-container');
             const quickAccess = document.getElementById('quick-access-container');
@@ -4131,49 +4161,80 @@
 
                 const todayStr = new Date().toISOString().split('T')[0];
                 const docKey = `${todayStr}_staff`;
-                let todayStatus = 'Belum Ada Data';
-                let badgeColor = 'bg-gray-100 text-gray-500 border-gray-200';
-                let iconStr = '<i class="fa-solid fa-clock-rotate-left"></i>';
-                
-                if (todaySchedules.length === 0) {
-                    todayStatus = 'Tidak Ada Jadwal';
+                const todayRecs = window.appState.data.attendanceRecords[docKey] || {};
+                const myRecs = todayRecs[me.id] || {};
+                const isFriday = new Date().getDay() === 5;
+                const teachingSchedules = todaySchedules.filter(s => s.category !== 'istirahat');
+
+                let staffAttendanceHtml = '';
+                if (isFriday) {
+                    staffAttendanceHtml = `
+                        <div class="text-sm text-gray-500 bg-gray-50 p-5 rounded-xl text-center border border-gray-100 flex flex-col items-center justify-center my-auto">
+                            <i class="fa-solid fa-umbrella-beach text-3xl text-emerald-500 mb-2"></i>
+                            <span class="font-bold text-gray-700">Libur Sekolah</span>
+                            <span class="text-xs text-gray-400 mt-1">Hari Jum'at adalah hari libur sekolah.</span>
+                        </div>
+                    `;
+                } else if (teachingSchedules.length === 0) {
+                    staffAttendanceHtml = `
+                        <div class="text-sm text-gray-500 bg-gray-50 p-5 rounded-xl text-center border border-gray-100 flex flex-col items-center justify-center my-auto">
+                            <i class="fa-regular fa-calendar-xmark text-3xl text-gray-300 mb-2"></i>
+                            <span class="font-bold text-gray-700">Tidak Ada Jam Mengajar</span>
+                            <span class="text-xs text-gray-400 mt-1">Anda tidak memiliki jam mengajar hari ini.</span>
+                        </div>
+                    `;
                 } else {
-                    const todayRecs = window.appState.data.attendanceRecords[docKey] || {};
-                    const myRecs = todayRecs[me.id];
-                    if (myRecs) {
-                        const periodStatuses = Object.values(myRecs);
-                        if (periodStatuses.length > 0) {
-                            if (periodStatuses.some(v => {
-                                const s = String(v).toLowerCase();
-                                return s.includes('hadir') || s === 'h';
-                            })) {
-                                todayStatus = 'Hadir';
-                                badgeColor = 'bg-emerald-100 text-emerald-700 border-emerald-200 border-4 border-white';
-                                iconStr = '<i class="fa-solid fa-circle-check"></i>';
-                            }
-                            else if (periodStatuses.some(v => {
-                                const s = String(v).toLowerCase();
-                                return s.includes('izin') || s === 'i';
-                            })) {
-                                todayStatus = 'Izin';
-                                badgeColor = 'bg-amber-100 text-amber-700 border-amber-200 border-4 border-white';
-                                iconStr = '<i class="fa-solid fa-envelope-open-text"></i>';
-                            }
-                            else if (periodStatuses.some(v => {
-                                const s = String(v).toLowerCase();
-                                return s.includes('sakit') || s === 's';
-                            })) {
-                                todayStatus = 'Sakit';
-                                badgeColor = 'bg-blue-100 text-blue-700 border-blue-200 border-4 border-white';
-                                iconStr = '<i class="fa-solid fa-bed-pulse"></i>';
-                            }
-                            else {
-                                todayStatus = 'Alpa';
-                                badgeColor = 'bg-red-100 text-red-700 border-red-200 border-4 border-white';
-                                iconStr = '<i class="fa-solid fa-circle-xmark"></i>';
-                            }
-                        }
-                    }
+                    const now = new Date();
+                    staffAttendanceHtml = `
+                        <div class="max-h-[260px] overflow-y-auto space-y-2 pr-1">
+                            ${teachingSchedules.map(sch => {
+                                const rawStatus = myRecs[sch.id];
+                                let statusText = 'Belum Diabsen';
+                                let badgeClass = 'bg-gray-100 text-gray-500 border border-gray-200';
+
+                                if (rawStatus) {
+                                    const s = String(rawStatus).toLowerCase();
+                                    if (s.includes('hadir') || s === 'h') {
+                                        statusText = 'Hadir';
+                                        badgeClass = 'bg-emerald-100 text-emerald-700 border border-emerald-200';
+                                    } else if (s.includes('sakit') || s === 's') {
+                                        statusText = 'Sakit';
+                                        badgeClass = 'bg-blue-100 text-blue-700 border border-blue-200';
+                                    } else if (s.includes('izin') || s === 'i') {
+                                        statusText = 'Izin';
+                                        badgeClass = 'bg-amber-100 text-amber-700 border border-amber-200';
+                                    } else if (s.includes('alpa') || s === 'a') {
+                                        statusText = 'Alpa';
+                                        badgeClass = 'bg-red-100 text-red-700 border border-red-200';
+                                    }
+                                } else {
+                                    // Otomatis Alpa bila belum diabsen dan waktu sekarang sudah melewati jam pelajaran
+                                    if (window.hasSchedulePassed(sch, now)) {
+                                        statusText = 'Alpa';
+                                        badgeClass = 'bg-red-100 text-red-700 border border-red-200';
+                                    }
+                                }
+
+                                return `
+                                    <div class="flex items-center justify-between p-2.5 bg-gray-50 rounded-xl border border-gray-100 hover:bg-gray-100/70 transition">
+                                        <div class="min-w-0 flex-1 pr-2">
+                                            <div class="font-bold text-gray-800 text-xs sm:text-sm truncate">
+                                                ${sch.activityName || sch.mapelName || '-'}
+                                            </div>
+                                            <div class="text-[10px] text-gray-500 mt-0.5 truncate flex items-center gap-1.5">
+                                                <span class="font-mono text-blue-600"><i class="fa-regular fa-clock mr-1"></i>${sch.time}</span>
+                                                <span>&bull;</span>
+                                                <span class="truncate text-gray-600"><i class="fa-solid fa-users text-[9px] mr-1"></i>${sch.className || 'Umum'}</span>
+                                            </div>
+                                        </div>
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold ${badgeClass} shrink-0 shadow-2xs">
+                                            ${statusText}
+                                        </span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
                 }
 
                 if (quickAccess) {
@@ -4181,28 +4242,24 @@
                     quickAccess.innerHTML = `
                         <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col h-full fade-in" style="animation-delay: 0.1s;">
                             <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
-                                <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-calendar-day text-blue-600 mr-2"></i>Jadwal Hari Ini</h3>
-                                <button onclick="window.openStaffWeeklySchedule()" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold px-3 py-1.5 rounded-lg transition active:scale-95 border border-blue-100">Selengkapnya</button>
+                                <div>
+                                    <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-calendar-day text-blue-600 mr-2"></i>Jadwal Hari Ini</h3>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">${todayName}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                                </div>
+                                <button onclick="window.openStaffWeeklySchedule()" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold px-3 py-1.5 rounded-lg transition active:scale-95 border border-blue-100 cursor-pointer">Selengkapnya</button>
                             </div>
                             <div class="flex-1 flex flex-col justify-center">${scheduleHtml}</div>
                         </div>
                         
                         <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col h-full fade-in" style="animation-delay: 0.2s;">
                             <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
-                                <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-clipboard-user text-emerald-600 mr-2"></i>Status Kehadiran</h3>
-                                <button onclick="window.openStaffWeeklyAttendance()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-600 font-semibold px-3 py-1.5 rounded-lg transition active:scale-95 border border-emerald-100">Selengkapnya</button>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center justify-center bg-gray-50 rounded-xl border border-gray-100 p-6 text-center">
-                                <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mb-3 shadow-inner ${badgeColor}">
-                                    ${iconStr}
+                                <div>
+                                    <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-clipboard-user text-emerald-600 mr-2"></i>Absen Hari Ini</h3>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">Status kehadiran per jam mengajar</p>
                                 </div>
-                                <h4 class="font-bold text-gray-800 text-base mb-1">${todayStatus}</h4>
-                                <p class="text-[11px] text-gray-500 max-w-[220px]">
-                                    ${todayStatus === 'Hadir' ? 'Terima kasih telah hadir tepat waktu. Selamat mengajar!' : 
-                                      (todayStatus === 'Belum Ada Data' ? 'Presensi Anda belum dicatat oleh Admin / Piket.' : 
-                                      (todayStatus === 'Tidak Ada Jadwal' ? 'Anda bebas tugas mengajar hari ini.' : 'Semoga hari Anda berjalan lancar.'))}
-                                </p>
+                                <button onclick="window.openStaffWeeklyAttendance()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-600 font-semibold px-3 py-1.5 rounded-lg transition active:scale-95 border border-emerald-100 cursor-pointer">Selengkapnya</button>
                             </div>
+                            <div class="flex-1 flex flex-col justify-center">${staffAttendanceHtml}</div>
                         </div>
                     `;
                 }
@@ -4324,58 +4381,79 @@
                 const todayStr = new Date().toISOString().split('T')[0];
                 const docKey = `${todayStr}_${me.classId || 'unknown'}`;
                 const todayRecs = window.appState.data.attendanceRecords[docKey] || {};
-                const myRecs = todayRecs[me.id];
-
-                let todayStatus = 'Belum Ada Data';
-                let badgeColor = 'bg-gray-100 text-gray-500 border-gray-200';
-                let iconStr = '<i class="fa-solid fa-clock-rotate-left"></i>';
-                let detailPeriodsHtml = '';
-
+                const myRecs = todayRecs[me.id] || {};
+                const isFriday = new Date().getDay() === 5;
                 const nonBreakSchedules = todaySchedules.filter(s => s.category !== 'istirahat');
 
-                if (new Date().getDay() === 5) {
-                    todayStatus = 'Libur (Jumat)';
-                    badgeColor = 'bg-slate-100 text-slate-600 border-slate-200';
-                    iconStr = '<i class="fa-solid fa-umbrella-beach"></i>';
+                let studentAttendanceHtml = '';
+                if (isFriday) {
+                    studentAttendanceHtml = `
+                        <div class="text-sm text-gray-500 bg-gray-50 p-5 rounded-xl text-center border border-gray-100 flex flex-col items-center justify-center my-auto">
+                            <i class="fa-solid fa-umbrella-beach text-3xl text-emerald-500 mb-2"></i>
+                            <span class="font-bold text-gray-700">Libur Sekolah</span>
+                            <span class="text-xs text-gray-400 mt-1">Hari Jum'at adalah hari libur sekolah.</span>
+                        </div>
+                    `;
                 } else if (nonBreakSchedules.length === 0) {
-                    todayStatus = 'Tidak Ada Jadwal';
-                    badgeColor = 'bg-slate-100 text-slate-600 border-slate-200';
-                    iconStr = '<i class="fa-solid fa-calendar-xmark"></i>';
-                } else if (myRecs && typeof myRecs === 'object') {
-                    const periodStatuses = Object.values(myRecs);
-                    if (periodStatuses.length > 0) {
-                        if (periodStatuses.some(v => v === 'Hadir' || v === 'H')) {
-                            todayStatus = 'Hadir';
-                            badgeColor = 'bg-emerald-100 text-emerald-700 border-emerald-200 border-4 border-white';
-                            iconStr = '<i class="fa-solid fa-circle-check"></i>';
-                        } else if (periodStatuses.some(v => v === 'Sakit' || v === 'S')) {
-                            todayStatus = 'Sakit';
-                            badgeColor = 'bg-blue-100 text-blue-700 border-blue-200 border-4 border-white';
-                            iconStr = '<i class="fa-solid fa-bed-pulse"></i>';
-                        } else if (periodStatuses.some(v => v === 'Izin' || v === 'I')) {
-                            todayStatus = 'Izin';
-                            badgeColor = 'bg-amber-100 text-amber-700 border-amber-200 border-4 border-white';
-                            iconStr = '<i class="fa-solid fa-envelope-open-text"></i>';
-                        } else {
-                            todayStatus = 'Alpa';
-                            badgeColor = 'bg-red-100 text-red-700 border-red-200 border-4 border-white';
-                            iconStr = '<i class="fa-solid fa-circle-xmark"></i>';
-                        }
+                    studentAttendanceHtml = `
+                        <div class="text-sm text-gray-500 bg-gray-50 p-5 rounded-xl text-center border border-gray-100 flex flex-col items-center justify-center my-auto">
+                            <i class="fa-regular fa-calendar-xmark text-3xl text-gray-300 mb-2"></i>
+                            <span class="font-bold text-gray-700">Tidak Ada Jam Pelajaran</span>
+                            <span class="text-xs text-gray-400 mt-1">Anda tidak memiliki jadwal pelajaran hari ini.</span>
+                        </div>
+                    `;
+                } else {
+                    const now = new Date();
+                    studentAttendanceHtml = `
+                        <div class="max-h-[260px] overflow-y-auto space-y-2 pr-1">
+                            ${nonBreakSchedules.map((sch, idx) => {
+                                const rawStatus = myRecs[sch.id];
+                                let statusText = 'Belum Diabsen';
+                                let badgeClass = 'bg-gray-100 text-gray-500 border border-gray-200';
 
-                        // Ringkasan chip per jam pelajaran
-                        detailPeriodsHtml = `
-                            <div class="flex flex-wrap justify-center gap-1.5 mt-3 pt-3 border-t border-gray-100 w-full">
-                                ${nonBreakSchedules.slice(0, 4).map((sch, i) => {
-                                    const st = myRecs[sch.id] || 'Alpa';
-                                    const cls = st === 'Hadir' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                                                st === 'Sakit' ? 'bg-blue-50 text-blue-700 border-blue-200' :
-                                                st === 'Izin' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                                                'bg-red-50 text-red-700 border-red-200';
-                                    return `<span class="text-[10px] font-bold px-2 py-0.5 rounded border ${cls}">Jam ${i+1}: ${st.charAt(0)}</span>`;
-                                }).join('')}
-                            </div>
-                        `;
-                    }
+                                if (rawStatus) {
+                                    const s = String(rawStatus).toLowerCase();
+                                    if (s.includes('hadir') || s === 'h') {
+                                        statusText = 'Hadir';
+                                        badgeClass = 'bg-emerald-100 text-emerald-700 border border-emerald-200';
+                                    } else if (s.includes('sakit') || s === 's') {
+                                        statusText = 'Sakit';
+                                        badgeClass = 'bg-blue-100 text-blue-700 border border-blue-200';
+                                    } else if (s.includes('izin') || s === 'i') {
+                                        statusText = 'Izin';
+                                        badgeClass = 'bg-amber-100 text-amber-700 border border-amber-200';
+                                    } else if (s.includes('alpa') || s === 'a') {
+                                        statusText = 'Alpa';
+                                        badgeClass = 'bg-red-100 text-red-700 border border-red-200';
+                                    }
+                                } else {
+                                    // Otomatis Alpa bila belum diabsen dan waktu sekarang sudah melewati jam pelajaran
+                                    if (window.hasSchedulePassed(sch, now)) {
+                                        statusText = 'Alpa';
+                                        badgeClass = 'bg-red-100 text-red-700 border border-red-200';
+                                    }
+                                }
+
+                                return `
+                                    <div class="flex items-center justify-between p-2.5 bg-gray-50 rounded-xl border border-gray-100 hover:bg-gray-100/70 transition">
+                                        <div class="min-w-0 flex-1 pr-2">
+                                            <div class="font-bold text-gray-800 text-xs sm:text-sm truncate">
+                                                Jam ${idx + 1}: ${sch.activityName || sch.mapelName || '-'}
+                                            </div>
+                                            <div class="text-[10px] text-gray-500 mt-0.5 truncate flex items-center gap-1.5">
+                                                <span class="font-mono text-blue-600"><i class="fa-regular fa-clock mr-1"></i>${sch.time}</span>
+                                                <span>&bull;</span>
+                                                <span class="truncate text-gray-600"><i class="fa-solid fa-user-tie text-[9px] mr-1"></i>${sch.teacherName || '-'}</span>
+                                            </div>
+                                        </div>
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold ${badgeClass} shrink-0 shadow-2xs">
+                                            ${statusText}
+                                        </span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
                 }
 
                 const allPenanganan = window.appState.data.penanganan || [];
@@ -4443,28 +4521,14 @@
                             <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
                                 <div>
                                     <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-clipboard-user text-emerald-600 mr-2"></i>Absen Hari Ini</h3>
-                                    <p class="text-[11px] text-gray-400 mt-0.5">Status kehadiran di kelas</p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">Status kehadiran per jam pelajaran</p>
                                 </div>
                                 <button type="button" onclick="window.openStudentWeeklyAttendance()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-600 font-semibold px-3 py-1.5 rounded-lg transition active:scale-95 border border-emerald-100 flex items-center gap-1.5 cursor-pointer">
                                     <span>Selengkapnya</span>
                                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
                                 </button>
                             </div>
-                            <div class="flex-1 flex flex-col items-center justify-center bg-gray-50 rounded-xl border border-gray-100 p-5 text-center">
-                                <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mb-3 shadow-inner ${badgeColor}">
-                                    ${iconStr}
-                                </div>
-                                <h4 class="font-bold text-gray-800 text-base mb-1">${todayStatus}</h4>
-                                <p class="text-[11px] text-gray-500 max-w-[240px]">
-                                    ${todayStatus === 'Hadir' ? 'Presensi Anda tercatat Hadir hari ini. Terus semangat belajar!' :
-                                      todayStatus === 'Sakit' ? 'Status hari ini tercatat Sakit. Semoga lekas sembuh.' :
-                                      todayStatus === 'Izin' ? 'Status hari ini tercatat Izin.' :
-                                      todayStatus === 'Alpa' ? 'Belum ada catatan kehadiran atau tercatat Alpa.' :
-                                      todayStatus === 'Libur (Jumat)' ? 'Hari ini libur sekolah. Selamat beristirahat.' :
-                                      'Presensi hari ini belum diperbarui oleh guru piket atau pengajar.'}
-                                </p>
-                                ${detailPeriodsHtml}
-                            </div>
+                            <div class="flex-1 flex flex-col justify-center">${studentAttendanceHtml}</div>
                         </div>
 
                         <!-- Card Masalah Siswa (Hanya Masalah & Tanggal, Tanpa Penanganan) -->
@@ -4746,6 +4810,26 @@
                     window.currentStaffAttendanceState[schedule.teacherId] = {};
                 }
                 window.currentStaffAttendanceState[schedule.teacherId][schedule.id] = `${teacherStatus} (diinval oleh ${me.name})`;
+
+                // Simpan log penugasan inval terstruktur agar terakumulasi di kesimpulan rekap
+                if (!window.currentStaffAttendanceState._invalLogs) {
+                    window.currentStaffAttendanceState._invalLogs = [];
+                }
+                window.currentStaffAttendanceState._invalLogs = window.currentStaffAttendanceState._invalLogs.filter(
+                    l => !(l.scheduleId === schedule.id && l.date === todayStr)
+                );
+                window.currentStaffAttendanceState._invalLogs.push({
+                    invalTeacherId: me.id,
+                    invalTeacherName: me.name,
+                    originalTeacherId: schedule.teacherId,
+                    originalTeacherName: schedule.teacherName || (window.appState.data.staff?.find(st => st.id === schedule.teacherId)?.name || 'Guru'),
+                    scheduleId: schedule.id,
+                    mapelName: schedule.activityName || schedule.mapelName || 'Pelajaran',
+                    time: schedule.time,
+                    className: classItem.name,
+                    classId: classId,
+                    date: todayStr
+                });
 
                 // Auto save staff attendance
                 try {
@@ -5098,6 +5182,104 @@
         // ==========================================
         // FITUR PENILAIAN SIKAP / KEPRIBADIAN
         // ==========================================
+        window.calculateDateRangeList = (startDateStr, endDateStr) => {
+            if (!startDateStr || !endDateStr) return [];
+            let start = new Date(startDateStr + 'T00:00:00');
+            let end = new Date(endDateStr + 'T00:00:00');
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) return [];
+            if (end < start) end = new Date(start);
+
+            // Batasi maksimal 7 hari dari tanggal awal
+            const maxEnd = new Date(start);
+            maxEnd.setDate(start.getDate() + 6);
+            if (end > maxEnd) end = maxEnd;
+
+            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const list = [];
+            const cur = new Date(start);
+            while (cur <= end) {
+                if (cur.getDay() !== 5) { // Skip hari Jumat (libur)
+                    const y = cur.getFullYear();
+                    const m = String(cur.getMonth() + 1).padStart(2, '0');
+                    const d = String(cur.getDate()).padStart(2, '0');
+                    list.push({
+                        str: `${y}-${m}-${d}`,
+                        label: `${dayNames[cur.getDay()]}, ${cur.getDate()}/${cur.getMonth() + 1}`,
+                        shortLabel: `${cur.getDate()}/${cur.getMonth() + 1}`
+                    });
+                }
+                cur.setDate(cur.getDate() + 1);
+            }
+            return list;
+        };
+
+        window.formatDayNameBadge = (dateStr) => {
+            if (!dateStr) return 'Hari: -';
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return 'Hari: -';
+            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const name = dayNames[d.getDay()];
+            return d.getDay() === 5 ? `${name} (Libur)` : `Hari: ${name}`;
+        };
+
+        window.syncDateRangePicker = (startInputId, endInputId, startBadgeId, endBadgeId) => {
+            const startInput = document.getElementById(startInputId);
+            const endInput = document.getElementById(endInputId);
+            const startBadge = document.getElementById(startBadgeId);
+            const endBadge = document.getElementById(endBadgeId);
+            if (!startInput || !endInput) return;
+
+            if (!startInput.value) {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                startInput.value = `${y}-${m}-${d}`;
+            }
+            const startObj = new Date(startInput.value + 'T00:00:00');
+            const maxEndObj = new Date(startObj);
+            maxEndObj.setDate(startObj.getDate() + 6); // Max 7 hari
+
+            const minStr = startInput.value;
+            const yEnd = maxEndObj.getFullYear();
+            const mEnd = String(maxEndObj.getMonth() + 1).padStart(2, '0');
+            const dEnd = String(maxEndObj.getDate()).padStart(2, '0');
+            const maxStr = `${yEnd}-${mEnd}-${dEnd}`;
+
+            endInput.min = minStr;
+            endInput.max = maxStr;
+
+            if (!endInput.value || endInput.value < minStr || endInput.value > maxStr) {
+                endInput.value = maxStr;
+            }
+
+            if (startBadge) startBadge.textContent = window.formatDayNameBadge(startInput.value);
+            if (endBadge) endBadge.textContent = window.formatDayNameBadge(endInput.value);
+        };
+
+        window.onAttendanceDateChange = () => {
+            window.syncDateRangePicker('weekly-start-date', 'weekly-end-date', 'weekly-start-day-name', 'weekly-end-day-name');
+            window.loadWeeklyAttendanceData();
+        };
+
+        window.onPersonalityDateChange = () => {
+            window.syncDateRangePicker('pers-weekly-start-date', 'pers-weekly-end-date', 'pers-weekly-start-day-name', 'pers-weekly-end-day-name');
+            window.loadWeeklyPersonalityData();
+        };
+
+        window.onStaffAttendanceDateChange = () => {
+            window.syncDateRangePicker('staff-weekly-start-date', 'staff-weekly-end-date', 'staff-weekly-start-day-name', 'staff-weekly-end-day-name');
+            window.loadWeeklyStaffAttendanceData();
+        };
+
+        // Compatibility aliases to prevent runtime errors from legacy handlers
+        window.onAttendanceMonthChange = () => window.onAttendanceDateChange();
+        window.onPersonalityMonthChange = () => window.onPersonalityDateChange();
+        window.onStaffAttendanceMonthChange = () => window.onStaffAttendanceDateChange();
+        window.onAttendanceStartDayChange = () => window.onAttendanceDateChange();
+        window.onPersonalityStartDayChange = () => window.onPersonalityDateChange();
+        window.onStaffAttendanceStartDayChange = () => window.onStaffAttendanceDateChange();
+
         window.openStudentWeeklySchedule = () => {
             const modal = document.getElementById('student-weekly-schedule-modal');
             const content = document.getElementById('student-weekly-schedule-content');
@@ -5105,8 +5287,9 @@
             if (!modal || !content || !listContainer) return;
 
             const me = window.appState.currentUser || {};
-            const allSchedules = window.appState.data.schedules || [];
-            const mySchedules = allSchedules.filter(s => s.classId === me.classId || s.classId === 'all');
+            const mySchedules = (window.appState.data.schedules || []).filter(s => 
+                s.classId === me.classId || s.classId === 'all'
+            );
 
             const dayOrder = { 'Senin': 1, 'Selasa': 2, 'Rabu': 3, 'Kamis': 4, 'Sabtu': 5, 'Minggu': 6 };
             mySchedules.sort((a, b) => {
@@ -6166,13 +6349,43 @@
             }
 
             if (weeklyClassSelect) {
-                weeklyClassSelect.innerHTML = classSelect.innerHTML;
+                let weeklyClasses = [...(window.appState.data.classes || [])];
+                weeklyClasses.sort((a, b) => {
+                    const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
+                    if (diff !== 0) return diff;
+                    return (a.name || '').localeCompare(b.name || '');
+                });
+                if (window.appState.role === 'staff' && !isSupervisory) {
+                    const me = window.appState.currentUser;
+                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => s.teacherId === me?.id);
+                    const allowedWeeklyClassIds = new Set();
+                    myAllSchedules.forEach(s => {
+                        if (s.classId === 'all') {
+                            weeklyClasses.forEach(c => allowedWeeklyClassIds.add(c.id));
+                        } else if (s.classId) {
+                            allowedWeeklyClassIds.add(s.classId);
+                        }
+                    });
+                    weeklyClasses = weeklyClasses.filter(c => allowedWeeklyClassIds.has(c.id));
+                }
+                const prevWeeklyVal = weeklyClassSelect.value;
+                if (weeklyClasses.length > 0) {
+                    weeklyClassSelect.innerHTML = weeklyClasses.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('');
+                    if (weeklyClasses.some(c => c.id === prevWeeklyVal)) {
+                        weeklyClassSelect.value = prevWeeklyVal;
+                    } else if (weeklyClasses.some(c => c.id === classSelect.value)) {
+                        weeklyClassSelect.value = classSelect.value;
+                    } else {
+                        weeklyClassSelect.value = weeklyClasses[0].id;
+                    }
+                } else {
+                    weeklyClassSelect.innerHTML = `<option value="">-- Tidak ada rombel yang diajar --</option>`;
+                }
             }
         };
 
         window.initPersonalityView = () => {
             const dateInput = document.getElementById('personality-date');
-            const weeklyMonthInput = document.getElementById('pers-weekly-month-input');
 
             const btnExport = document.getElementById('btn-export-personality');
             const tabMingguan = document.getElementById('tab-pers-mingguan');
@@ -6188,16 +6401,12 @@
             }
 
             const todayObj = new Date();
-            if (!dateInput.value) {
+            if (dateInput && !dateInput.value) {
                 dateInput.value = todayObj.toISOString().split('T')[0];
-            }
-            
-            if (weeklyMonthInput && !weeklyMonthInput.value) {
-                const currentMonth = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}`;
-                weeklyMonthInput.value = currentMonth;
             }
 
             window.updatePersonalityClassOptions();
+            window.syncDateRangePicker('pers-weekly-start-date', 'pers-weekly-end-date', 'pers-weekly-start-day-name', 'pers-weekly-end-day-name');
 
             // Selalu mulai dari tab harian untuk mencegah bug tampilan
             window.switchPersonalityTab('harian');
@@ -6234,41 +6443,19 @@
                 contMingguan.classList.add('flex');
                 contHarian.classList.add('hidden');
                 
+                window.syncDateRangePicker('pers-weekly-start-date', 'pers-weekly-end-date', 'pers-weekly-start-day-name', 'pers-weekly-end-day-name');
                 window.loadWeeklyPersonalityData();
             }
         };
 
         window.loadWeeklyPersonalityData = async () => {
-            const monthInput = document.getElementById('pers-weekly-month-input')?.value;
-            const weekStr = document.getElementById('pers-weekly-week-select')?.value;
+            const startDateStr = document.getElementById('pers-weekly-start-date')?.value;
+            const endDateStr = document.getElementById('pers-weekly-end-date')?.value;
             const classId = document.getElementById('pers-weekly-class-select')?.value;
             
-            if (!monthInput || !weekStr || !classId) return;
+            if (!startDateStr || !endDateStr || !classId) return;
 
-            const weekNum = parseInt(weekStr);
-            const [yearStr, monthStr] = monthInput.split('-');
-            const year = parseInt(yearStr);
-            const month = parseInt(monthStr);
-
-            const dates = [];
-            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            
-            const startDay = (weekNum - 1) * 7 + 1;
-            const maxDays = new Date(year, month, 0).getDate();
-            let endDay = weekNum * 7;
-            if (weekNum === 5 || endDay > maxDays) endDay = maxDays;
-
-            for (let d = startDay; d <= endDay; d++) {
-                const dateObj = new Date(year, month - 1, d);
-                if (dateObj.getDay() !== 5) {
-                    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                    dates.push({
-                        str: dateStr,
-                        label: `${dayNames[dateObj.getDay()]}, ${d}/${month}`
-                    });
-                }
-            }
-
+            const dates = window.calculateDateRangeList(startDateStr, endDateStr);
             const weeklyRecords = {};
             
             await Promise.all(dates.map(async (dt) => {
@@ -6298,19 +6485,21 @@
             const tbody = document.getElementById('pers-weekly-table-body');
             const cardsContainer = document.getElementById('pers-weekly-cards-container');
             const emptyState = document.getElementById('empty-pers-weekly');
+            const desktopTableWrap = document.getElementById('pers-weekly-desktop-table-wrap');
             
             const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === classId);
+            studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
             if (studentsInClass.length === 0 || dates.length === 0) {
-                emptyState.classList.remove('hidden');
-                if(thead) thead.parentElement.parentElement.classList.add('hidden');
-                if(cardsContainer) cardsContainer.classList.add('hidden');
+                if (emptyState) emptyState.classList.remove('hidden');
+                if (desktopTableWrap) desktopTableWrap.classList.add('lg:hidden');
+                if (cardsContainer) cardsContainer.classList.add('hidden');
                 return;
             }
 
-            emptyState.classList.add('hidden');
-            if(thead) thead.parentElement.parentElement.classList.remove('hidden');
-            if(cardsContainer) cardsContainer.classList.remove('hidden');
+            if (emptyState) emptyState.classList.add('hidden');
+            if (desktopTableWrap) desktopTableWrap.classList.remove('lg:hidden');
+            if (cardsContainer) cardsContainer.classList.remove('hidden');
 
             thead.innerHTML = `
                 <tr>
@@ -6335,7 +6524,6 @@
                     if (dailyRecs && dailyRecs[st.id]) {
                         const periodStatuses = Object.values(dailyRecs[st.id]);
                         if (periodStatuses.length > 0) {
-                            // Mengambil nilai terendah di hari tersebut sebagai rekap harian
                             if (periodStatuses.includes('D')) finalStatus = 'D';
                             else if (periodStatuses.includes('C')) finalStatus = 'C';
                             else if (periodStatuses.includes('B')) finalStatus = 'B';
@@ -6343,7 +6531,6 @@
                             else finalStatus = 'D';
                         }
                     } else {
-                        // Tidak ada record diisi, default D (berdasarkan logika default)
                         finalStatus = 'D';
                     }
 
@@ -6458,36 +6645,24 @@
                 UI.showToast('Ekspor Harian PDF berhasil');
 
             } else {
-                const monthInput = document.getElementById('pers-weekly-month-input')?.value;
-                const weekSelect = document.getElementById('pers-weekly-week-select')?.value;
-                if(!monthInput) return UI.showToast('Pilih bulan', 'error');
+                const startDateStr = document.getElementById('pers-weekly-start-date')?.value;
+                const endDateStr = document.getElementById('pers-weekly-end-date')?.value;
+                if (!startDateStr || !endDateStr) return UI.showToast('Pilih rentang tanggal terlebih dahulu', 'error');
 
-                const [yearStr, monthStr] = monthInput.split('-');
-                const year = parseInt(yearStr);
-                const month = parseInt(monthStr);
-                const weekNum = parseInt(weekSelect);
-                
-                const dates = [];
-                const maxDays = new Date(year, month, 0).getDate();
-                const startDay = (weekNum - 1) * 7 + 1;
-                let endDay = weekNum * 7;
-                if (weekNum === 5 || endDay > maxDays) endDay = maxDays;
-
-                for (let d = startDay; d <= endDay; d++) {
-                    const dObj = new Date(year, month - 1, d);
-                    if (dObj.getDay() !== 5) {
-                        dates.push({
-                            str: `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
-                            label: `${d}/${month}`
-                        });
-                    }
-                }
-
-                if(dates.length === 0) return UI.showToast('Tidak ada hari aktif di minggu tersebut', 'error');
+                const dates = window.calculateDateRangeList(startDateStr, endDateStr);
+                if (dates.length === 0) return UI.showToast('Tidak ada hari aktif pada rentang tanggal tersebut', 'error');
 
                 const weeklyRecords = {};
                 for(let dt of dates) {
                     const docKey = `${dt.str}_${classId}`;
+                    if (!window.appState.data.personalityRecords[docKey]) {
+                        try {
+                            const snap = await getDoc(doc(db, getColPath('personality'), docKey));
+                            if (snap.exists() && snap.data().records) {
+                                window.appState.data.personalityRecords[docKey] = snap.data().records;
+                            }
+                        } catch (e) {}
+                    }
                     weeklyRecords[dt.str] = window.appState.data.personalityRecords[docKey] || null;
                 }
 
@@ -6512,9 +6687,9 @@
                 });
 
                 doc.setFontSize(14);
-                doc.text(`Rekap Kepribadian Mingguan`, 14, 15);
+                doc.text(`Rekap Kepribadian`, 14, 15);
                 doc.setFontSize(10);
-                doc.text(`Kelas: ${className} | Bulan: ${monthStr}/${year} (Minggu ke-${weekNum})`, 14, 22);
+                doc.text(`Kelas: ${className} | Periode: ${startDateStr} s/d ${endDateStr}`, 14, 22);
 
                 doc.autoTable({
                     head: head,
@@ -6525,8 +6700,8 @@
                     headStyles: { fillColor: [219, 39, 119] }
                 });
 
-                doc.save(`Kepribadian_Mingguan_${className}_${monthInput}_W${weekNum}.pdf`);
-                UI.showToast('Ekspor Mingguan PDF berhasil');
+                doc.save(`Kepribadian_${className}_${startDateStr}_sd_${endDateStr}.pdf`);
+                UI.showToast('Ekspor Rekap PDF berhasil');
             }
         };
 
@@ -6994,33 +7169,13 @@
                 UI.showToast('Ekspor Harian PDF berhasil');
 
             } else {
-                // EKSPOR MINGGUAN
-                const monthInput = document.getElementById('weekly-month-input')?.value;
-                const weekSelect = document.getElementById('weekly-week-select')?.value;
-                if(!monthInput) return UI.showToast('Pilih bulan', 'error');
+                // EKSPOR MINGGUAN / RENTANG TANGGAL
+                const startDateStr = document.getElementById('weekly-start-date')?.value;
+                const endDateStr = document.getElementById('weekly-end-date')?.value;
+                if (!startDateStr || !endDateStr) return UI.showToast('Pilih rentang tanggal terlebih dahulu', 'error');
 
-                const [yearStr, monthStr] = monthInput.split('-');
-                const year = parseInt(yearStr);
-                const month = parseInt(monthStr);
-                const weekNum = parseInt(weekSelect);
-                
-                const dates = [];
-                const maxDays = new Date(year, month, 0).getDate();
-                const startDay = (weekNum - 1) * 7 + 1;
-                let endDay = weekNum * 7;
-                if (weekNum === 5 || endDay > maxDays) endDay = maxDays;
-
-                for (let d = startDay; d <= endDay; d++) {
-                    const dObj = new Date(year, month - 1, d);
-                    if (dObj.getDay() !== 5) { // Mengecualikan hari Jumat
-                        dates.push({
-                            str: `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
-                            label: `${d}/${month}`
-                        });
-                    }
-                }
-
-                if(dates.length === 0) return UI.showToast('Tidak ada hari aktif di minggu tersebut', 'error');
+                const dates = window.calculateDateRangeList(startDateStr, endDateStr);
+                if (dates.length === 0) return UI.showToast('Tidak ada hari aktif pada rentang tanggal tersebut', 'error');
 
                 const weeklyRecords = {};
                 for(let dt of dates) {
@@ -7048,9 +7203,9 @@
                 });
 
                 doc.setFontSize(14);
-                doc.text(`Rekap Presensi Mingguan`, 14, 15);
+                doc.text(`Rekap Presensi Siswa`, 14, 15);
                 doc.setFontSize(10);
-                doc.text(`Kelas: ${className} | Bulan: ${monthStr}/${year} (Minggu ke-${weekNum})`, 14, 22);
+                doc.text(`Kelas: ${className} | Tanggal: ${startDateStr} s/d ${endDateStr}`, 14, 22);
 
                 doc.autoTable({
                     head: head,
@@ -7061,8 +7216,8 @@
                     headStyles: { fillColor: [79, 70, 229] }
                 });
 
-                doc.save(`Presensi_Mingguan_${className}_${monthInput}_W${weekNum}.pdf`);
-                UI.showToast('Ekspor Mingguan PDF berhasil');
+                doc.save(`Presensi_${className}_${startDateStr}_sd_${endDateStr}.pdf`);
+                UI.showToast('Ekspor Rekap PDF berhasil');
             }
         };
 
@@ -7860,13 +8015,11 @@
         
         window.initStaffAttendanceView = () => {
             const dateInput = document.getElementById('staff-attendance-date');
-            const weeklyMonthInput = document.getElementById('staff-weekly-month-input');
 
             const isSpecialWaka = window.appState.specialAccessMode === 'waka';
             const btnManual = document.querySelector('button[onclick*="openManualStaffAttendanceModal"]');
             const btnScanner = document.querySelector('button[onclick*="openBarcodeScanner(\'staff\')"]');
 
-            // Tombol Absen Manual & Scan Barcode tetap ditampilkan untuk Admin dan Kepala Sekolah, hanya disembunyikan untuk Waka Kurikulum
             if (isSpecialWaka) {
                 if (btnManual) btnManual.classList.add('hidden');
                 if (btnScanner) btnScanner.classList.add('hidden');
@@ -7879,10 +8032,8 @@
             if (dateInput && !dateInput.value) {
                 dateInput.value = todayObj.toISOString().split('T')[0];
             }
-            if (weeklyMonthInput && !weeklyMonthInput.value) {
-                const currentMonth = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}`;
-                weeklyMonthInput.value = currentMonth;
-            }
+
+            window.syncDateRangePicker('staff-weekly-start-date', 'staff-weekly-end-date', 'staff-weekly-start-day-name', 'staff-weekly-end-day-name');
 
             if (document.getElementById('staff-attendance-harian-container')) {
                 window.switchStaffAttendanceTab('harian');
@@ -7900,10 +8051,11 @@
             if (!btnHarian || !btnMingguan || !contHarian || !contMingguan) return;
 
             if (tab === 'harian') {
-                btnHarian.classList.replace('border-transparent', 'border-cyan-600');
-                btnHarian.classList.replace('text-slate-500', 'text-cyan-600');
-                btnMingguan.classList.replace('border-cyan-600', 'border-transparent');
-                btnMingguan.classList.replace('text-cyan-600', 'text-slate-500');
+                btnHarian.classList.add('border-cyan-600', 'text-cyan-600', 'bg-cyan-50/30');
+                btnHarian.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
+                
+                btnMingguan.classList.remove('border-cyan-600', 'text-cyan-600', 'bg-cyan-50/30');
+                btnMingguan.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
                 
                 contHarian.classList.remove('hidden');
                 contMingguan.classList.add('hidden');
@@ -7911,15 +8063,17 @@
                 
                 window.loadStaffAttendanceData();
             } else {
-                btnMingguan.classList.replace('border-transparent', 'border-cyan-600');
-                btnMingguan.classList.replace('text-slate-500', 'text-cyan-600');
-                btnHarian.classList.replace('border-cyan-600', 'border-transparent');
-                btnHarian.classList.replace('text-cyan-600', 'text-slate-500');
+                btnMingguan.classList.add('border-cyan-600', 'text-cyan-600', 'bg-cyan-50/30');
+                btnMingguan.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
+                
+                btnHarian.classList.remove('border-cyan-600', 'text-cyan-600', 'bg-cyan-50/30');
+                btnHarian.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
                 
                 contMingguan.classList.remove('hidden');
                 contMingguan.classList.add('flex');
                 contHarian.classList.add('hidden');
                 
+                window.syncDateRangePicker('staff-weekly-start-date', 'staff-weekly-end-date', 'staff-weekly-start-day-name', 'staff-weekly-end-day-name');
                 window.loadWeeklyStaffAttendanceData();
             }
         };
@@ -8011,7 +8165,6 @@
                 }
                 const stRecords = window.currentStaffAttendanceState[st.id];
                 
-                // Ambil jadwal khusus untuk staf ini
                 const mySchedules = window.currentStaffDailySchedules.filter(sch => sch.teacherId === st.id);
 
                 let hCount = 0, sCount = 0, iCount = 0, aCount = 0;
@@ -8103,29 +8256,6 @@
             if (s.includes('izin') || s === 'i') return 'bg-amber-100 text-amber-700 border border-amber-200';
             if (s.includes('alpa') || s === 'a') return 'bg-red-100 text-red-700 border border-red-200';
             return 'bg-gray-100 text-gray-400 border border-gray-200';
-        };
-
-        window.updateStaffAttendanceSummary = () => {
-            let hadir = 0, sakit = 0, izin = 0, alpa = 0;
-            const staffList = window.activeStaffForDay || [];
-            
-            staffList.forEach(s => {
-                const stMap = window.currentStaffAttendanceState[s.id] || {};
-                const mySchedules = window.currentStaffDailySchedules.filter(sch => sch.teacherId === s.id);
-                
-                mySchedules.forEach(sch => {
-                    const st = stMap[sch.id] || 'Alpa';
-                    if (st === 'Hadir') hadir++;
-                    else if (st === 'Sakit') sakit++;
-                    else if (st === 'Izin') izin++;
-                    else if (st === 'Alpa') alpa++;
-                });
-            });
-
-            if (document.getElementById('staff-count-hadir')) document.getElementById('staff-count-hadir').textContent = hadir;
-            if (document.getElementById('staff-count-sakit')) document.getElementById('staff-count-sakit').textContent = sakit;
-            if (document.getElementById('staff-count-izin')) document.getElementById('staff-count-izin').textContent = izin;
-            if (document.getElementById('staff-count-alpa')) document.getElementById('staff-count-alpa').textContent = alpa;
         };
         
         window.autoSaveStaffAttendance = async () => {
@@ -8292,31 +8422,11 @@
         };
         
         window.loadWeeklyStaffAttendanceData = async () => {
-            const monthInput = document.getElementById('staff-weekly-month-input')?.value;
-            const weekStr = document.getElementById('staff-weekly-week-select')?.value;
-            if (!monthInput || !weekStr) return;
+            const startDateStr = document.getElementById('staff-weekly-start-date')?.value;
+            const endDateStr = document.getElementById('staff-weekly-end-date')?.value;
+            if (!startDateStr || !endDateStr) return;
 
-            const weekNum = parseInt(weekStr);
-            const [yearStr, monthStr] = monthInput.split('-');
-            const year = parseInt(yearStr);
-            const month = parseInt(monthStr);
-
-            const dates = [];
-            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            
-            const startDay = (weekNum - 1) * 7 + 1;
-            const maxDays = new Date(year, month, 0).getDate();
-            let endDay = weekNum * 7;
-            if (weekNum === 5 || endDay > maxDays) endDay = maxDays;
-
-            for (let d = startDay; d <= endDay; d++) {
-                const dateObj = new Date(year, month - 1, d);
-                if (dateObj.getDay() !== 5) { // Skip Friday
-                    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                    dates.push({ str: dateStr, label: `${dayNames[dateObj.getDay()]}, ${d}/${month}` });
-                }
-            }
-
+            const dates = window.calculateDateRangeList(startDateStr, endDateStr);
             const weeklyRecords = {};
             await Promise.all(dates.map(async (dt) => {
                 const docKey = `${dt.str}_staff`;
@@ -8344,19 +8454,21 @@
             const tbody = document.getElementById('staff-weekly-table-body');
             const cardsContainer = document.getElementById('staff-weekly-cards-container');
             const emptyState = document.getElementById('empty-staff-weekly-attendance');
-            const staffList = window.appState.data.staff || [];
+            const desktopTableWrap = document.getElementById('staff-weekly-desktop-table-wrap');
+            const staffList = [...(window.appState.data.staff || [])];
+            staffList.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
             const allSchedules = window.appState.data.schedules || [];
 
             if (staffList.length === 0 || dates.length === 0) {
-                emptyState.classList.remove('hidden');
-                if(thead) thead.parentElement.parentElement.classList.add('hidden');
-                if(cardsContainer) cardsContainer.classList.add('hidden');
+                if (emptyState) emptyState.classList.remove('hidden');
+                if (desktopTableWrap) desktopTableWrap.classList.add('lg:hidden');
+                if (cardsContainer) cardsContainer.classList.add('hidden');
                 return;
             }
 
-            emptyState.classList.add('hidden');
-            if(thead) thead.parentElement.parentElement.classList.remove('hidden');
-            if(cardsContainer) cardsContainer.classList.remove('hidden');
+            if (emptyState) emptyState.classList.add('hidden');
+            if (desktopTableWrap) desktopTableWrap.classList.remove('lg:hidden');
+            if (cardsContainer) cardsContainer.classList.remove('hidden');
 
             thead.innerHTML = `
                 <tr>
@@ -8378,7 +8490,6 @@
                     const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                     const dayName = dayNames[dateObj.getDay()];
                     
-                    // Cek apakah staf ini punya jadwal ngajar di hari ini
                     const daySchedules = allSchedules.filter(s => s.day === dayName && s.teacherId === st.id && s.category !== 'istirahat');
 
                     const dailyRecs = weeklyRecords[dt.str];
@@ -8386,7 +8497,7 @@
                     let badgeClass = 'bg-gray-100 text-gray-400 border border-gray-200';
 
                     if (daySchedules.length === 0) {
-                        finalStatus = '-'; // Tidak ada jadwal mengajar
+                        finalStatus = '-';
                     } else {
                         if (dailyRecs && dailyRecs[st.id]) {
                             const periodStatuses = Object.values(dailyRecs[st.id]);
@@ -8508,39 +8619,62 @@
                     columnStyles: { 1: { halign: 'left' } },
                     headStyles: { fillColor: [8, 145, 178] } // cyan-600
                 });
+
+                // Hitung akumulasi kesimpulan harian
+                let totalHarianScheduled = 0;
+                let totalHarianHadir = 0;
+                let totalHarianSakit = 0;
+                let totalHarianIzin = 0;
+                let totalHarianAlpa = 0;
+
+                staffList.forEach(st => {
+                    const stRec = records[st.id] || {};
+                    const mySchedules = window.currentStaffDailySchedules.filter(sch => sch.teacherId === st.id);
+                    totalHarianScheduled += mySchedules.length;
+                    mySchedules.forEach(sch => {
+                        const stat = stRec[sch.id] || 'Alpa';
+                        const s = String(stat).toLowerCase();
+                        if (s.includes('hadir') || s === 'h') totalHarianHadir++;
+                        else if (s.includes('sakit') || s === 's') totalHarianSakit++;
+                        else if (s.includes('izin') || s === 'i') totalHarianIzin++;
+                        else totalHarianAlpa++;
+                    });
+                });
+
+                const finalY = doc.lastAutoTable.finalY + 8;
+                doc.setFontSize(9);
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(71, 85, 105);
+                doc.text(`* Kesimpulan: Total ${totalHarianScheduled} JP terjadwal (Hadir: ${totalHarianHadir} JP, Izin: ${totalHarianIzin} JP, Sakit: ${totalHarianSakit} JP, Alpa: ${totalHarianAlpa} JP).`, 14, finalY);
+
                 doc.save(`Presensi_Harian_Staf_${selectedDate}.pdf`);
                 UI.showToast('Ekspor Harian PDF berhasil');
             } else {
-                const staffList = window.appState.data.staff || [];
+                const staffList = [...(window.appState.data.staff || [])];
+                staffList.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
                 if(staffList.length === 0) return UI.showToast('Tidak ada data staf', 'error');
 
-                const monthInput = document.getElementById('staff-weekly-month-input')?.value;
-                const weekSelect = document.getElementById('staff-weekly-week-select')?.value;
-                if(!monthInput) return UI.showToast('Pilih bulan', 'error');
+                const startDateStr = document.getElementById('staff-weekly-start-date')?.value;
+                const endDateStr = document.getElementById('staff-weekly-end-date')?.value;
+                if (!startDateStr || !endDateStr) return UI.showToast('Pilih rentang tanggal terlebih dahulu', 'error');
 
-                const [yearStr, monthStr] = monthInput.split('-');
-                const year = parseInt(yearStr);
-                const month = parseInt(monthStr);
-                const weekNum = parseInt(weekSelect);
                 const allSchedules = window.appState.data.schedules || [];
-                
-                const dates = [];
-                const maxDays = new Date(year, month, 0).getDate();
-                const startDay = (weekNum - 1) * 7 + 1;
-                let endDay = weekNum * 7;
-                if (weekNum === 5 || endDay > maxDays) endDay = maxDays;
+                const dates = window.calculateDateRangeList(startDateStr, endDateStr);
 
-                for (let d = startDay; d <= endDay; d++) {
-                    if (new Date(year, month - 1, d).getDay() !== 5) {
-                        dates.push({ str: `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`, label: `${d}/${month}` });
-                    }
-                }
-
-                if(dates.length === 0) return UI.showToast('Tidak ada hari aktif', 'error');
+                if(dates.length === 0) return UI.showToast('Tidak ada hari aktif pada rentang tanggal tersebut', 'error');
 
                 const weeklyRecords = {};
                 for(let dt of dates) {
-                    weeklyRecords[dt.str] = window.appState.data.attendanceRecords[`${dt.str}_staff`] || null;
+                    const docKey = `${dt.str}_staff`;
+                    if (!window.appState.data.attendanceRecords[docKey]) {
+                        try {
+                            const snap = await getDoc(doc(db, getColPath('attendance'), docKey));
+                            if (snap.exists() && snap.data().records) {
+                                window.appState.data.attendanceRecords[docKey] = snap.data().records;
+                            }
+                        } catch (e) {}
+                    }
+                    weeklyRecords[dt.str] = window.appState.data.attendanceRecords[docKey] || null;
                 }
 
                 let head = [["No", "Nama Staf", "No Sesi", ...dates.map(d => d.label)]];
@@ -8582,9 +8716,9 @@
                 });
 
                 doc.setFontSize(14);
-                doc.text(`Rekap Presensi Mingguan Staf & Guru`, 14, 15);
+                doc.text(`Rekap Presensi Staf & Guru`, 14, 15);
                 doc.setFontSize(10);
-                doc.text(`Bulan: ${monthStr}/${year} (Minggu ke-${weekNum})`, 14, 22);
+                doc.text(`Periode: ${startDateStr} s/d ${endDateStr}`, 14, 22);
 
                 doc.autoTable({
                     head: head,
@@ -8594,11 +8728,251 @@
                     columnStyles: { 1: { halign: 'left' } },
                     headStyles: { fillColor: [8, 145, 178] }
                 });
-                doc.save(`Presensi_Mingguan_Staf_${monthInput}_W${weekNum}.pdf`);
-                UI.showToast('Ekspor Mingguan PDF berhasil');
+
+                // Kumpulkan semua penugasan guru inval yang terjadi pada rentang tanggal yang dipilih
+                const allInvalEvents = [];
+                dates.forEach(dt => {
+                    const dailyRecs = weeklyRecords[dt.str];
+                    if (!dailyRecs) return;
+
+                    // 1. Ambil dari log terstruktur jika ada
+                    if (Array.isArray(dailyRecs._invalLogs)) {
+                        dailyRecs._invalLogs.forEach(log => {
+                            allInvalEvents.push({
+                                invalTeacherId: log.invalTeacherId,
+                                invalTeacherName: log.invalTeacherName,
+                                originalTeacherName: log.originalTeacherName,
+                                scheduleId: log.scheduleId,
+                                mapelName: log.mapelName,
+                                time: log.time,
+                                className: log.className,
+                                classId: log.classId,
+                                date: log.date || dt.str
+                            });
+                        });
+                    }
+
+                    // 2. Periksa status presensi teks: "Sakit (diinval oleh ...)" sebagai jaminan kelengkapan
+                    Object.keys(dailyRecs).forEach(tId => {
+                        if (tId.startsWith('_')) return;
+                        const tMap = dailyRecs[tId];
+                        if (typeof tMap === 'object' && tMap !== null) {
+                            Object.keys(tMap).forEach(schId => {
+                                const val = String(tMap[schId] || '');
+                                if (val.toLowerCase().includes('diinval oleh')) {
+                                    const match = val.match(/diinval oleh\s+([^)]+)/i);
+                                    if (match) {
+                                        const parsedInvalName = match[1].trim();
+                                        const alreadyExists = allInvalEvents.some(e => e.scheduleId === schId && e.date === dt.str);
+                                        if (!alreadyExists) {
+                                            const sch = allSchedules.find(s => s.id === schId);
+                                            const origStaff = staffList.find(s => s.id === tId);
+                                            allInvalEvents.push({
+                                                invalTeacherId: '',
+                                                invalTeacherName: parsedInvalName,
+                                                originalTeacherName: origStaff ? origStaff.name : (sch?.teacherName || 'Guru'),
+                                                scheduleId: schId,
+                                                mapelName: sch ? (sch.activityName || sch.mapelName || 'Pelajaran') : 'Pelajaran',
+                                                time: sch ? sch.time : '',
+                                                className: sch ? (sch.className || '') : '',
+                                                classId: sch ? sch.classId : '',
+                                                date: dt.str
+                                            });
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    });
+                });
+
+                // Perhitungan Kesimpulan Jumlah Jam Mengajar Guru dalam Rentang Waktu yang Dipilih
+                let grandTotalScheduled = 0;
+                let grandTotalHadir = 0;
+                let grandTotalInval = 0;
+                let grandTotalCombined = 0;
+                let grandTotalIzin = 0;
+                let grandTotalSakit = 0;
+                let grandTotalAlpa = 0;
+
+                const allInvalNotesList = [];
+
+                const summaryBody = staffList.map((st, i) => {
+                    let totalScheduled = 0;
+                    let totalHadir = 0;
+                    let totalIzin = 0;
+                    let totalSakit = 0;
+                    let totalAlpa = 0;
+
+                    dates.forEach(dt => {
+                        const dateObj = new Date(dt.str + 'T00:00:00');
+                        const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                        const dayName = dayNames[dateObj.getDay()];
+                        const daySchedules = allSchedules.filter(s => s.day === dayName && s.teacherId === st.id && s.category !== 'istirahat');
+                        
+                        totalScheduled += daySchedules.length;
+                        
+                        const dailyRecs = weeklyRecords[dt.str];
+                        const stRec = (dailyRecs && dailyRecs[st.id]) ? dailyRecs[st.id] : {};
+                        
+                        daySchedules.forEach(sch => {
+                            const stat = stRec[sch.id] || 'Alpa';
+                            const s = String(stat).toLowerCase();
+                            if (s.includes('hadir') || s === 'h') totalHadir++;
+                            else if (s.includes('izin') || s === 'i') totalIzin++;
+                            else if (s.includes('sakit') || s === 's') totalSakit++;
+                            else totalAlpa++;
+                        });
+                    });
+
+                    // Cari tugas inval yang dilakukan oleh guru ini
+                    const norm = (str) => String(str || '').trim().toLowerCase();
+                    const myInvalDuties = allInvalEvents.filter(ev => 
+                        (ev.invalTeacherId && ev.invalTeacherId === st.id) ||
+                        (ev.invalTeacherName && norm(ev.invalTeacherName) === norm(st.name))
+                    );
+
+                    const jamTambahanInval = myInvalDuties.length;
+                    const totalJpMengajar = totalHadir + jamTambahanInval;
+
+                    // Kumpulkan keterangan rinci untuk penugasan inval guru ini ke daftar catatan bawah tabel
+                    myInvalDuties.forEach((duty) => {
+                        const sch = allSchedules.find(s => s.id === duty.scheduleId);
+                        let jamKeText = '';
+                        if (sch) {
+                            const dateObj = new Date(duty.date + 'T00:00:00');
+                            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                            const dName = dayNames[dateObj.getDay()];
+                            const classSchedules = allSchedules.filter(s => 
+                                s.day === dName && 
+                                (s.classId === sch.classId || s.classId === 'all') && 
+                                s.category !== 'istirahat'
+                            ).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+                            
+                            const pIdx = classSchedules.findIndex(s => s.id === sch.id);
+                            jamKeText = pIdx >= 0 ? `Jam ke-${pIdx + 1}` : (sch.time ? `Jam ${sch.time}` : 'Jam aktif');
+                        } else if (duty.time) {
+                            jamKeText = `Jam ${duty.time}`;
+                        } else {
+                            jamKeText = 'Jam aktif';
+                        }
+
+                        const dObj = new Date(duty.date + 'T00:00:00');
+                        const formattedDate = `${String(dObj.getDate()).padStart(2, '0')}/${String(dObj.getMonth() + 1).padStart(2, '0')}/${dObj.getFullYear()}`;
+
+                        allInvalNotesList.push(`• ${st.name}: Menginval ${duty.originalTeacherName} pada mapel ${duty.mapelName} ${jamKeText} tgl ${formattedDate}`);
+                    });
+
+                    grandTotalScheduled += totalScheduled;
+                    grandTotalHadir += totalHadir;
+                    grandTotalInval += jamTambahanInval;
+                    grandTotalCombined += totalJpMengajar;
+                    grandTotalIzin += totalIzin;
+                    grandTotalSakit += totalSakit;
+                    grandTotalAlpa += totalAlpa;
+
+                    const pct = totalScheduled > 0 ? Math.round((totalHadir / totalScheduled) * 100) + '%' : '-';
+
+                    return [
+                        i + 1,
+                        st.name,
+                        st.position || 'Guru',
+                        `${totalScheduled} JP`,
+                        `${totalHadir} JP`,
+                        jamTambahanInval > 0 ? `+${jamTambahanInval} JP` : '-',
+                        `${totalJpMengajar} JP`,
+                        `${totalIzin} JP`,
+                        `${totalSakit} JP`,
+                        `${totalAlpa} JP`,
+                        pct
+                    ];
+                });
+
+                // Selalu letakkan tabel kesimpulan di halaman baru tersendiri (page lain)
+                doc.addPage();
+
+                doc.setFontSize(13);
+                doc.setFont("helvetica", "bold");
+                doc.setTextColor(15, 23, 42);
+                doc.text("Kesimpulan Jumlah JP Mengajar Guru", 14, 18);
+
+                doc.setFontSize(9);
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Periode: ${startDateStr} s/d ${endDateStr}`, 14, 24);
+
+                doc.autoTable({
+                    head: [[
+                        "No", "Nama Guru / Staf", "Jabatan", "Total JP Terjadwal", "JP Hadir", 
+                        "Jam Tambahan (Inval)", "Total JP Mengajar", "Izin", "Sakit", "Alpa", "Persentase"
+                    ]],
+                    body: summaryBody,
+                    foot: [[
+                        "", "Total Keseluruhan", "", 
+                        `${grandTotalScheduled} JP`, 
+                        `${grandTotalHadir} JP`, 
+                        grandTotalInval > 0 ? `+${grandTotalInval} JP` : '-',
+                        `${grandTotalCombined} JP`,
+                        `${grandTotalIzin} JP`, 
+                        `${grandTotalSakit} JP`, 
+                        `${grandTotalAlpa} JP`, 
+                        grandTotalScheduled > 0 ? Math.round((grandTotalHadir / grandTotalScheduled) * 100) + '%' : '-'
+                    ]],
+                    startY: 28,
+                    styles: { fontSize: 7.5, cellPadding: 2.5, halign: 'center', overflow: 'linebreak' },
+                    columnStyles: { 
+                        0: { cellWidth: 8 },
+                        1: { halign: 'left', cellWidth: 38 }, 
+                        2: { halign: 'left', cellWidth: 25 },
+                        3: { fontStyle: 'bold', cellWidth: 18 },
+                        4: { fontStyle: 'bold', textColor: [5, 150, 105], cellWidth: 15 },
+                        5: { fontStyle: 'bold', textColor: [217, 119, 6], cellWidth: 20 },
+                        6: { fontStyle: 'bold', textColor: [37, 99, 235], cellWidth: 18 },
+                        7: { cellWidth: 11 },
+                        8: { cellWidth: 11 },
+                        9: { cellWidth: 11 },
+                        10: { fontStyle: 'bold', cellWidth: 15 }
+                    },
+                    headStyles: { fillColor: [8, 145, 178], fontSize: 7.5, halign: 'center' },
+                    footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', halign: 'center', fontSize: 7.5 }
+                });
+
+                // Tuliskan Keterangan Penugasan Inval di bawah tabel kesimpulan
+                let noteY = doc.lastAutoTable.finalY + 8;
+                if (noteY > 260) {
+                    doc.addPage();
+                    noteY = 20;
+                }
+
+                doc.setFontSize(9);
+                doc.setFont("helvetica", "bold");
+                doc.setTextColor(15, 23, 42);
+                doc.text("Keterangan Penugasan Guru Inval:", 14, noteY);
+                noteY += 5;
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8);
+                doc.setTextColor(71, 85, 105);
+
+                if (allInvalNotesList.length === 0) {
+                    doc.text("- Tidak ada penugasan guru inval pada rentang waktu ini.", 14, noteY);
+                } else {
+                    allInvalNotesList.forEach(note => {
+                        if (noteY > 280) {
+                            doc.addPage();
+                            noteY = 20;
+                        }
+                        const splitText = doc.splitTextToSize(note, 182);
+                        doc.text(splitText, 14, noteY);
+                        noteY += splitText.length * 4.5;
+                    });
+                }
+
+                doc.save(`Presensi_Staf_${startDateStr}_sd_${endDateStr}.pdf`);
+                UI.showToast('Ekspor Rekap PDF berhasil');
             }
         };
-        
+
         window.renderStaffTable = () => {
             const tbody = document.getElementById('table-staff');
             const emptyDesktop = document.getElementById('empty-staff-desktop');
@@ -11643,87 +12017,37 @@
         // ==========================================
         window.chartInstances = {};
 
-        window.initChartsView = () => {
-            const today = new Date();
-            const monthInput = document.getElementById('chart-filter-month');
-            const weekSelect = document.getElementById('chart-filter-week');
-            
-            if (monthInput && !monthInput.value) {
-                monthInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-            }
-
-            if (weekSelect) {
-                const currentDay = today.getDate();
-                let currentWeek = Math.ceil(currentDay / 7);
-                if (currentWeek > 5) currentWeek = 5; // Maksimal opsi adalah minggu ke-5 (tanggal 29 - akhir bulan)
-                weekSelect.value = String(currentWeek);
-            }
-
-            window.handleChartFilterChange();
-        };
-
-        window.handleChartFilterChange = () => {
-            const type = document.getElementById('chart-filter-type')?.value;
-            const wrapWeek = document.getElementById('wrap-chart-week');
-
-            if (wrapWeek) {
-                wrapWeek.classList.toggle('hidden', type === 'bulan');
-            }
-
+        window.onChartDateChange = () => {
+            window.syncDateRangePicker('chart-start-date', 'chart-end-date', 'chart-start-day-name', 'chart-end-day-name');
             window.renderChartsData();
         };
 
+        window.initChartsView = () => {
+            window.syncDateRangePicker('chart-start-date', 'chart-end-date', 'chart-start-day-name', 'chart-end-day-name');
+            window.renderChartsData();
+        };
+
+        window.handleChartFilterChange = () => {
+            window.onChartDateChange();
+        };
+
         window.renderChartsData = async () => {
-            const type = document.getElementById('chart-filter-type')?.value;
-            if (!type) return;
+            const startDate = document.getElementById('chart-start-date')?.value;
+            const endDate = document.getElementById('chart-end-date')?.value;
+            if (!startDate || !endDate) return;
 
-            let startDate, endDate;
-            const mVal = document.getElementById('chart-filter-month').value;
-            if (!mVal) return;
-            
-            const [year, month] = mVal.split('-').map(Number);
-            let datesArr = []; 
-
-            if (type === 'bulan') {
-                const maxDays = new Date(year, month, 0).getDate();
-                startDate = `${year}-${String(month).padStart(2, '0')}-01`;
-                endDate = `${year}-${String(month).padStart(2, '0')}-${String(maxDays).padStart(2, '0')}`;
-                
-                for(let i=1; i<=maxDays; i++){
-                    datesArr.push({
-                        full: `${year}-${String(month).padStart(2, '0')}-${String(i).padStart(2, '0')}`,
-                        label: `${String(i).padStart(2, '0')}/${String(month).padStart(2, '0')}`
-                    });
-                }
-            } else if (type === 'minggu') {
-                const wVal = parseInt(document.getElementById('chart-filter-week').value);
-                let startDay = (wVal - 1) * 7 + 1;
-                let endDay = wVal * 7;
-                const maxDays = new Date(year, month, 0).getDate();
-                if (wVal === 5 || endDay > maxDays) endDay = maxDays;
-                
-                startDate = `${year}-${String(month).padStart(2, '0')}-${String(startDay).padStart(2, '0')}`;
-                endDate = `${year}-${String(month).padStart(2, '0')}-${String(endDay).padStart(2, '0')}`;
-
-                for(let i=startDay; i<=endDay; i++){
-                    datesArr.push({
-                        full: `${year}-${String(month).padStart(2, '0')}-${String(i).padStart(2, '0')}`,
-                        label: `${String(i).padStart(2, '0')}/${String(month).padStart(2, '0')}`
-                    });
-                }
-            }
-
-            if (!startDate || !endDate || datesArr.length === 0) return;
+            const dates = window.calculateDateRangeList(startDate, endDate);
+            if (dates.length === 0) return;
 
             // Initialize wadah per tanggal
             let dailyStudAtt = {}; 
             let dailyStaffAtt = {};
             let dailyPers = {};
 
-            datesArr.forEach(d => {
-                dailyStudAtt[d.full] = { total: 0, hadir: 0 };
-                dailyStaffAtt[d.full] = { total: 0, hadir: 0 };
-                dailyPers[d.full] = { count: 0, sum: 0 }; // Skala persentase
+            dates.forEach(d => {
+                dailyStudAtt[d.str] = { total: 0, hadir: 0 };
+                dailyStaffAtt[d.str] = { total: 0, hadir: 0 };
+                dailyPers[d.str] = { count: 0, sum: 0 }; // Skala persentase
             });
 
             try {
@@ -11787,21 +12111,21 @@
                 });
 
                 // Menghitung array untuk dirender ke grafik
-                const xLabels = datesArr.map(d => d.label);
+                const xLabels = dates.map(d => d.label);
                 
-                const studAttData = datesArr.map(d => {
-                    const dayData = dailyStudAtt[d.full];
+                const studAttData = dates.map(d => {
+                    const dayData = dailyStudAtt[d.str];
                     return dayData.total > 0 ? Math.round((dayData.hadir / dayData.total) * 100) : 0;
                 });
 
-                const staffAttData = datesArr.map(d => {
-                    const dayData = dailyStaffAtt[d.full];
+                const staffAttData = dates.map(d => {
+                    const dayData = dailyStaffAtt[d.str];
                     return dayData.total > 0 ? Math.round((dayData.hadir / dayData.total) * 100) : 0;
                 });
 
-                const persData = datesArr.map(d => {
-                    const dayData = dailyPers[d.full];
-                    const penangananCount = dailyPenanganan[d.full] || 0;
+                const persData = dates.map(d => {
+                    const dayData = dailyPers[d.str];
+                    const penangananCount = dailyPenanganan[d.str] || 0;
                     if (dayData.count > 0) {
                         let avg = dayData.sum / dayData.count;
                         avg -= (penangananCount * 2); // Kurangi 2% per siswa yang melanggar di hari tersebut
@@ -12040,13 +12364,43 @@
             }
 
             if (weeklyClassSelect) {
-                weeklyClassSelect.innerHTML = classSelect.innerHTML;
+                let weeklyClasses = [...(window.appState.data.classes || [])];
+                weeklyClasses.sort((a, b) => {
+                    const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
+                    if (diff !== 0) return diff;
+                    return (a.name || '').localeCompare(b.name || '');
+                });
+                if (window.appState.role === 'staff' && !isSupervisory) {
+                    const me = window.appState.currentUser;
+                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => s.teacherId === me?.id);
+                    const allowedWeeklyClassIds = new Set();
+                    myAllSchedules.forEach(s => {
+                        if (s.classId === 'all') {
+                            weeklyClasses.forEach(c => allowedWeeklyClassIds.add(c.id));
+                        } else if (s.classId) {
+                            allowedWeeklyClassIds.add(s.classId);
+                        }
+                    });
+                    weeklyClasses = weeklyClasses.filter(c => allowedWeeklyClassIds.has(c.id));
+                }
+                const prevWeeklyVal = weeklyClassSelect.value;
+                if (weeklyClasses.length > 0) {
+                    weeklyClassSelect.innerHTML = weeklyClasses.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('');
+                    if (weeklyClasses.some(c => c.id === prevWeeklyVal)) {
+                        weeklyClassSelect.value = prevWeeklyVal;
+                    } else if (weeklyClasses.some(c => c.id === classSelect.value)) {
+                        weeklyClassSelect.value = classSelect.value;
+                    } else {
+                        weeklyClassSelect.value = weeklyClasses[0].id;
+                    }
+                } else {
+                    weeklyClassSelect.innerHTML = `<option value="">-- Tidak ada rombel yang diajar --</option>`;
+                }
             }
         };
 
         window.initAttendanceView = () => {
             const dateInput = document.getElementById('attendance-date');
-            const weeklyMonthInput = document.getElementById('weekly-month-input');
             
             const btnExport = document.getElementById('btn-export-attendance');
             const tabMingguan = document.getElementById('tab-att-mingguan');
@@ -12056,13 +12410,11 @@
             const isSpecialKesiswaan = window.appState.specialAccessMode === 'kesiswaan';
 
             if (window.appState.role === 'staff' && !isSpecialKepsek && !isSpecialKesiswaan) {
-                // Mode Guru reguler (Layanan Guru): input absen manual & scan barcode aktif sesuai jadwal, tombol ekspor & tab mingguan disembunyikan
                 if (btnExport) btnExport.classList.add('hidden');
                 if (tabMingguan) tabMingguan.classList.add('hidden');
                 if (btnManual) btnManual.classList.remove('hidden');
                 if (btnScan) btnScan.classList.remove('hidden');
             } else if (isSpecialKepsek || isSpecialKesiswaan) {
-                // Mode Akses Khusus: Bisa lihat seluruh rombel & ekspor PDF, tanpa input manual/scan
                 if (btnExport) btnExport.classList.remove('hidden');
                 if (tabMingguan) tabMingguan.classList.remove('hidden');
                 if (btnManual) btnManual.classList.add('hidden');
@@ -12078,12 +12430,9 @@
             if (dateInput && !dateInput.value) {
                 dateInput.value = todayObj.toISOString().split('T')[0];
             }
-            if (weeklyMonthInput && !weeklyMonthInput.value) {
-                const currentMonth = todayObj.getFullYear() + "-" + String(todayObj.getMonth() + 1).padStart(2, '0');
-                weeklyMonthInput.value = currentMonth;
-            }
 
             window.updateAttendanceClassOptions();
+            window.syncDateRangePicker('weekly-start-date', 'weekly-end-date', 'weekly-start-day-name', 'weekly-end-day-name');
 
             if (document.getElementById('attendance-harian-container')) {
                 window.switchAttendanceTab('harian');
@@ -12101,10 +12450,11 @@
             if (!btnHarian || !btnMingguan || !contHarian || !contMingguan) return;
 
             if (tab === 'harian') {
-                btnHarian.classList.replace('border-transparent', 'border-indigo-600');
-                btnHarian.classList.replace('text-slate-500', 'text-indigo-600');
-                btnMingguan.classList.replace('border-indigo-600', 'border-transparent');
-                btnMingguan.classList.replace('text-indigo-600', 'text-slate-500');
+                btnHarian.classList.add('border-indigo-600', 'text-indigo-600', 'bg-indigo-50/30');
+                btnHarian.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
+                
+                btnMingguan.classList.remove('border-indigo-600', 'text-indigo-600', 'bg-indigo-50/30');
+                btnMingguan.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
                 
                 contHarian.classList.remove('hidden');
                 contMingguan.classList.add('hidden');
@@ -12112,15 +12462,17 @@
                 
                 window.loadAttendanceData();
             } else {
-                btnMingguan.classList.replace('border-transparent', 'border-indigo-600');
-                btnMingguan.classList.replace('text-slate-500', 'text-indigo-600');
-                btnHarian.classList.replace('border-indigo-600', 'border-transparent');
-                btnHarian.classList.replace('text-indigo-600', 'text-slate-500');
+                btnMingguan.classList.add('border-indigo-600', 'text-indigo-600', 'bg-indigo-50/30');
+                btnMingguan.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
+                
+                btnHarian.classList.remove('border-indigo-600', 'text-indigo-600', 'bg-indigo-50/30');
+                btnHarian.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
                 
                 contMingguan.classList.remove('hidden');
                 contMingguan.classList.add('flex');
                 contHarian.classList.add('hidden');
                 
+                window.syncDateRangePicker('weekly-start-date', 'weekly-end-date', 'weekly-start-day-name', 'weekly-end-day-name');
                 window.loadWeeklyAttendanceData();
             }
         };
@@ -12284,34 +12636,15 @@
         };
 
         window.loadWeeklyAttendanceData = async () => {
-            const monthInput = document.getElementById('weekly-month-input')?.value;
-            const weekStr = document.getElementById('weekly-week-select')?.value;
+            const startDateStr = document.getElementById('weekly-start-date')?.value;
+            const endDateStr = document.getElementById('weekly-end-date')?.value;
             const classId = document.getElementById('weekly-class-select')?.value;
             
-            if (!monthInput || !weekStr || !classId) return;
+            if (!startDateStr || !endDateStr || !classId) return;
 
-            const weekNum = parseInt(weekStr);
-            const [yearStr, monthStr] = monthInput.split('-');
-            const year = parseInt(yearStr);
-            const month = parseInt(monthStr);
-
-            const dates = [];
-            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            
-            const startDay = (weekNum - 1) * 7 + 1;
-            const maxDays = new Date(year, month, 0).getDate();
-            let endDay = weekNum * 7;
-            if (weekNum === 5 || endDay > maxDays) endDay = maxDays;
-
-            for (let d = startDay; d <= endDay; d++) {
-                const dateObj = new Date(year, month - 1, d);
-                if (dateObj.getDay() !== 5) {
-                    const dateStr = year + "-" + String(month).padStart(2, '0') + "-" + String(d).padStart(2, '0');
-                    dates.push({ str: dateStr, label: dayNames[dateObj.getDay()] + ", " + d + "/" + month });
-                }
-            }
-
+            const dates = window.calculateDateRangeList(startDateStr, endDateStr);
             const weeklyRecords = {};
+
             await Promise.all(dates.map(async (dt) => {
                 const docKey = dt.str + "_" + classId;
                 let docData = null;
@@ -12339,19 +12672,21 @@
             const tbody = document.getElementById('weekly-table-body');
             const cardsContainer = document.getElementById('weekly-cards-container');
             const emptyState = document.getElementById('empty-weekly-attendance');
+            const desktopTableWrap = document.getElementById('weekly-desktop-table-wrap');
             
             const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === classId);
+            studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
             if (studentsInClass.length === 0 || dates.length === 0) {
-                emptyState.classList.remove('hidden');
-                if(thead) thead.parentElement.parentElement.classList.add('hidden');
-                if(cardsContainer) cardsContainer.classList.add('hidden');
+                if (emptyState) emptyState.classList.remove('hidden');
+                if (desktopTableWrap) desktopTableWrap.classList.add('lg:hidden');
+                if (cardsContainer) cardsContainer.classList.add('hidden');
                 return;
             }
 
-            emptyState.classList.add('hidden');
-            if(thead) thead.parentElement.parentElement.classList.remove('hidden');
-            if(cardsContainer) cardsContainer.classList.remove('hidden');
+            if (emptyState) emptyState.classList.add('hidden');
+            if (desktopTableWrap) desktopTableWrap.classList.remove('lg:hidden');
+            if (cardsContainer) cardsContainer.classList.remove('hidden');
 
             thead.innerHTML = '<tr>' +
                 '<th class="p-3 w-12 text-center text-slate-500 font-semibold border-b border-slate-200">No</th>' +
@@ -12365,6 +12700,7 @@
             studentsInClass.forEach((st, sIdx) => {
                 let desktopCols = '';
                 let mobileRows = '';
+                let hCount = 0, sCount = 0, iCount = 0, aCount = 0;
 
                 dates.forEach(dt => {
                     const dailyRecs = weeklyRecords[dt.str];
@@ -12381,14 +12717,35 @@
                         }
                     }
 
-                    if (finalStatus === 'H') badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm';
-                    else if (finalStatus === 'S') badgeClass = 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm';
-                    else if (finalStatus === 'I') badgeClass = 'bg-amber-50 text-amber-700 border border-amber-200 shadow-sm';
-                    else if (finalStatus === 'A') badgeClass = 'bg-red-50 text-red-700 border border-red-200 shadow-sm';
+                    if (finalStatus === 'H') {
+                        hCount++;
+                        badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs';
+                    } else if (finalStatus === 'S') {
+                        sCount++;
+                        badgeClass = 'bg-blue-50 text-blue-700 border border-blue-200 shadow-2xs';
+                    } else if (finalStatus === 'I') {
+                        iCount++;
+                        badgeClass = 'bg-amber-50 text-amber-700 border border-amber-200 shadow-2xs';
+                    } else if (finalStatus === 'A') {
+                        aCount++;
+                        badgeClass = 'bg-red-50 text-red-700 border border-red-200 shadow-2xs';
+                    }
 
                     desktopCols += '<td class="p-2 text-center border-l border-slate-100"><span class="inline-flex items-center justify-center w-7 h-7 rounded font-bold text-xs ' + badgeClass + '">' + finalStatus + '</span></td>';
 
-                    mobileRows += '<div class="flex justify-between items-center py-2 ' + (dt !== dates[dates.length-1] ? 'border-b border-slate-50' : '') + '"><span class="text-xs font-medium text-slate-600">' + dt.label + '</span><span class="inline-flex items-center justify-center w-6 h-6 rounded font-bold text-[11px] ' + badgeClass + '">' + finalStatus + '</span></div>';
+                    const fullStatusText = finalStatus === 'H' ? 'Hadir' : (finalStatus === 'S' ? 'Sakit' : (finalStatus === 'I' ? 'Izin' : 'Alpa'));
+
+                    mobileRows += `
+                        <div class="flex justify-between items-center py-2.5 ${dt !== dates[dates.length - 1] ? 'border-b border-slate-100' : ''}">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-regular fa-calendar text-[11px] text-indigo-500"></i>
+                                <span class="text-xs font-semibold text-slate-700">${dt.label}</span>
+                            </div>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg font-bold text-xs ${badgeClass}">
+                                ${fullStatusText}
+                            </span>
+                        </div>
+                    `;
                 });
 
                 tbody.innerHTML += '<tr class="hover:bg-indigo-50/20 transition">' +
@@ -12396,186 +12753,60 @@
                     '<td class="p-3"><div class="font-bold text-slate-800 text-xs">' + st.name + '</div><div class="text-[10px] text-slate-400 font-mono mt-0.5">NISN: ' + (st.nisn || '-') + '</div></td>' +
                     desktopCols + '</tr>';
 
-                cardsContainer.innerHTML += '<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">' +
-                    '<div class="flex items-center gap-2 mb-2 pb-2 border-b border-slate-100">' +
-                    '<span class="w-6 h-6 rounded-md bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">' + (sIdx + 1) + '</span>' +
-                    '<div class="min-w-0"><div class="font-bold text-slate-800 text-xs truncate">' + st.name + '</div><div class="text-[10px] text-slate-400 font-mono truncate mt-0.5">NISN: ' + (st.nisn || '-') + '</div></div></div>' +
-                    '<div class="flex flex-col">' + mobileRows + '</div></div>';
+                const avatarUrl = st.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(st.name)}&background=random`;
+
+                cardsContainer.innerHTML += `
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-2.5">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover border border-gray-200 shrink-0" alt="${st.name}">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-800 text-sm truncate flex items-center gap-1.5">
+                                        <span class="text-xs font-semibold text-gray-400">#${sIdx + 1}</span>
+                                        <span class="truncate">${st.name}</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 text-[11px] font-mono shrink-0">
+                                <span class="bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded border border-emerald-100" title="Hadir">${hCount}H</span>
+                                <span class="bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded border border-blue-100" title="Sakit">${sCount}S</span>
+                                <span class="bg-amber-50 text-amber-700 font-bold px-1.5 py-0.5 rounded border border-amber-100" title="Izin">${iCount}I</span>
+                                <span class="bg-red-50 text-red-700 font-bold px-1.5 py-0.5 rounded border border-red-100" title="Alpa">${aCount}A</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col bg-slate-50/70 rounded-xl px-3 py-1 border border-slate-100">
+                            ${mobileRows}
+                        </div>
+                    </div>
+                `;
             });
-        };
-
-        // ==========================================
-        // FITUR MANAJEMEN NILAI
-        // ==========================================
-        window.currentGradeCategory = null;
-        window.currentSemester = 'ganjil';
-        window.currentGradesState = {};
-
-        window.initGradesView = () => {
-            window.currentGradeCategory = null;
-            document.getElementById('grades-step-1')?.classList.remove('hidden');
-            document.getElementById('grades-step-2')?.classList.add('hidden');
-            document.getElementById('grades-step-2')?.classList.remove('flex');
-        };
-
-        window.openGradeInput = (catId, catName) => {
-            window.currentGradeCategory = catId;
-            document.getElementById('grades-input-title').innerHTML = '<i class="fa-solid fa-pen text-yellow-500"></i> Input Nilai: ' + catName;
-            
-            document.getElementById('grades-step-1').classList.add('hidden');
-            document.getElementById('grades-step-2').classList.remove('hidden');
-            document.getElementById('grades-step-2').classList.add('flex');
-            
-            const classSelect = document.getElementById('grades-class');
-            const mapelSelect = document.getElementById('grades-mapel');
-            
-            let classes = [...(window.appState.data.classes || [])];
-            const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
-            classes.sort((a, b) => {
-                const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
-                if (diff !== 0) return diff;
-                return (a.name || '').localeCompare(b.name || '');
-            });
-
-            let mapels = [...(window.appState.data.mapel || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-
-            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
-            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
-            const isSupervisory = isSpecialWaka || isSpecialKepsek || window.appState.role === 'admin';
-
-            if (window.appState.role === 'staff' && !isSupervisory) {
-                // Mode Guru reguler (Layanan Guru): Disaring khusus rombel dan mapel yang diajar oleh guru
-                const me = window.appState.currentUser;
-                const mySchedules = (window.appState.data.schedules || []).filter(s => s.teacherId === me?.id);
-                const allowedClassIds = new Set();
-                const allowedMapelIds = new Set();
-
-                mySchedules.forEach(s => {
-                    if (s.classId === 'all') {
-                        classes.forEach(c => allowedClassIds.add(c.id));
-                    } else if (s.classId) {
-                        allowedClassIds.add(s.classId);
-                    }
-                    if (s.activityId) allowedMapelIds.add(s.activityId);
-                    if (s.mapelId) allowedMapelIds.add(s.mapelId);
-                });
-
-                classes = classes.filter(c => allowedClassIds.has(c.id));
-                mapels = mapels.filter(m => allowedMapelIds.has(m.id));
-
-                classSelect.innerHTML = classes.length > 0
-                    ? '<option value="">-- Pilih Rombel --</option>' + classes.map(c => '<option value="' + c.id + '">' + c.name + ' (' + c.level + ')</option>').join('')
-                    : '<option value="">-- Anda tidak memiliki jadwal mengajar --</option>';
-
-                mapelSelect.innerHTML = mapels.length > 0
-                    ? '<option value="">-- Pilih Mapel --</option>' + mapels.map(m => '<option value="' + m.id + '">' + m.name + '</option>').join('')
-                    : '<option value="">-- Tidak ada mapel yang diajar --</option>';
-            } else {
-                // Mode Akses Khusus (Waka Kurikulum / Kepala Sekolah) atau Admin: Seluruh rombel dan mapel tampil
-                classSelect.innerHTML = classes.length > 0
-                    ? '<option value="">-- Pilih Rombel --</option>' + classes.map(c => '<option value="' + c.id + '">' + c.name + ' (' + c.level + ')</option>').join('')
-                    : '<option value="">-- Belum ada rombel --</option>';
-
-                mapelSelect.innerHTML = mapels.length > 0
-                    ? '<option value="">-- Pilih Mapel --</option>' + mapels.map(m => '<option value="' + m.id + '">' + m.name + '</option>').join('')
-                    : '<option value="">-- Belum ada mapel --</option>';
-            }
-            
-            // Sembunyikan ekspor PDF nilai jika user adalah guru reguler (tapi TAMPILKAN jika dalam Mode Akses Khusus Waka, Kepsek, atau Admin)
-            const btnGradesPdf = document.querySelector('#grades-step-2 button[onclick*="exportGradesPDF"]');
-            if (btnGradesPdf) {
-                btnGradesPdf.classList.toggle('hidden', window.appState.role === 'staff' && !isSupervisory);
-            }
-
-            window.switchGradesSemester('ganjil');
-        };
-
-        window.closeGradeInput = () => {
-            window.currentGradeCategory = null;
-            document.getElementById('grades-step-2').classList.add('hidden');
-            document.getElementById('grades-step-2').classList.remove('flex');
-            document.getElementById('grades-step-1').classList.remove('hidden');
-        };
-
-        window.switchGradesSemester = (semester) => {
-            window.currentSemester = semester;
-            const btnGanjil = document.getElementById('tab-semester-ganjil');
-            const btnGenap = document.getElementById('tab-semester-genap');
-            
-            if (semester === 'ganjil') {
-                btnGanjil.classList.add('border-yellow-500', 'text-yellow-600', 'bg-yellow-50/30');
-                btnGanjil.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
-                btnGenap.classList.remove('border-yellow-500', 'text-yellow-600', 'bg-yellow-50/30');
-                btnGenap.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
-            } else {
-                btnGenap.classList.add('border-yellow-500', 'text-yellow-600', 'bg-yellow-50/30');
-                btnGenap.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
-                btnGanjil.classList.remove('border-yellow-500', 'text-yellow-600', 'bg-yellow-50/30');
-                btnGanjil.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
-            }
-            window.loadGradesData();
-        };
-
-        window.loadGradesData = async () => {
-            const classId = document.getElementById('grades-class').value;
-            const mapelId = document.getElementById('grades-mapel').value;
-            
-            if (!classId || !mapelId) {
-                window.renderGradesTable();
-                return;
-            }
-            
-            const docKey = window.currentSemester + '_' + classId + '_' + mapelId;
-            window.currentGradesState = {};
-            
-            if (window.appState.data.gradesRecords && window.appState.data.gradesRecords[docKey]) {
-                window.currentGradesState = JSON.parse(JSON.stringify(window.appState.data.gradesRecords[docKey]));
-            } else {
-                try {
-                    const snap = await getDoc(doc(db, getColPath('grades'), docKey));
-                    if (snap.exists() && snap.data().records) {
-                        window.currentGradesState = snap.data().records;
-                        if(!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
-                        window.appState.data.gradesRecords[docKey] = window.currentGradesState;
-                    }
-                } catch (err) {}
-            }
-            window.renderGradesTable();
         };
 
         window.renderGradesTable = () => {
-            const classId = document.getElementById('grades-class').value;
-            const mapelId = document.getElementById('grades-mapel').value;
+            const classId = document.getElementById('grades-class')?.value;
             const thead = document.getElementById('grades-table-head');
             const tbody = document.getElementById('table-grades');
-            const emptyState = document.getElementById('empty-grades');
-            const cat = window.currentGradeCategory;
-            
-            if (!classId || !mapelId) {
-                if(thead) thead.innerHTML = '';
-                if(tbody) tbody.innerHTML = '';
-                if(emptyState) emptyState.classList.remove('hidden');
-                if(tbody) tbody.parentElement.classList.add('hidden');
-                return;
-            }
-            
-            const students = (window.appState.data.students || []).filter(s => s.classId === classId);
-            
-            if (students.length === 0) {
-                if(thead) thead.innerHTML = '';
-                if(tbody) tbody.innerHTML = '';
-                if(emptyState) {
-                    emptyState.classList.remove('hidden');
-                    emptyState.innerHTML = '<i class="fa-solid fa-users-slash text-4xl mb-2 text-gray-300 block"></i><span class="text-sm font-medium mt-2 block">Belum ada siswa di rombel ini.</span>';
+            const emptyEl = document.getElementById('empty-grades');
+
+            if (!thead || !tbody) return;
+
+            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === classId);
+            studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+            if (studentsInClass.length === 0) {
+                tbody.innerHTML = '';
+                if (emptyEl) {
+                    emptyEl.classList.remove('hidden');
+                    emptyEl.innerHTML = '<i class="fa-solid fa-users-slash text-4xl mb-2 text-gray-300 block"></i><span class="text-sm font-medium mt-2 block">Belum ada siswa di rombel ini.</span>';
                 }
-                if(tbody) tbody.parentElement.classList.add('hidden');
                 return;
             }
 
-            if(emptyState) emptyState.classList.add('hidden');
-            if(tbody) tbody.parentElement.classList.remove('hidden');
-            
-            const categories = [
+            if (emptyEl) emptyEl.classList.add('hidden');
+
+            const cat = window.currentGradeCategory;
+            const allCats = [
                 { id: 'tugas', label: 'Tugas' },
                 { id: 'tulis', label: 'Tulis' },
                 { id: 'lisan', label: 'Lisan' },
@@ -12585,60 +12816,58 @@
                 { id: 'praktek', label: 'Praktek' },
                 { id: 'pkl', label: 'PKL' }
             ];
-            
-            const displayCats = cat === 'all' ? categories : categories.filter(c => c.id === cat);
-            
-            thead.innerHTML = '<tr class="bg-slate-50 text-slate-600 border-b border-slate-200">' +
-                '<th class="p-3 w-12 text-center">No</th>' +
-                '<th class="p-3 min-w-[150px]">Nama Siswa</th>' +
-                displayCats.map(c => '<th class="p-3 text-center w-20">' + c.label + '</th>').join('') +
-                '</tr>';
-            
-            tbody.innerHTML = '';
-            
-            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
-            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
-            const isReadOnlyViewer = isSpecialWaka || isSpecialKepsek;
 
-            students.forEach((st, idx) => {
-                if (!window.currentGradesState[st.id]) {
-                    window.currentGradesState[st.id] = { tugas: '', tulis: '', lisan: '', uh: '', uts: '', uas: '', praktek: '', pkl: '' };
-                }
+            const activeCats = (cat === 'all' || !cat) ? allCats : allCats.filter(c => c.id === cat);
+
+            thead.innerHTML = `
+                <tr class="bg-gray-50 text-gray-600 text-xs border-b border-gray-200">
+                    <th class="p-3 w-10 text-center font-semibold">No</th>
+                    <th class="p-3 font-semibold min-w-[150px]">Nama Siswa</th>
+                    ${activeCats.map(c => `<th class="p-3 text-center w-24 font-semibold">${c.label}</th>`).join('')}
+                </tr>
+            `;
+
+            tbody.innerHTML = studentsInClass.map((st, idx) => {
+                if (!window.currentGradesState[st.id]) window.currentGradesState[st.id] = {};
                 const rec = window.currentGradesState[st.id];
-                
-                let inputsHtml = displayCats.map(c => 
-                    '<td class="p-2 text-center border-l border-slate-100">' +
-                    '<input type="number" min="0" max="100" value="' + (rec[c.id] || '') + '" ' + 
-                    (isReadOnlyViewer ? 'disabled readonly title="Mode Pantau: Nilai hanya dapat diubah oleh Guru Pengajar / Admin"' : 'oninput="window.setGrade(\'' + st.id + '\', \'' + c.id + '\', this.value)"') + 
-                    ' class="w-14 h-8 px-1 rounded border border-gray-300 text-xs outline-none focus:ring-2 focus:ring-yellow-500 text-center font-mono transition ' + 
-                    (isReadOnlyViewer ? 'bg-gray-100 text-gray-500 cursor-not-allowed border-dashed' : 'bg-white shadow-sm') + '">' +
-                    '</td>'
-                ).join('');
 
-                tbody.innerHTML += '<tr class="hover:bg-yellow-50/20 transition">' +
-                    '<td class="p-3 text-center text-slate-400 font-mono">' + (idx + 1) + '</td>' +
-                    '<td class="p-3"><div class="font-bold text-gray-800 text-xs">' + st.name + '</div><div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ' + (st.nisn || '-') + '</div></td>' +
-                    inputsHtml + '</tr>';
-            });
+                const inputs = activeCats.map(c => {
+                    const val = rec[c.id] !== undefined ? rec[c.id] : '';
+                    return `
+                        <td class="p-2 text-center border-l border-gray-100">
+                            <input type="number" min="0" max="100" value="${val}" onchange="window.setGrade('${st.id}', '${c.id}', this.value)" class="w-16 h-8 text-center text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition">
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-yellow-50/20 transition">
+                        <td class="p-3 text-center text-gray-400 font-mono">${idx + 1}</td>
+                        <td class="p-3">
+                            <div class="font-bold text-gray-800 text-xs">${st.name}</div>
+                            <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
+                        </td>
+                        ${inputs}
+                    </tr>
+                `;
+            }).join('');
         };
 
-        window.setGrade = (studentId, category, value) => {
-            if (!window.currentGradesState[studentId]) {
-                window.currentGradesState[studentId] = {};
-            }
-            window.currentGradesState[studentId][category] = value;
+        window.setGrade = (studentId, cat, val) => {
+            const classId = document.getElementById('grades-class').value;
+            const mapelId = document.getElementById('grades-mapel').value;
+            if (!window.currentGradesState[studentId]) window.currentGradesState[studentId] = {};
+            window.currentGradesState[studentId][cat] = val;
             window.autoSaveGrades();
         };
 
         window.autoSaveGrades = async () => {
-            const classId = document.getElementById('grades-class')?.value;
-            const mapelId = document.getElementById('grades-mapel')?.value;
+            const classId = document.getElementById('grades-class').value;
+            const mapelId = document.getElementById('grades-mapel').value;
             if (!classId || !mapelId) return;
-
             const docKey = window.currentSemester + '_' + classId + '_' + mapelId;
             if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
             window.appState.data.gradesRecords[docKey] = JSON.parse(JSON.stringify(window.currentGradesState));
-
             try {
                 if (auth.currentUser) {
                     await setDoc(doc(db, getColPath('grades'), docKey), {
@@ -12650,7 +12879,7 @@
                     }, { merge: true });
                 }
             } catch (err) {
-                console.warn("Auto-save grades error:", err);
+                console.warn("Auto save grades error:", err);
             }
         };
 
