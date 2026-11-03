@@ -130,7 +130,12 @@
                 <div id="sidebar-logo-container" class="w-8 h-8 flex items-center justify-center text-blue-400 shrink-0">
                     <i class="fa-solid fa-school text-2xl"></i>
                 </div>
-                <span class="font-bold text-lg tracking-wide truncate" id="sidebar-school-name">Darussalam</span>
+                <div class="min-w-0 flex-1">
+                    <span class="font-bold text-lg tracking-wide truncate block" id="sidebar-school-name">Darussalam</span>
+                    <span id="sidebar-academic-year-badge" class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-500/40 px-2 py-0.5 rounded-full mt-0.5">
+                        <i class="fa-solid fa-calendar-check text-[9px]"></i> <span id="sidebar-academic-year-text">TA: -</span>
+                    </span>
+                </div>
             </div>
             
             <div class="p-4 overflow-y-auto flex-1">
@@ -165,7 +170,12 @@
                     <div id="mobile-logo-container" class="bg-white/20 p-1 rounded-lg w-8 h-8 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-school text-xl"></i>
                     </div>
-                    <span class="font-bold text-lg tracking-wide truncate" id="mobile-header-name">Darussalam</span>
+                    <div class="truncate">
+                        <span class="font-bold text-lg tracking-wide truncate block" id="mobile-header-name">Darussalam</span>
+                        <span id="mobile-academic-year-badge" class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-200 bg-emerald-800/60 border border-emerald-400/40 px-2 py-0.2 rounded-full">
+                            <i class="fa-solid fa-calendar-check text-[8px]"></i> <span id="mobile-academic-year-text">TA: -</span>
+                        </span>
+                    </div>
                 </div>
                 <button id="btn-logout-mobile" onclick="window.handleLogout()" class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition shrink-0 cursor-pointer" title="Keluar">
                     <i class="fa-solid fa-right-from-bracket text-lg"></i>
@@ -675,6 +685,25 @@
                             </div>
                         </div>
 
+                        <!-- Pilihan Kelas yang Diliburkan -->
+                        <div class="relative">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Pilih Kelas yang Diliburkan</label>
+                            <button type="button" id="holiday-class-dropdown-btn" onclick="window.toggleHolidayClassDropdown(event)" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 transition flex items-center justify-between text-left cursor-pointer">
+                                <span id="holiday-class-dropdown-label" class="truncate font-medium text-gray-700">Semua Kelas (Seluruh Siswa)</span>
+                                <i class="fa-solid fa-chevron-down text-xs text-gray-400 ml-2 transition-transform duration-200" id="holiday-class-dropdown-icon"></i>
+                            </button>
+                            <div id="holiday-class-dropdown-menu" onclick="event.stopPropagation()" class="hidden absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-30 p-2 space-y-1 max-h-56 overflow-y-auto">
+                                <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-indigo-50 cursor-pointer transition">
+                                    <input type="checkbox" id="holiday-all-classes-cb" checked onchange="window.toggleAllHolidayClasses(this.checked)" class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                                    <span class="text-xs font-bold text-indigo-950">Semua Kelas (Seluruh Siswa)</span>
+                                </label>
+                                <div class="border-t border-gray-100 my-1"></div>
+                                <div id="holiday-class-checkboxes-container" class="space-y-0.5">
+                                    <!-- Injected by JS -->
+                                </div>
+                            </div>
+                        </div>
+
                         <div>
                             <label class="block text-xs font-semibold text-gray-700 mb-1">Keterangan / Alasan Libur</label>
                             <input type="text" id="holiday-desc" required placeholder="Contoh: Libur Hari Raya Idul Fitri / Libur Awal Ramadhan / Ujian Khusus" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 transition">
@@ -704,9 +733,10 @@
                             <thead>
                                 <tr class="bg-gray-50 text-gray-600 border-b border-gray-200">
                                     <th class="p-3.5 text-center w-12 font-semibold">No</th>
-                                    <th class="p-3.5 font-semibold w-40">Mulai Tanggal</th>
-                                    <th class="p-3.5 font-semibold w-40">Sampai Tanggal</th>
+                                    <th class="p-3.5 font-semibold w-36">Mulai Tanggal</th>
+                                    <th class="p-3.5 font-semibold w-36">Sampai Tanggal</th>
                                     <th class="p-3.5 font-semibold">Keterangan Libur</th>
+                                    <th class="p-3.5 font-semibold w-48">Kelas yang Libur</th>
                                     <th class="p-3.5 text-center w-24 font-semibold">Durasi</th>
                                     <th class="p-3.5 text-right w-20 font-semibold">Aksi</th>
                                 </tr>
@@ -1591,6 +1621,7 @@
                 <h2 class="text-xl md:text-2xl font-bold text-gray-800">Manajemen Staf & Guru</h2>
                 
                 <div class="hidden md:flex flex-wrap gap-2">
+                    <button onclick="window.openCopyFromPrevYearModal('staff')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-copy"></i>Salin dari TA Sebelumnya</button>
                     <button onclick="openModal('staff')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-plus mr-2"></i>Tambah Staf</button>
                     <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm cursor-pointer"><i class="fa-solid fa-file-import mr-2"></i>Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'staff')"></label>
                     <button onclick="handleExport('staff')" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-file-export mr-2"></i>Export</button>
@@ -1598,6 +1629,7 @@
                 </div>
                 
                 <div class="flex md:hidden w-full gap-2 flex-wrap">
+                    <button onclick="window.openCopyFromPrevYearModal('staff')" class="w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer"><i class="fa-solid fa-copy"></i> Salin dari TA Sebelumnya</button>
                     <button onclick="openModal('staff')" class="w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer"><i class="fa-solid fa-plus"></i> Tambah Staf</button>
                     <label class="flex-1 text-center bg-emerald-600 text-white px-2 py-2.5 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'staff')"></label>
                     <button onclick="handleExport('staff')" class="flex-1 text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
@@ -1623,7 +1655,7 @@
                             <tr class="bg-gray-50 text-gray-600 text-sm border-b border-gray-200">
                                 <th class="p-4 font-semibold w-16">Foto</th>
                                 <th class="p-4 font-semibold">No. Sesi</th>
-                                <th class="p-4 font-semibold">NIP</th>
+                                <th class="p-4 font-semibold">NIP / NUPTK</th>
                                 <th class="p-4 font-semibold">Nama Staf</th>
                                 <th class="p-4 font-semibold">Jabatan</th>
                                 <th class="p-4 font-semibold">Password Login</th>
@@ -1651,6 +1683,7 @@
                 <h2 class="text-xl md:text-2xl font-bold text-gray-800">Manajemen Siswa</h2>
                 
                 <div class="hidden md:flex flex-wrap gap-2">
+                    <button onclick="window.openCopyFromPrevYearModal('students')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-copy"></i>Salin dari TA Sebelumnya</button>
                     <button onclick="openModal('student')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-plus mr-2"></i>Tambah Siswa</button>
                     <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm cursor-pointer"><i class="fa-solid fa-file-import mr-2"></i>Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'students')"></label>
                     <button onclick="handleExport('students')" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-file-export mr-2"></i>Export</button>
@@ -1658,6 +1691,7 @@
                 </div>
                 
                 <div class="flex md:hidden w-full gap-2 flex-wrap">
+                    <button onclick="window.openCopyFromPrevYearModal('students')" class="w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer"><i class="fa-solid fa-copy"></i> Salin dari TA Sebelumnya</button>
                     <button onclick="openModal('student')" class="w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer"><i class="fa-solid fa-plus"></i> Tambah Siswa</button>
                     <label class="flex-1 text-center bg-emerald-600 text-white px-2 py-2.5 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, 'students')"></label>
                     <button onclick="handleExport('students')" class="flex-1 text-center bg-slate-700 text-white px-2 py-2.5 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
@@ -1797,7 +1831,9 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">Tahun Ajaran Aktif</label>
-                                <input type="text" id="prof-academic-year" placeholder="Contoh: 2026/2027" class="w-full px-4 py-2.5 bg-slate-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm text-gray-900 font-medium">
+                                <select id="prof-academic-year" class="w-full px-4 py-2.5 bg-slate-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm text-gray-900 font-semibold cursor-pointer">
+                                    <!-- Populated dynamically: Sebelumnya, Aktif, Sesudahnya -->
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -2365,9 +2401,16 @@
         <div class="fade-in min-h-full flex flex-col relative max-w-5xl mx-auto pb-12">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 md:mb-6 gap-4">
                 <h2 class="text-xl md:text-2xl font-bold text-gray-800">Manajemen Kelas & Rombel</h2>
-                <button onclick="window.openModalClass()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm w-full md:w-auto">
-                    <i class="fa-solid fa-plus mr-2"></i>Tambah Rombel
-                </button>
+                <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                    <button onclick="window.openCopyFromPrevYearModal('classes')" class="flex-1 md:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Salin dari TA Sebelumnya</span>
+                    </button>
+                    <button onclick="window.openModalClass()" class="flex-1 md:flex-none bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Rombel</span>
+                    </button>
+                </div>
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="list-classes">
@@ -2687,6 +2730,10 @@
                     <div id="form-group-staff-nip" class="hidden">
                         <label class="block text-sm font-medium text-gray-700 mb-1">NIP <span class="text-xs text-gray-400 font-normal">(Opsional)</span></label>
                         <input type="text" id="modal-staff-nip" placeholder="Contoh: 19850710 201001 1 012 (Boleh kosong)" class="w-full px-4 py-2.5 md:py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition text-sm font-mono">
+                    </div>
+                    <div id="form-group-staff-nuptk" class="hidden">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">NUPTK <span class="text-xs text-gray-400 font-normal">(Opsional)</span></label>
+                        <input type="text" id="modal-staff-nuptk" placeholder="Contoh: 1234567890123456 (Boleh kosong)" class="w-full px-4 py-2.5 md:py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition text-sm font-mono">
                     </div>
                 </div>
 
@@ -3357,243 +3404,54 @@
         </div>
     </div>
 
-    <!-- Modal Lingkup Materi & Tujuan Pembelajaran -->
-    <div id="lingkup-materi-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="lingkup-materi-content">
-            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                        <i class="fa-solid fa-book-bookmark text-base"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-gray-800">Lingkup Materi & Tujuan Pembelajaran (TP)</h3>
-                        <p class="text-xs text-gray-500 mt-0.5" id="lingkup-modal-subtitle">Wajib diisi sebelum input nilai</p>
-                    </div>
-                </div>
-                <button type="button" onclick="window.closeModalLingkupMateri()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200/60 active:scale-95 cursor-pointer">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <form id="form-lingkup-materi" onsubmit="window.saveLingkupMateri(event)" class="p-5 space-y-4 overflow-y-auto flex-1">
-                <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
-                    <i class="fa-solid fa-circle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
-                    <span>Lingkup Materi dan Tujuan Pembelajaran wajib diisi untuk mata pelajaran dan rombel yang sedang dipilih agar pengisian nilai dapat dilakukan dan tercatat di lembar capaian.</span>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Lingkup Materi / Bab Pembelajaran <span class="text-red-500">*</span>
-                    </label>
-                    <textarea id="input-lingkup-materi" rows="3" required placeholder="Contoh: Bab 1 Konsep Dasar Pemrograman Berorientasi Objek & Inheritance" class="w-full px-3.5 py-2.5 bg-slate-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition text-sm text-gray-900 font-medium resize-none"></textarea>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Tujuan Pembelajaran (TP) <span class="text-red-500">*</span>
-                    </label>
-                    <textarea id="input-tujuan-pembelajaran" rows="4" required placeholder="Contoh: Peserta didik mampu memahami paradigma OOP serta menerapkan konsep inheritance dalam perancangan program secara mandiri." class="w-full px-3.5 py-2.5 bg-slate-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition text-sm text-gray-900 font-medium resize-none"></textarea>
-                </div>
-
-                <div class="pt-2 flex space-x-3">
-                    <button type="button" onclick="window.closeModalLingkupMateri()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl font-medium transition active:scale-95 cursor-pointer text-sm">Batal</button>
-                    <button type="submit" id="btn-save-lingkup-materi" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white py-2.5 rounded-xl font-semibold transition shadow-md shadow-amber-500/20 active:scale-95 cursor-pointer text-sm flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Simpan Data</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Jadwal Staf Mingguan -->
-    <div id="staff-weekly-schedule-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-t-2xl md:rounded-xl shadow-2xl w-full max-w-lg overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="staff-weekly-schedule-content">
-            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                <h3 class="text-lg font-bold text-gray-800">Jadwal Mingguan Saya</h3>
-                <button onclick="window.closeStaffWeeklySchedule()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full bg-white md:bg-transparent shadow-sm md:shadow-none active:scale-95">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div class="p-5 max-h-[70vh] overflow-y-auto space-y-4" id="staff-weekly-schedule-list"></div>
-        </div>
-    </div>
-
-    <!-- Modal Absensi Staf: Kalender Kehadiran -->
-    <div id="staff-weekly-attendance-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe max-h-[92vh] flex flex-col" id="staff-weekly-attendance-content">
-            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center">
-                        <i class="fa-solid fa-calendar-days text-base"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-gray-800">Kalender Kehadiran Staf</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">Riwayat kehadiran bulanan dengan indikator warna</p>
-                    </div>
-                </div>
-                <button type="button" onclick="window.closeStaffWeeklyAttendance()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200 active:scale-95 cursor-pointer">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1" id="staff-weekly-attendance-list"></div>
-        </div>
-    </div>
-
-    <!-- Modal Kurikulum -->
-    <div id="curriculum-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-t-2xl md:rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="curriculum-modal-content">
-            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                <h3 class="text-lg font-bold text-gray-800" id="c-modal-title">Tambah Data</h3>
-                <button onclick="window.closeModalCurriculum()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full bg-white md:bg-transparent shadow-sm md:shadow-none active:scale-95">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <form id="curriculum-form" class="p-5 space-y-4">
-                <input type="hidden" id="c-modal-id">
-                <input type="hidden" id="c-modal-type">
-                <div>
-                    <label id="c-modal-label-1" class="block text-sm font-medium text-gray-700 mb-1">Kode</label>
-                    <input type="text" id="c-modal-input-1" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
-                </div>
-                <div>
-                    <label id="c-modal-label-2" class="block text-sm font-medium text-gray-700 mb-1">Nama</label>
-                    <input type="text" id="c-modal-input-2" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
-                </div>
-                <div class="pt-4 flex space-x-3">
-                    <button type="button" onclick="window.closeModalCurriculum()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-lg font-medium transition active:scale-95">Batal</button>
-                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition shadow-md shadow-blue-500/20 active:scale-95">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Alumni -->
-    <div id="alumni-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-t-2xl md:rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="alumni-modal-content">
-            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                <h3 class="text-lg font-bold text-gray-800" id="alumni-modal-title">Tambah Alumni</h3>
-                <button onclick="window.closeModalAlumni()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full bg-white md:bg-transparent shadow-sm md:shadow-none active:scale-95">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <form id="alumni-form" class="p-5 space-y-4">
-                <input type="hidden" id="alumni-modal-id">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-                    <input type="text" id="alumni-name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Tahun Lulus</label>
-                    <input type="number" id="alumni-year" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Status Saat Ini</label>
-                    <select id="alumni-status" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
-                        <option value="Bekerja">Bekerja</option>
-                        <option value="Kuliah">Kuliah</option>
-                        <option value="Mencari Kerja">Mencari Kerja</option>
-                        <option value="Wirausaha">Wirausaha</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Nomor WhatsApp</label>
-                    <input type="text" id="alumni-phone" placeholder="Contoh: 081234567890" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
-                </div>
-                <div class="pt-4 flex space-x-3">
-                    <button type="button" onclick="window.closeModalAlumni()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-lg font-medium transition active:scale-95">Batal</button>
-                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition shadow-md shadow-blue-500/20 active:scale-95">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Scanner Barcode -->
-    <div id="barcode-scanner-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[200] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform scale-95 transition-all duration-300" id="barcode-scanner-content">
-            <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                <h3 class="text-sm font-bold text-gray-800 flex items-center gap-2">
-                    <i class="fa-solid fa-qrcode text-blue-600"></i> Scan Barcode
-                </h3>
-                <button onclick="window.closeBarcodeScanner()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full bg-white shadow-sm active:scale-95">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="p-4 flex flex-col items-center">
-                <div id="barcode-reader-view" class="w-full overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 relative min-h-[250px]"></div>
-                <div id="scanner-result-badge" class="mt-4 w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-center transition">
-                    <span class="text-xs text-gray-500 flex items-center justify-center gap-1.5 font-medium"><i class="fa-solid fa-camera text-blue-600"></i> Memulai kamera...</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Kartu Barcode Siswa -->
-    <div id="student-barcode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden transform scale-95 transition-all duration-300" id="student-barcode-content">
-            <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                <h3 class="text-sm font-bold text-gray-800">Kartu Barcode Siswa</h3>
-                <button onclick="window.closeStudentBarcodeModal()" class="text-gray-400 hover:text-red-500 transition w-7 h-7 flex justify-center items-center rounded-full hover:bg-gray-200 active:scale-95">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="p-5 flex flex-col items-center">
-                <img id="card-student-photo" src="" class="w-16 h-16 rounded-full object-cover border-2 border-blue-100 mb-3 shadow-sm">
-                <h4 id="card-student-name" class="font-bold text-gray-900 text-center leading-tight mb-1">Nama Siswa</h4>
-                <p id="card-student-class" class="text-xs text-blue-600 font-medium mb-1">Kelas</p>
-                <p id="card-student-nisn" class="text-[11px] font-mono text-gray-500 mb-4 bg-gray-50 px-2 py-0.5 rounded">NISN</p>
-                
-                <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-inner mb-4 flex justify-center w-full">
-                    <div id="student-qrcode-container"></div>
+    <!-- Modal Konfirmasi Peringatan Salin Data dari Tahun Sebelumnya -->
+    <div id="copy-academic-year-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-all duration-300" id="copy-academic-year-content">
+            <div class="p-6">
+                <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-2xl border border-amber-200 shadow-sm">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
                 
-                <button onclick="window.downloadStudentBarcodeImage()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-xl text-sm transition shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 active:scale-95">
-                    <i class="fa-solid fa-download"></i> Unduh Gambar
-                </button>
-            </div>
-        </div>
-    </div>
+                <h3 class="text-lg font-bold text-gray-900 text-center mb-1.5" id="copy-modal-title">Peringatan Salin Data</h3>
+                <p class="text-xs text-gray-500 text-center mb-4 leading-relaxed" id="copy-modal-subtitle">
+                    Pastikan Anda memahami konsekuensi penyalinan data sebelum melanjutkan.
+                </p>
 
-    <!-- Modal Absen Mandiri Selfie Staf / Guru (Live Kamera) -->
-    <div id="staff-selfie-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[210] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform scale-95 transition-all duration-300" id="staff-selfie-content">
-            <div class="px-5 py-3.5 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                <div class="flex items-center gap-2">
-                    <div class="w-7 h-7 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center text-xs">
-                        <i class="fa-solid fa-camera"></i>
+                <!-- Box Rincian Sumber dan Target -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 mb-4 text-xs">
+                    <div class="flex justify-between items-center border-b border-slate-200/70 pb-2">
+                        <span class="text-gray-500">Tipe Data:</span>
+                        <span class="font-bold text-gray-800" id="copy-detail-type">-</span>
                     </div>
-                    <h3 class="text-sm font-bold text-gray-800">Absen Mandiri (Swafoto)</h3>
-                </div>
-                <button type="button" onclick="window.closeStaffSelfieModal()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200 active:scale-95 cursor-pointer">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
-            </div>
-            
-            <div class="p-5 flex flex-col items-center">
-                <p class="text-xs text-gray-500 text-center mb-3">Posisikan wajah Anda pada kamera untuk mencatat presensi hadir hari ini.</p>
-                
-                <!-- Wadah Live Stream Video Kamera -->
-                <div class="relative w-56 h-56 rounded-2xl overflow-hidden bg-slate-900 border-2 border-dashed border-cyan-400 shadow-inner flex items-center justify-center">
-                    <video id="staff-selfie-video" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
-                    <canvas id="staff-selfie-canvas" class="hidden"></canvas>
-                    <div id="staff-selfie-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs gap-2 bg-slate-900/80 p-3 text-center">
-                        <i class="fa-solid fa-video text-2xl animate-pulse text-cyan-400"></i>
-                        <span>Menghubungkan ke kamera depan...</span>
+                    <div class="flex justify-between items-center border-b border-slate-200/70 pb-2">
+                        <span class="text-gray-500">Tahun Ajaran Asal (Sumber):</span>
+                        <span class="font-bold text-indigo-700" id="copy-detail-source-ta">-</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-slate-200/70 pb-2">
+                        <span class="text-gray-500">Tahun Ajaran Target (Tujuan):</span>
+                        <span class="font-bold text-emerald-700" id="copy-detail-target-ta">-</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-500">Jumlah Data Siap Disalin:</span>
+                        <span class="font-bold text-gray-900 px-2 py-0.5 bg-white border border-slate-200 rounded" id="copy-detail-count">0 Data</span>
                     </div>
                 </div>
 
-                <!-- Info Info Jadwal Aktif -->
-                <div id="staff-selfie-info" class="mt-3 w-full p-2.5 rounded-xl bg-cyan-50/80 border border-cyan-100 text-center text-xs text-cyan-900 font-medium">
-                    Memeriksa jadwal mengajar hari ini...
+                <!-- Peringatan Keamanan -->
+                <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 mb-6 text-xs text-amber-900 flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
+                    <span class="leading-relaxed">
+                        Data yang belum ada di tahun ajaran aktif akan digandakan dan didaftarkan ke periode aktif saat ini. Data yang sudah terdaftar tidak akan diduplikasi. Tindakan ini tidak dapat dibatalkan secara otomatis.
+                    </span>
                 </div>
 
-                <!-- Tombol Aksi Ambil Swafoto & Simpan -->
-                <div class="mt-4 w-full flex gap-2">
-                    <button type="button" onclick="window.closeStaffSelfieModal()" class="flex-1 py-2.5 px-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer">
+                <div class="flex gap-3">
+                    <button type="button" onclick="window.closeCopyFromPrevYearModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition active:scale-95 cursor-pointer">
                         Batal
                     </button>
-                    <button type="button" id="btn-take-selfie" onclick="window.captureAndSubmitStaffSelfie()" class="flex-1 py-2.5 px-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-semibold transition shadow-md shadow-cyan-500/20 active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-camera"></i>
-                        <span>Ambil & Absen</span>
+                    <button type="button" id="btn-confirm-copy-data" onclick="window.executeCopyFromPreviousYear()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition shadow-md shadow-indigo-500/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Ya, Salin Data</span>
                     </button>
                 </div>
             </div>
@@ -3953,6 +3811,355 @@
         // Helper function for strict database paths
         const getColPath = (colName) => {
             return isStrictEnv ? `artifacts/${appId}/public/data/${colName}` : colName;
+        };
+
+        // ==========================================
+        // HELPER TAHUN AJARAN GLOBAL
+        // ==========================================
+        window.getActiveAcademicYear = () => {
+            const profYear = window.appState.data.profile?.academicYear;
+            if (profYear && String(profYear).trim()) return String(profYear).trim();
+
+            const curYear = new Date().getFullYear();
+            const curMonth = new Date().getMonth() + 1;
+            // Di Indonesia, tahun ajaran baru berganti pada bulan Juli (7)
+            if (curMonth >= 7) {
+                return `${curYear}/${curYear + 1}`;
+            } else {
+                return `${curYear - 1}/${curYear}`;
+            }
+        };
+
+        window.populateAcademicYearDropdown = (currentActiveYear = null) => {
+            const selectEl = document.getElementById('prof-academic-year');
+            if (!selectEl) return;
+
+            const baseActive = currentActiveYear || window.getActiveAcademicYear();
+            let startYear = null;
+
+            // Ekstraksi angka tahun awal dari string format "YYYY/YYYY"
+            const match = String(baseActive).match(/(\d{4})/);
+            if (match) {
+                startYear = parseInt(match[1], 10);
+            } else {
+                startYear = new Date().getFullYear();
+            }
+
+            // Bangun 3 pilihan: Sebelumnya, Aktif Saat Ini, Sesudahnya
+            const prevYearStr = `${startYear - 1}/${startYear}`;
+            const activeYearStr = `${startYear}/${startYear + 1}`;
+            const nextYearStr = `${startYear + 1}/${startYear + 2}`;
+
+            selectEl.innerHTML = `
+                <option value="${prevYearStr}">${prevYearStr} (Tahun Sebelumnya)</option>
+                <option value="${activeYearStr}" selected>${activeYearStr} (Tahun Ajaran Aktif)</option>
+                <option value="${nextYearStr}">${nextYearStr} (Tahun Sesudahnya)</option>
+            `;
+
+            // Jika baseActive sama dengan salah satu opsi, pilih opsi tersebut
+            if ([prevYearStr, activeYearStr, nextYearStr].includes(baseActive)) {
+                selectEl.value = baseActive;
+            } else {
+                // Tambahkan sebagai opsi kustom jika format di luar 3 pola di atas
+                const opt = document.createElement('option');
+                opt.value = baseActive;
+                opt.textContent = `${baseActive} (Tahun Ajaran Aktif)`;
+                opt.selected = true;
+                selectEl.prepend(opt);
+            }
+        };
+
+        window.updateGlobalAcademicYearBadges = () => {
+            const activeYear = window.getActiveAcademicYear();
+            const sidebarBadge = document.getElementById('sidebar-academic-year-text');
+            const mobileBadge = document.getElementById('mobile-academic-year-text');
+            const viewProfYear = document.getElementById('view-prof-academic-year');
+
+            if (sidebarBadge) sidebarBadge.textContent = `TA: ${activeYear}`;
+            if (mobileBadge) mobileBadge.textContent = `TA: ${activeYear}`;
+            if (viewProfYear) viewProfYear.textContent = activeYear;
+        };
+
+        // Baseline Tahun Ajaran Standar Sekolah (berdasarkan waktu kalender saat inisialisasi)
+        window.getSystemDefaultAcademicYear = () => {
+            const curYear = new Date().getFullYear();
+            const curMonth = new Date().getMonth() + 1;
+            return curMonth >= 7 ? `${curYear}/${curYear + 1}` : `${curYear - 1}/${curYear}`;
+        };
+
+        // Helper filter data operasional utama berdasarkan Tahun Ajaran Aktif
+        // Dokumen dengan academicYear spesifik harus tepat cocok dengan tahun ajaran aktif.
+        // Dokumen tanpa academicYear (data warisan) hanya cocok jika tahun ajaran aktif saat ini adalah default sistem.
+        window.filterByActiveAcademicYear = (items = []) => {
+            if (!Array.isArray(items)) return [];
+            const activeYear = String(window.getActiveAcademicYear()).trim();
+            const defaultSysYear = window.getSystemDefaultAcademicYear();
+
+            return items.filter(item => {
+                if (!item) return false;
+                const itemYear = item.academicYear ? String(item.academicYear).trim() : '';
+                if (itemYear) {
+                    return itemYear === activeYear;
+                }
+                // Jika data lama belum memiliki atribut academicYear, data tersebut hanya muncul pada tahun ajaran default awal
+                return activeYear === defaultSysYear;
+            });
+        };
+
+        // Helper untuk mendapatkan string tahun ajaran sebelumnya secara matematis (misal: "2026/2027" -> "2025/2026")
+        window.getPreviousAcademicYear = (currentYearStr = null) => {
+            const base = currentYearStr || window.getActiveAcademicYear();
+            const match = String(base).match(/(\d{4})/);
+            if (match) {
+                const y = parseInt(match[1], 10);
+                return `${y - 1}/${y}`;
+            }
+            const now = new Date();
+            const y = now.getFullYear();
+            return `${y - 2}/${y - 1}`;
+        };
+
+        // Filter data khusus untuk mengambil koleksi data pada tahun ajaran sebelumnya
+        window.filterByAcademicYear = (items = [], targetYear) => {
+            if (!Array.isArray(items)) return [];
+            const target = String(targetYear).trim();
+            const defaultSysYear = window.getSystemDefaultAcademicYear();
+
+            return items.filter(item => {
+                if (!item) return false;
+                const itemYear = item.academicYear ? String(item.academicYear).trim() : '';
+                if (itemYear) {
+                    return itemYear === target;
+                }
+                return target === defaultSysYear;
+            });
+        };
+
+        // State & Logika Salin Data dari Tahun Sebelumnya
+        window.copyDataContext = null;
+
+        window.openCopyFromPrevYearModal = (targetType) => {
+            const activeYear = window.getActiveAcademicYear();
+            const prevYear = window.getPreviousAcademicYear(activeYear);
+            
+            let typeLabel = '';
+            let sourceItems = [];
+            let currentItems = [];
+
+            if (targetType === 'staff') {
+                typeLabel = 'Data Staf & Guru';
+                sourceItems = window.filterByAcademicYear(window.appState.data.staff || [], prevYear);
+                currentItems = window.filterByActiveAcademicYear(window.appState.data.staff || []);
+            } else if (targetType === 'students') {
+                typeLabel = 'Data Siswa';
+                sourceItems = window.filterByAcademicYear(window.appState.data.students || [], prevYear);
+                currentItems = window.filterByActiveAcademicYear(window.appState.data.students || []);
+            } else if (targetType === 'classes') {
+                typeLabel = 'Data Kelas & Rombel';
+                sourceItems = window.filterByAcademicYear(window.appState.data.classes || [], prevYear);
+                currentItems = window.filterByActiveAcademicYear(window.appState.data.classes || []);
+            }
+
+            if (sourceItems.length === 0) {
+                return UI.showToast(`Tidak ditemukan data ${typeLabel} pada tahun ajaran sebelumnya (${prevYear}).`, 'error');
+            }
+
+            window.copyDataContext = {
+                targetType,
+                typeLabel,
+                sourceYear: prevYear,
+                targetYear: activeYear,
+                sourceItems,
+                currentItems
+            };
+
+            // Set isi modal
+            document.getElementById('copy-modal-title').textContent = `Salin ${typeLabel}`;
+            document.getElementById('copy-detail-type').textContent = typeLabel;
+            document.getElementById('copy-detail-source-ta').textContent = prevYear;
+            document.getElementById('copy-detail-target-ta').textContent = activeYear;
+            document.getElementById('copy-detail-count').textContent = `${sourceItems.length} Data Tersedia`;
+
+            const modal = document.getElementById('copy-academic-year-modal');
+            const content = document.getElementById('copy-academic-year-content');
+            if (!modal || !content) return;
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        };
+
+        window.closeCopyFromPrevYearModal = () => {
+            const modal = document.getElementById('copy-academic-year-modal');
+            const content = document.getElementById('copy-academic-year-content');
+            if (!modal || !content) return;
+
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                window.copyDataContext = null;
+            }, 300);
+        };
+
+        window.executeCopyFromPreviousYear = async () => {
+            if (!window.copyDataContext || !auth.currentUser) return;
+
+            const { targetType, typeLabel, targetYear, sourceItems, currentItems } = window.copyDataContext;
+            const btn = document.getElementById('btn-confirm-copy-data');
+            const origHtml = btn ? btn.innerHTML : '';
+
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyalin...';
+                btn.disabled = true;
+            }
+
+            try {
+                let colName = '';
+                let copiedCount = 0;
+                let skippedCount = 0;
+
+                if (targetType === 'staff') {
+                    colName = 'staff';
+                    const existingSessions = new Set(currentItems.map(s => String(s.session_number).trim()));
+
+                    for (const item of sourceItems) {
+                        const sess = String(item.session_number || '').trim();
+                        if (sess && existingSessions.has(sess)) {
+                            skippedCount++;
+                            continue;
+                        }
+
+                        const payload = {
+                            session_number: item.session_number || '',
+                            name: item.name || '',
+                            position: item.position || 'Guru',
+                            password: item.password || 'password123',
+                            nip: item.nip || '',
+                            nuptk: item.nuptk || '',
+                            photo: item.photo || '',
+                            allowFlexibleAttendance: Boolean(item.allowFlexibleAttendance),
+                            academicYear: targetYear,
+                            createdAt: Date.now()
+                        };
+
+                        await addDoc(collection(db, getColPath(colName)), payload);
+                        copiedCount++;
+                    }
+                } else if (targetType === 'students') {
+                    colName = 'students';
+                    const existingNisns = new Set(currentItems.map(s => String(s.nisn).trim()));
+
+                    for (const item of sourceItems) {
+                        const nisn = String(item.nisn || '').trim();
+                        if (nisn && existingNisns.has(nisn)) {
+                            skippedCount++;
+                            continue;
+                        }
+
+                        const payload = {
+                            name: item.name || '',
+                            nisn: item.nisn || '',
+                            nis: item.nis || '',
+                            password: item.password || '123456',
+                            pob: item.pob || '',
+                            dob: item.dob || '',
+                            gender: item.gender || 'Laki-laki',
+                            religion: item.religion || 'Islam',
+                            prevEducation: item.prevEducation || '',
+                            studentAddress: item.studentAddress || '',
+                            fatherName: item.fatherName || '',
+                            motherName: item.motherName || '',
+                            fatherJob: item.fatherJob || '',
+                            motherJob: item.motherJob || '',
+                            parentStreet: item.parentStreet || '',
+                            parentVillage: item.parentVillage || '',
+                            parentDistrict: item.parentDistrict || '',
+                            parentRegency: item.parentRegency || '',
+                            parentProvince: item.parentProvince || '',
+                            guardianName: item.guardianName || '',
+                            guardianJob: item.guardianJob || '',
+                            guardianAddress: item.guardianAddress || '',
+                            photo: item.photo || '',
+                            classId: item.classId || null,
+                            status: item.status || 'Aktif',
+                            academicYear: targetYear,
+                            createdAt: Date.now()
+                        };
+
+                        await addDoc(collection(db, getColPath(colName)), payload);
+                        copiedCount++;
+                    }
+                } else if (targetType === 'classes') {
+                    colName = 'classes';
+                    const existingClassNames = new Set(currentItems.map(c => String(c.name).trim().toLowerCase()));
+
+                    for (const item of sourceItems) {
+                        const cName = String(item.name || '').trim().toLowerCase();
+                        if (cName && existingClassNames.has(cName)) {
+                            skippedCount++;
+                            continue;
+                        }
+
+                        const payload = {
+                            level: item.level || 'X',
+                            major: item.major || '',
+                            name: item.name || '',
+                            homeroomTeacherId: item.homeroomTeacherId || '',
+                            homeroomTeacherName: item.homeroomTeacherName || '',
+                            academicYear: targetYear,
+                            createdAt: Date.now()
+                        };
+
+                        await addDoc(collection(db, getColPath(colName)), payload);
+                        copiedCount++;
+                    }
+                }
+
+                window.closeCopyFromPrevYearModal();
+
+                if (copiedCount > 0) {
+                    UI.showToast(`Berhasil menyalin ${copiedCount} ${typeLabel} ke tahun ajaran ${targetYear}${skippedCount > 0 ? ` (${skippedCount} dilewati karena sudah ada)` : ''}!`);
+                } else {
+                    UI.showToast(`Semua data ${typeLabel} dari tahun sebelumnya sudah ada di tahun ajaran aktif (${skippedCount} dilewati).`, 'info');
+                }
+
+                // Render ulang tampilan aktif
+                if (targetType === 'staff') window.renderStaffTable();
+                else if (targetType === 'students') window.renderStudentsTable();
+                else if (targetType === 'classes') window.renderClassesTable();
+
+            } catch (err) {
+                console.error("Copy data from previous year error:", err);
+                UI.showToast('Gagal menyalin data dari tahun sebelumnya', 'error');
+            } finally {
+                if (btn) {
+                    btn.innerHTML = origHtml;
+                    btn.disabled = false;
+                }
+            }
+        };
+
+        // Fungsi penyegar data global saat tahun ajaran berubah
+        window.refreshViewsAfterAcademicYearChange = () => {
+            window.updateGlobalAcademicYearBadges();
+            if (document.getElementById('table-students')) window.renderStudentsTable();
+            if (document.getElementById('table-staff')) window.renderStaffTable();
+            if (document.getElementById('list-classes')) window.renderClassesTable();
+            if (document.getElementById('table-schedules')) window.renderSchedulesTable();
+            if (document.getElementById('table-penanganan')) window.renderPenangananTable();
+            if (document.getElementById('table-finance-rekap')) window.loadFinanceData();
+            if (document.getElementById('attendance-class')) window.loadAttendanceData();
+            if (document.getElementById('personality-class')) window.loadPersonalityData();
+            if (document.getElementById('staff-attendance-date')) window.loadStaffAttendanceData();
+            if (document.getElementById('grades-class')) window.loadGradesData();
+            if (document.getElementById('rapor-digital-class')) window.initRaporDigitalView();
+            if (document.getElementById('holiday-class-checkboxes-container')) window.populateHolidayClassOptions();
+            window.updateDashboardStatsDebounced();
         };
 
         function initPWA() {
@@ -4894,6 +5101,9 @@
                     const mobileHeaderName = document.getElementById('mobile-header-name');
                     if (mobileHeaderName) mobileHeaderName.textContent = p.name || 'Darussalam';
                     
+                    // Update Lencana Tahun Ajaran Global
+                    window.updateGlobalAcademicYearBadges();
+
                     // Update Logos Application Wide
                     const updateLogo = (selector) => {
                         const el = document.querySelector(selector);
@@ -5172,6 +5382,10 @@
                 if (!container) return; // Not on dashboard view
 
                 if (window.appState.role === 'admin') {
+                    // Filter siswa dan rombel berdasarkan tahun ajaran aktif untuk statistik
+                    const activeStudents = window.filterByActiveAcademicYear(window.appState.data.students || []);
+                    const activeClasses = window.filterByActiveAcademicYear(window.appState.data.classes || []);
+
                     container.className = "grid grid-cols-3 gap-3 md:gap-6 mb-6 md:mb-8";
                     container.innerHTML = `
                         <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center text-center">
@@ -5182,12 +5396,12 @@
                         <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center text-center">
                             <div class="bg-indigo-100 text-indigo-600 p-3 rounded-lg mb-2"><i class="fa-solid fa-users text-xl"></i></div>
                             <p class="text-gray-500 text-[10px] md:text-sm font-semibold">Total Siswa</p>
-                            <p class="text-xl md:text-2xl font-bold text-gray-800">${(window.appState.data.students || []).length}</p>
+                            <p class="text-xl md:text-2xl font-bold text-gray-800">${activeStudents.length}</p>
                         </div>
                         <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center text-center">
                             <div class="bg-emerald-100 text-emerald-600 p-3 rounded-lg mb-2"><i class="fa-solid fa-building text-xl"></i></div>
                             <p class="text-gray-500 text-[10px] md:text-sm font-semibold">Total Rombel</p>
-                            <p class="text-xl md:text-2xl font-bold text-gray-800">${(window.appState.data.classes || []).length}</p>
+                            <p class="text-xl md:text-2xl font-bold text-gray-800">${activeClasses.length}</p>
                         </div>
                     `;
                     
@@ -7765,7 +7979,7 @@
             if (!studentId) return UI.showToast('Silakan pilih siswa', 'error');
             if (amount <= 0) return UI.showToast('Nominal tidak valid', 'error');
 
-            const student = window.appState.data.students.find(s => s.id === studentId);
+            const student = window.filterByActiveAcademicYear(window.appState.data.students || []).find(s => s.id === studentId);
             if (!student) return;
 
             const btn = e.target.querySelector('button[type="submit"]');
@@ -7780,6 +7994,7 @@
                 date: date,
                 amount: amount,
                 note: note,
+                academicYear: window.getActiveAcademicYear(),
                 timestamp: Date.now()
             };
 
@@ -7860,13 +8075,13 @@
                 return UI.showToast('Pilih rombel / kelas terlebih dahulu untuk diekspor', 'error');
             }
 
-            let students = (window.appState.data.students || []).filter(s => s.classId === classFilter);
+            let students = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classFilter);
             const classNameStr = window.appState.data.classes.find(c => c.id === classFilter)?.name || '-';
 
             if (students.length === 0) return UI.showToast(`Tidak ada siswa di kelas ${classNameStr} untuk diekspor`, 'error');
 
             students.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-            const transactions = window.appState.data.transactions || [];
+            const transactions = window.filterByActiveAcademicYear(window.appState.data.transactions || []);
 
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
@@ -7921,13 +8136,13 @@
                 return UI.showToast('Pilih siswa terlebih dahulu untuk diekspor', 'error');
             }
 
-            const student = (window.appState.data.students || []).find(s => s.id === studentId);
+            const student = window.filterByActiveAcademicYear(window.appState.data.students || []).find(s => s.id === studentId);
             if (!student) return UI.showToast('Data siswa tidak ditemukan', 'error');
 
             const rombel = (window.appState.data.classes || []).find(c => c.id === (classId || student.classId));
             const classNameStr = rombel ? rombel.name : '-';
 
-            const transactions = (window.appState.data.transactions || [])
+            const transactions = window.filterByActiveAcademicYear(window.appState.data.transactions || [])
                 .filter(t => t.studentId === studentId && t.semester === semester)
                 .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
@@ -7994,7 +8209,7 @@
             const mapelName = mapel ? mapel.name : '-';
             const semesterLabel = window.currentSemester === 'ganjil' ? 'Ganjil' : 'Genap';
             
-            const students = (window.appState.data.students || []).filter(s => s.classId === classId);
+            const students = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
             if(students.length === 0) return UI.showToast('Tidak ada siswa di kelas ini', 'error');
 
             const { jsPDF } = window.jspdf;
@@ -8402,10 +8617,312 @@
         };
 
         // Helper untuk memeriksa apakah tanggal tertentu diliburkan oleh Admin
-        window.isCustomHoliday = (dateStr) => {
+        window.isCustomHoliday = (dateStr, targetClassId = null) => {
             if (!dateStr) return false;
             const holidays = window.appState.data.holidays || [];
-            return holidays.some(h => dateStr >= h.startDate && dateStr <= h.endDate);
+            return holidays.some(h => {
+                const inRange = dateStr >= h.startDate && dateStr <= h.endDate;
+                if (!inRange) return false;
+
+                // Jika targetClassId tidak diberikan, perlakukan sebagai libur
+                if (!targetClassId) return true;
+
+                // Cek apakah libur untuk semua kelas atau rombel tertentu
+                if (!h.classIds || !Array.isArray(h.classIds) || h.classIds.includes('all')) {
+                    return true;
+                }
+                return h.classIds.includes(String(targetClassId).trim());
+            });
+        };
+
+        // ==========================================
+        // FITUR KELAS PADA MASTER LIBUR
+        // ==========================================
+        window.populateHolidayClassOptions = () => {
+            const container = document.getElementById('holiday-class-checkboxes-container');
+            if (!container) return;
+
+            // Filter rombel berdasarkan tahun ajaran aktif
+            const classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+            const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
+            classes.sort((a, b) => {
+                const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
+                if (diff !== 0) return diff;
+                return (a.name || '').localeCompare(b.name || '');
+            });
+
+            if (classes.length === 0) {
+                container.innerHTML = `<div class="p-2 text-xs text-gray-400 text-center">Belum ada rombel/kelas terdaftar.</div>`;
+                return;
+            }
+
+            container.innerHTML = classes.map(c => `
+                <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                    <input type="checkbox" value="${c.id}" data-name="${c.name} (${c.level})" onchange="window.onIndividualHolidayClassChange()" class="holiday-class-cb w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                    <span class="text-xs font-medium text-gray-700">${c.name} <span class="text-[11px] text-gray-400 font-mono">(${c.level})</span></span>
+                </label>
+            `).join('');
+
+            window.updateHolidayClassDropdownLabel();
+        };
+
+        window.toggleHolidayClassDropdown = (event) => {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('holiday-class-dropdown-menu');
+            const icon = document.getElementById('holiday-class-dropdown-icon');
+            if (!menu) return;
+
+            const isOpen = !menu.classList.contains('hidden');
+            if (isOpen) {
+                menu.classList.add('hidden');
+                if (icon) icon.classList.remove('rotate-180');
+            } else {
+                menu.classList.remove('hidden');
+                if (icon) icon.classList.add('rotate-180');
+            }
+        };
+
+        // Menutup menu dropdown saat klik di luar
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('holiday-class-dropdown-menu');
+            const btn = document.getElementById('holiday-class-dropdown-btn');
+            const icon = document.getElementById('holiday-class-dropdown-icon');
+            if (menu && !menu.classList.contains('hidden')) {
+                if (btn && !btn.contains(e.target) && !menu.contains(e.target)) {
+                    menu.classList.add('hidden');
+                    if (icon) icon.classList.remove('rotate-180');
+                }
+            }
+        });
+
+        window.toggleAllHolidayClasses = (isChecked) => {
+            const checkboxes = document.querySelectorAll('.holiday-class-cb');
+            if (isChecked) {
+                checkboxes.forEach(cb => {
+                    cb.checked = false;
+                });
+            }
+            window.updateHolidayClassDropdownLabel();
+        };
+
+        window.onIndividualHolidayClassChange = () => {
+            const allCb = document.getElementById('holiday-all-classes-cb');
+            const selectedBoxes = document.querySelectorAll('.holiday-class-cb:checked');
+
+            if (selectedBoxes.length > 0) {
+                if (allCb) allCb.checked = false;
+            } else {
+                if (allCb) allCb.checked = true;
+            }
+            window.updateHolidayClassDropdownLabel();
+        };
+
+        window.updateHolidayClassDropdownLabel = () => {
+            const labelEl = document.getElementById('holiday-class-dropdown-label');
+            const allCb = document.getElementById('holiday-all-classes-cb');
+            const selectedBoxes = Array.from(document.querySelectorAll('.holiday-class-cb:checked'));
+
+            if (!labelEl) return;
+
+            if (allCb && allCb.checked) {
+                labelEl.textContent = 'Semua Kelas (Seluruh Siswa)';
+                labelEl.className = 'truncate font-bold text-indigo-700';
+            } else if (selectedBoxes.length === 0) {
+                labelEl.textContent = 'Semua Kelas (Seluruh Siswa)';
+                labelEl.className = 'truncate font-medium text-gray-700';
+                if (allCb) allCb.checked = true;
+            } else if (selectedBoxes.length === 1) {
+                const name = selectedBoxes[0].getAttribute('data-name') || '1 Kelas Terpilih';
+                labelEl.textContent = name;
+                labelEl.className = 'truncate font-bold text-gray-800';
+            } else {
+                labelEl.textContent = `${selectedBoxes.length} Kelas Dipilih`;
+                labelEl.className = 'truncate font-bold text-gray-800';
+            }
+        };
+
+        // Modifikasi saveHolidayBatch untuk menyimpan rombel yang dipilih
+        window.saveHolidayBatch = async (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) return;
+
+            const startStr = document.getElementById('holiday-start-date')?.value;
+            const endStr = document.getElementById('holiday-end-date')?.value;
+            const desc = document.getElementById('holiday-desc')?.value.trim();
+
+            if (!startStr || !endStr || !desc) {
+                return UI.showToast("Lengkapi tanggal dan keterangan libur", "error");
+            }
+
+            if (endStr < startStr) {
+                return UI.showToast("Tanggal selesai tidak boleh lebih awal dari tanggal mulai", "error");
+            }
+
+            // Ambil pilihan kelas
+            const allCb = document.getElementById('holiday-all-classes-cb');
+            const isAllClasses = allCb ? allCb.checked : true;
+            let classIds = ['all'];
+            let classNames = ['Semua Kelas'];
+
+            if (!isAllClasses) {
+                const checkedBoxes = Array.from(document.querySelectorAll('.holiday-class-cb:checked'));
+                if (checkedBoxes.length > 0) {
+                    classIds = checkedBoxes.map(cb => cb.value);
+                    classNames = checkedBoxes.map(cb => cb.getAttribute('data-name') || cb.value);
+                }
+            }
+
+            const btn = document.getElementById('btn-save-holiday');
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+                btn.disabled = true;
+            }
+
+            const startD = new Date(startStr + 'T00:00:00');
+            const endD = new Date(endStr + 'T00:00:00');
+            const diffDays = Math.round((endD - startD) / (1000 * 60 * 60 * 24)) + 1;
+
+            const newHoliday = {
+                id: 'hol_' + Date.now(),
+                startDate: startStr,
+                endDate: endStr,
+                description: desc,
+                classIds: classIds,
+                classNames: classNames,
+                durationDays: diffDays,
+                createdAt: Date.now()
+            };
+
+            const holidays = [...(window.appState.data.holidays || [])];
+            holidays.unshift(newHoliday);
+
+            try {
+                await setDoc(doc(db, getColPath('config'), 'holidays'), {
+                    items: holidays,
+                    updatedAt: Date.now()
+                });
+                window.appState.data.holidays = holidays;
+                document.getElementById('holiday-desc').value = '';
+                
+                // Reset checkbox kelas kembali ke Semua Kelas
+                if (allCb) allCb.checked = true;
+                document.querySelectorAll('.holiday-class-cb').forEach(cb => cb.checked = false);
+                window.updateHolidayClassDropdownLabel();
+
+                UI.showToast("Hari libur berhasil ditetapkan");
+                window.renderMasterHolidaysList();
+            } catch (err) {
+                console.error("Save holiday error:", err);
+                UI.showToast("Gagal menyimpan hari libur", "error");
+            } finally {
+                if (btn) {
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                }
+            }
+        };
+
+        window.renderMasterHolidaysList = () => {
+            const tbody = document.getElementById('table-master-holidays');
+            const mobileList = document.getElementById('list-master-holidays-mobile');
+            const emptyEl = document.getElementById('empty-master-holidays');
+            const badgeCount = document.getElementById('holiday-count-badge');
+            if (!tbody || !mobileList) return;
+
+            const holidays = [...(window.appState.data.holidays || [])];
+            holidays.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+
+            if (badgeCount) badgeCount.textContent = `${holidays.length} Ditetapkan`;
+
+            tbody.innerHTML = '';
+            mobileList.innerHTML = '';
+
+            if (holidays.length === 0) {
+                emptyEl?.classList.remove('hidden');
+                tbody.parentElement.classList.add('hidden');
+                return;
+            }
+
+            emptyEl?.classList.add('hidden');
+            tbody.parentElement.classList.remove('hidden');
+
+            holidays.forEach((h, idx) => {
+                const sDate = new Date(h.startDate + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+                const eDate = new Date(h.endDate + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                // Format kelas yang libur
+                let classLabelBadge = '';
+                if (!h.classIds || h.classIds.includes('all')) {
+                    classLabelBadge = `<span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded text-[11px] font-semibold border border-indigo-200">Semua Kelas</span>`;
+                } else if (Array.isArray(h.classNames) && h.classNames.length > 0) {
+                    if (h.classNames.length <= 2) {
+                        classLabelBadge = h.classNames.map(cn => `<span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded text-[11px] font-semibold border border-blue-200 mr-1">${cn}</span>`).join('');
+                    } else {
+                        classLabelBadge = `<span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded text-[11px] font-semibold border border-blue-200" title="${h.classNames.join(', ')}">${h.classNames.length} Kelas</span>`;
+                    }
+                } else {
+                    classLabelBadge = `<span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-[11px]">Semua Kelas</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-indigo-50/20 transition">
+                        <td class="p-3.5 text-center text-gray-400 font-mono">${idx + 1}</td>
+                        <td class="p-3.5 font-bold text-gray-800">${sDate}</td>
+                        <td class="p-3.5 font-bold text-gray-800">${eDate}</td>
+                        <td class="p-3.5 text-gray-700 font-medium">${h.description}</td>
+                        <td class="p-3.5">${classLabelBadge}</td>
+                        <td class="p-3.5 text-center">
+                            <span class="bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full text-xs font-bold border border-indigo-200">
+                                ${h.durationDays || 1} Hari
+                            </span>
+                        </td>
+                        <td class="p-3.5 text-right">
+                            <button type="button" onclick="window.deleteHoliday('${h.id}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 w-8 h-8 rounded-lg flex items-center justify-center transition active:scale-95 ml-auto cursor-pointer" title="Hapus">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+
+                mobileList.innerHTML += `
+                    <div class="p-4 bg-white flex flex-col gap-2.5 hover:bg-slate-50 transition">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="font-bold text-gray-800 text-sm leading-snug">${h.description}</div>
+                                <div class="text-xs text-indigo-600 font-medium mt-1 flex items-center gap-1.5">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <span>${sDate} ${h.startDate !== h.endDate ? `s/d ${eDate}` : ''}</span>
+                                </div>
+                                <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] text-gray-400 font-medium">Sasaran:</span>
+                                    ${classLabelBadge}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full text-[11px] font-bold border border-indigo-200">
+                                    ${h.durationDays || 1} Hari
+                                </span>
+                                <button type="button" onclick="window.deleteHoliday('${h.id}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 w-7 h-7 rounded-lg flex items-center justify-center transition active:scale-95 cursor-pointer">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        };
+
+        window.initMasterView = () => {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const startInput = document.getElementById('holiday-start-date');
+            const endInput = document.getElementById('holiday-end-date');
+
+            if (startInput && !startInput.value) startInput.value = todayStr;
+            if (endInput && !endInput.value) endInput.value = todayStr;
+
+            window.populateHolidayClassOptions();
+            window.switchMasterTab('libur');
         };
 
         // ==========================================
@@ -8419,7 +8936,8 @@
             const weeklyClassSelect = document.getElementById('pers-weekly-class-select');
             if (!classSelect) return;
 
-            let classes = [...(window.appState.data.classes || [])];
+            // Saring rombel berdasarkan tahun ajaran aktif
+            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
             classes.sort((a, b) => {
                 const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -8476,7 +8994,7 @@
             }
 
             if (weeklyClassSelect) {
-                let weeklyClasses = [...(window.appState.data.classes || [])];
+                let weeklyClasses = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
                 weeklyClasses.sort((a, b) => {
                     const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
                     if (diff !== 0) return diff;
@@ -8623,7 +9141,7 @@
             const emptyState = document.getElementById('empty-pers-weekly');
             const desktopTableWrap = document.getElementById('pers-weekly-desktop-table-wrap');
             
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === classId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
             studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
             if (studentsInClass.length === 0 || dates.length === 0) {
@@ -8735,7 +9253,7 @@
             
             const rombel = (window.appState.data.classes || []).find(c => c.id === classId);
             const className = rombel ? rombel.name : '-';
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === classId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
             
             if(studentsInClass.length === 0) return UI.showToast('Tidak ada siswa terdaftar di kelas ini', 'error');
 
@@ -8902,7 +9420,7 @@
             if (!container || !classSelect) return;
 
             const selectedClassId = classSelect.value;
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === selectedClassId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === selectedClassId);
             const schedules = window.currentClassSchedules || [];
 
             container.innerHTML = '';
@@ -9119,7 +9637,7 @@
         window.renderManualAttendanceTable = () => {
             const classSelect = document.getElementById('attendance-class');
             const selectedClassId = classSelect ? classSelect.value : null;
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === selectedClassId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === selectedClassId);
             const schedules = window.currentClassSchedules || [];
             const dateInput = document.getElementById('attendance-date');
             const selectedDateVal = dateInput ? dateInput.value : '';
@@ -9233,7 +9751,7 @@
             
             const rombel = (window.appState.data.classes || []).find(c => c.id === classId);
             const className = rombel ? rombel.name : '-';
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === classId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
             
             if (studentsInClass.length === 0) return UI.showToast('Tidak ada siswa terdaftar di kelas ini', 'error');
 
@@ -10469,8 +10987,9 @@
                 s.day === dayName && s.category !== 'istirahat'
             ).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
 
-            // Filter HANYA staf yang memiliki jadwal mengajar pada hari tersebut
-            window.activeStaffForDay = (window.appState.data.staff || []).filter(st => 
+            // Filter HANYA staf yang memiliki jadwal mengajar pada hari tersebut dan sesuai tahun ajaran aktif
+            const activeStaffList = window.filterByActiveAcademicYear(window.appState.data.staff || []);
+            window.activeStaffForDay = activeStaffList.filter(st => 
                 window.currentStaffDailySchedules.some(sch => sch.teacherId === st.id)
             );
 
@@ -10878,7 +11397,7 @@
             const cardsContainer = document.getElementById('staff-weekly-cards-container');
             const emptyState = document.getElementById('empty-staff-weekly-attendance');
             const desktopTableWrap = document.getElementById('staff-weekly-desktop-table-wrap');
-            const staffList = [...(window.appState.data.staff || [])];
+            const staffList = [...window.filterByActiveAcademicYear(window.appState.data.staff || [])];
             staffList.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
             const allSchedules = window.appState.data.schedules || [];
 
@@ -11053,7 +11572,7 @@
                 doc.save(`Presensi_Harian_Staf_${selectedDate}.pdf`);
                 UI.showToast('Ekspor Harian PDF berhasil');
             } else {
-                const staffList = [...(window.appState.data.staff || [])];
+                const staffList = [...window.filterByActiveAcademicYear(window.appState.data.staff || [])];
                 staffList.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
                 if(staffList.length === 0) return UI.showToast('Tidak ada data staf', 'error');
 
@@ -11368,13 +11887,15 @@
             const searchInput = document.getElementById('search-staff');
             if (!tbody || !mobileContainer) return;
 
-            let staff = window.appState.data.staff || [];
+            // Saring data staf berdasarkan tahun ajaran aktif
+            let staff = [...window.filterByActiveAcademicYear(window.appState.data.staff || [])];
             
             const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
             if (query) {
                 staff = staff.filter(s => 
                     (s.name && String(s.name).toLowerCase().includes(query)) || 
-                    (s.session_number && String(s.session_number).toLowerCase().includes(query))
+                    (s.session_number && String(s.session_number).toLowerCase().includes(query)) ||
+                    (s.nuptk && String(s.nuptk).toLowerCase().includes(query))
                 );
             }
 
@@ -11396,7 +11917,10 @@
                                 <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover shadow-sm border border-gray-200">
                             </td>
                             <td class="p-4 border-b border-gray-50 font-mono text-sm">${s.session_number}</td>
-                            <td class="p-4 border-b border-gray-50 font-mono text-sm text-gray-600">${s.nip || '-'}</td>
+                            <td class="p-4 border-b border-gray-50">
+                                <div class="font-mono text-sm text-gray-700">${s.nip || '-'}</div>
+                                <div class="font-mono text-[10px] text-gray-400 mt-0.5">NUPTK: ${s.nuptk || '-'}</div>
+                            </td>
                             <td class="p-4 border-b border-gray-50 font-medium text-gray-800">${s.name}</td>
                             <td class="p-4 border-b border-gray-50 text-gray-600">${s.position || '-'}</td>
                             <td class="p-4 border-b border-gray-50">
@@ -11418,9 +11942,10 @@
                                     <div class="w-12 h-12 rounded-full shrink-0 border border-gray-200 overflow-hidden">
                                         <img src="${avatarUrl}" class="w-full h-full object-cover">
                                     </div>
-                                    <div>
-                                        <div class="font-bold text-gray-800 text-sm">${s.name}</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">Sesi: ${s.session_number} &bull; NIP: <span class="font-mono text-gray-700">${s.nip || '-'}</span> &bull; ${s.position || '-'}</div>
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-gray-800 text-sm truncate">${s.name}</div>
+                                        <div class="text-xs text-gray-500 mt-0.5 truncate">Sesi: ${s.session_number} &bull; ${s.position || '-'}</div>
+                                        <div class="text-[10px] text-gray-400 mt-0.5 font-mono truncate">NIP: ${s.nip || '-'} &bull; NUPTK: ${s.nuptk || '-'}</div>
                                     </div>
                                 </div>
                                 <div class="flex gap-1 shrink-0">
@@ -11448,10 +11973,10 @@
             const classFilter = document.getElementById('filter-students-class');
             if (!tbody || !mobileContainer) return;
 
-            // Perbarui pilihan dropdown kelas jika elemen filter tersedia (tanpa opsi "Semua Siswa")
+            // Perbarui pilihan dropdown kelas berdasarkan tahun ajaran aktif
             if (classFilter) {
                 const currentFilterVal = classFilter.value;
-                const classes = [...(window.appState.data.classes || [])];
+                const classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
                 const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
                 classes.sort((a, b) => {
                     const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -11473,7 +11998,8 @@
                 }
             }
 
-            let students = [...(window.appState.data.students || [])];
+            // Filter data siswa berdasarkan tahun ajaran aktif
+            let students = [...window.filterByActiveAcademicYear(window.appState.data.students || [])];
             const filterClassVal = classFilter ? classFilter.value : '';
 
             // Filter wajib berdasarkan rombel/kelas terpilih atau tanpa kelas
@@ -11568,7 +12094,9 @@
             const emptyState = document.getElementById('empty-classes');
             if (!container) return;
             
-            const classes = window.appState.data.classes || [];
+            // Filter rombel & siswa berdasarkan tahun ajaran aktif
+            const classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+            const activeStudents = window.filterByActiveAcademicYear(window.appState.data.students || []);
             container.innerHTML = '';
             
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
@@ -11582,7 +12110,7 @@
             } else {
                 if (emptyState) emptyState.classList.add('hidden');
                 classes.forEach(c => {
-                    const studentCount = window.appState.data.students.filter(s => s.classId === c.id).length;
+                    const studentCount = activeStudents.filter(s => s.classId === c.id).length;
                     const homeroomTeacher = c.homeroomTeacherName || (c.homeroomTeacherId ? (window.appState.data.staff || []).find(st => st.id === c.homeroomTeacherId)?.name : '') || '-';
                     container.innerHTML += `
                         <div onclick="window.openRombelDetail('${c.id}')" class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 cursor-pointer hover:border-blue-400 hover:shadow-md transition group">
@@ -11670,7 +12198,8 @@
                     major: document.getElementById('class-major').value.trim(),
                     name: document.getElementById('class-name').value.trim(),
                     homeroomTeacherId: homeroomTeacherId,
-                    homeroomTeacherName: homeroomTeacherName
+                    homeroomTeacherName: homeroomTeacherName,
+                    academicYear: window.getActiveAcademicYear()
                 };
 
                 try {
@@ -12072,10 +12601,10 @@
 
             if (!tbody || !mobileContainer) return;
 
-            // Update pilihan Rombel pada filter terurut mulai dari Kelas X, XI, XII (TANPA SEMUA ROMBEL)
+            // Update pilihan Rombel pada filter terurut berdasarkan tahun ajaran aktif
             if (classSelect) {
                 const prevClassVal = classSelect.value;
-                const classes = [...(window.appState.data.classes || [])];
+                const classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
                 const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
                 classes.sort((a, b) => {
                     const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -12097,7 +12626,8 @@
 
             const filterClass = classSelect?.value || '';
 
-            let schedules = [...(window.appState.data.schedules || [])];
+            // Saring jadwal berdasarkan tahun ajaran aktif
+            let schedules = [...window.filterByActiveAcademicYear(window.appState.data.schedules || [])];
 
             const dayOrder = { 'Senin': 1, 'Selasa': 2, 'Rabu': 3, 'Kamis': 4, 'Sabtu': 5, 'Minggu': 6 };
             schedules.sort((a, b) => {
@@ -12542,7 +13072,8 @@
                 mapelId: category === 'mapel' ? (activityId || '') : '',
                 mapelName: category === 'mapel' ? (activityName || '') : '',
                 teacherId: teacherId || '',
-                teacherName: selectedTeacher ? selectedTeacher.name : (category === 'istirahat' ? 'Petugas Piket' : (category === 'kegiatan' ? 'Koordinator Kegiatan' : '-'))
+                teacherName: selectedTeacher ? selectedTeacher.name : (category === 'istirahat' ? 'Petugas Piket' : (category === 'kegiatan' ? 'Koordinator Kegiatan' : '-')),
+                academicYear: window.getActiveAcademicYear()
             };
 
             const btn = e.target.querySelector('button[type="submit"]');
@@ -13319,6 +13850,7 @@
             const groupPosition = document.getElementById('form-group-position');
             const groupNis = document.getElementById('form-group-student-nis');
             const groupStaffNip = document.getElementById('form-group-staff-nip');
+            const groupStaffNuptk = document.getElementById('form-group-staff-nuptk');
             const groupStudentDetails = document.getElementById('form-group-student-details');
             
             if (type === 'staff') {
@@ -13326,6 +13858,7 @@
                 document.getElementById('modal-identifier-label').textContent = 'Nomor Sesi Login';
                 groupPosition.classList.remove('hidden');
                 groupStaffNip?.classList.remove('hidden');
+                groupStaffNuptk?.classList.remove('hidden');
                 groupNis?.classList.add('hidden');
                 groupStudentDetails?.classList.add('hidden');
             } else {
@@ -13333,6 +13866,7 @@
                 document.getElementById('modal-identifier-label').textContent = 'NISN (Nomor Induk Siswa Nasional)';
                 groupPosition.classList.add('hidden');
                 groupStaffNip?.classList.add('hidden');
+                groupStaffNuptk?.classList.add('hidden');
                 groupNis?.classList.remove('hidden');
                 groupStudentDetails?.classList.remove('hidden');
             }
@@ -13348,6 +13882,9 @@
                         document.getElementById('modal-position').value = item.position || 'Guru';
                         if (document.getElementById('modal-staff-nip')) {
                             document.getElementById('modal-staff-nip').value = item.nip || '';
+                        }
+                        if (document.getElementById('modal-staff-nuptk')) {
+                            document.getElementById('modal-staff-nuptk').value = item.nuptk || '';
                         }
                     } else {
                         // Isi data tambahan siswa jika ada
@@ -13430,12 +13967,14 @@
                 [idField]: identifier,
                 name: name,
                 password: password,
-                photo: photoBase64 // Will be empty string if no photo selected
+                photo: photoBase64, // Will be empty string if no photo selected
+                academicYear: window.getActiveAcademicYear()
             };
 
             if (type === 'staff') {
                 payload.position = position;
                 payload.nip = document.getElementById('modal-staff-nip')?.value.trim() || '';
+                payload.nuptk = document.getElementById('modal-staff-nuptk')?.value.trim() || '';
             } else {
                 // Lengkapi payload data pribadi siswa, orang tua, dan wali
                 payload.nis = document.getElementById('modal-student-nis')?.value.trim() || '';
@@ -13748,7 +14287,11 @@
             // Set Input Values (Mode Edit)
             document.getElementById('prof-name').value = p.name || '';
             document.getElementById('prof-npsn').value = p.npsn || '';
-            document.getElementById('prof-academic-year').value = p.academicYear || '';
+            
+            // Isi dropdown tahun ajaran dinamis (Sebelumnya, Aktif, Sesudahnya)
+            window.populateAcademicYearDropdown(p.academicYear || window.getActiveAcademicYear());
+            window.updateGlobalAcademicYearBadges();
+
             if (document.getElementById('prof-jalan')) document.getElementById('prof-jalan').value = p.jalan || '';
             document.getElementById('prof-desa').value = p.desa || '';
             document.getElementById('prof-kecamatan').value = p.kecamatan || '';
@@ -13916,8 +14459,12 @@
 
                 try {
                     await setDoc(doc(db, getColPath('config'), 'profile'), payload, { merge: true });
-                    UI.showToast('Profil Sekolah berhasil diperbarui');
+                    window.appState.data.profile = { ...window.appState.data.profile, ...payload };
+                    window.saveAppStateDataToCache();
+                    UI.showToast('Profil Sekolah & Tahun Ajaran Global berhasil diperbarui');
                     window.toggleEditProfile(false);
+                    // Pemicu penyegaran data otomatis seketika di seluruh halaman
+                    window.refreshViewsAfterAcademicYearChange();
                 } catch (err) {
                     UI.showToast('Gagal menyimpan profil', 'error');
                     console.error(err);
@@ -14358,7 +14905,8 @@
                 monthInput.value = currentMonth;
             }
 
-            let penangananList = window.appState.data.penanganan || [];
+            // Saring data penanganan berdasarkan tahun ajaran aktif
+            let penangananList = [...window.filterByActiveAcademicYear(window.appState.data.penanganan || [])];
             
             // Urutkan berdasarkan tanggal terbaru
             penangananList.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -14457,7 +15005,7 @@
             if (!classSelect || !studentSelect) return;
             
             const selectedClassId = classSelect.value;
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === selectedClassId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === selectedClassId);
             
             studentSelect.innerHTML = studentsInClass.length > 0 
                 ? `<option value="">-- Pilih Siswa --</option>` + studentsInClass.map(s => `<option value="${s.id}">${s.name} (${s.nisn || '-'})</option>`).join('')
@@ -14477,9 +15025,9 @@
             document.getElementById('penanganan-modal-id').value = id || '';
             document.getElementById('penanganan-modal-title').textContent = id ? 'Edit Data Penanganan' : 'Tambah Data Penanganan';
 
-            // Populate Class Select
+            // Populate Class Select berdasarkan rombel tahun ajaran aktif
             const classSelect = document.getElementById('penanganan-class');
-            const classes = [...(window.appState.data.classes || [])];
+            const classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
             classes.sort((a, b) => {
                 const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -14541,7 +15089,7 @@
             }
 
             const selectedClass = window.appState.data.classes.find(c => c.id === classId);
-            const selectedStudent = window.appState.data.students.find(s => s.id === studentId);
+            const selectedStudent = (window.appState.data.students || []).find(s => s.id === studentId);
 
             const payload = {
                 date: document.getElementById('penanganan-date').value,
@@ -14550,7 +15098,8 @@
                 studentId: studentId,
                 studentName: selectedStudent ? selectedStudent.name : '-',
                 problem: document.getElementById('penanganan-problem').value.trim(),
-                solution: document.getElementById('penanganan-solution').value.trim()
+                solution: document.getElementById('penanganan-solution').value.trim(),
+                academicYear: window.getActiveAcademicYear()
             };
 
             const btn = e.target.querySelector('button[type="submit"]');
@@ -15398,7 +15947,8 @@
             const weeklyClassSelect = document.getElementById('weekly-class-select');
             if (!classSelect) return;
 
-            let classes = [...(window.appState.data.classes || [])];
+            // Saring rombel berdasarkan tahun ajaran aktif
+            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
             classes.sort((a, b) => {
                 const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -15455,7 +16005,7 @@
             }
 
             if (weeklyClassSelect) {
-                let weeklyClasses = [...(window.appState.data.classes || [])];
+                let weeklyClasses = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
                 weeklyClasses.sort((a, b) => {
                     const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
                     if (diff !== 0) return diff;
@@ -15649,7 +16199,7 @@
             if (!container || !classSelect) return;
 
             const selectedClassId = classSelect.value;
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === selectedClassId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === selectedClassId);
             const schedules = window.currentClassSchedules || [];
 
             container.innerHTML = '';
@@ -15748,7 +16298,7 @@
             if (!classSelect) return;
 
             const selectedClassId = classSelect.value;
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === selectedClassId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === selectedClassId);
             const schedules = window.currentClassSchedules || [];
 
             studentsInClass.forEach(s => {
@@ -15827,7 +16377,7 @@
             const emptyState = document.getElementById('empty-weekly-attendance');
             const desktopTableWrap = document.getElementById('weekly-desktop-table-wrap');
             
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === classId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
             studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
             if (studentsInClass.length === 0 || dates.length === 0) {
@@ -15937,7 +16487,7 @@
 
             if (!thead || !tbody) return;
 
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === classId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
             studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
             if (studentsInClass.length === 0) {
@@ -16737,7 +17287,8 @@
             const sampulClass = document.getElementById('rd-sampul-class');
             const siswaClass = document.getElementById('rd-siswa-class');
 
-            let classes = [...(window.appState.data.classes || [])];
+            // Saring rombel berdasarkan tahun ajaran aktif
+            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
             classes.sort((a, b) => {
                 const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -18017,7 +18568,7 @@
             const classSelect = document.getElementById('finance-class');
             if (classSelect) {
                 const currentVal = classSelect.value;
-                const classes = [...(window.appState.data.classes || [])];
+                const classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
                 const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
                 classes.sort((a, b) => {
                     const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -18093,7 +18644,7 @@
             const classId = classSelect?.value;
             const semester = document.getElementById('finance-semester')?.value || 'ganjil';
             
-            let students = window.appState.data.students || [];
+            let students = window.filterByActiveAcademicYear(window.appState.data.students || []);
             if (classId) {
                 students = students.filter(s => s.classId === classId);
             } else {
@@ -18119,7 +18670,7 @@
             emptyState?.classList.add('hidden');
             tbody.parentElement.classList.remove('hidden');
             
-            const transactions = window.appState.data.transactions || [];
+            const transactions = window.filterByActiveAcademicYear(window.appState.data.transactions || []);
             const configAmount = semester === 'ganjil' ? (window.appState.data.financeConfig.amountGanjil || 0) : (window.appState.data.financeConfig.amountGenap || 0);
 
             tbody.innerHTML = '';
@@ -18166,7 +18717,7 @@
             
             if (!inputStudent) return;
             
-            let students = window.appState.data.students || [];
+            let students = window.filterByActiveAcademicYear(window.appState.data.students || []);
             if (classId) students = students.filter(s => s.classId === classId);
             
             students.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -18187,7 +18738,7 @@
             
             const selectStudent = document.getElementById('finance-history-student');
             if (selectStudent) {
-                let students = window.appState.data.students || [];
+                let students = window.filterByActiveAcademicYear(window.appState.data.students || []);
                 if (classId) students = students.filter(s => s.classId === classId);
                 students.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
@@ -18211,7 +18762,7 @@
             
             if (!tbody || !cards) return;
             
-            let transactions = (window.appState.data.transactions || []).filter(t => t.semester === semester);
+            let transactions = window.filterByActiveAcademicYear(window.appState.data.transactions || []).filter(t => t.semester === semester);
             
             if (studentId) {
                 transactions = transactions.filter(t => t.studentId === studentId);
