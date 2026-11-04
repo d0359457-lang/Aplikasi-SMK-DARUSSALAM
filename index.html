@@ -3655,6 +3655,43 @@
         </div>
     </div>
 
+    <!-- Modal Jadwal Mengajar Mingguan Staf -->
+    <div id="staff-weekly-schedule-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-t-2xl md:rounded-xl shadow-2xl w-full max-w-lg overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="staff-weekly-schedule-content">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <h3 class="text-base sm:text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-days text-cyan-600"></i>
+                    <span>Jadwal Mengajar Mingguan</span>
+                </h3>
+                <button type="button" onclick="window.closeStaffWeeklySchedule()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200/60 active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 max-h-[70vh] overflow-y-auto space-y-3" id="staff-weekly-schedule-list"></div>
+        </div>
+    </div>
+
+    <!-- Modal Riwayat Presensi Staf: Kalender Kehadiran Staf -->
+    <div id="staff-weekly-attendance-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe max-h-[92vh] flex flex-col" id="staff-weekly-attendance-content">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center">
+                        <i class="fa-solid fa-calendar-days text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-gray-800">Kalender Kehadiran Staf & Guru</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">Riwayat kehadiran mengajar dengan indikator warna</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeStaffWeeklyAttendance()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200/60 active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1" id="staff-weekly-attendance-list"></div>
+        </div>
+    </div>
+
     <!-- Modal Kepribadian Siswa (View Only) -->
     <div id="student-personality-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
         <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="student-personality-content">
@@ -3757,6 +3794,167 @@
 
                 <div id="student-grades-container" class="max-h-[62vh] overflow-y-auto"></div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Scanner Barcode -->
+    <div id="barcode-scanner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform scale-95 transition-all duration-300" id="barcode-scanner-content">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-800">Scan Barcode / QR Code</h3>
+                        <p class="text-[10px] text-gray-400">Arahkan kamera ke barcode siswa / staf</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeBarcodeScanner()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200 active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="p-4 flex flex-col items-center">
+                <div id="barcode-reader-wrapper" class="w-full flex justify-center">
+                    <div id="barcode-reader-view" class="w-64 h-64 rounded-xl overflow-hidden bg-slate-900 border-2 border-blue-400 shadow-inner"></div>
+                </div>
+                <div id="scanner-result-badge" class="mt-4 w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-center transition">
+                    <span class="text-xs text-gray-500 flex items-center justify-center gap-1.5 font-medium"><i class="fa-solid fa-camera text-blue-600"></i> Kamera aktif &bull; Menunggu pemindaian...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kartu Barcode Siswa -->
+    <div id="student-barcode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden transform scale-95 transition-all duration-300" id="student-barcode-content">
+            <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <h3 class="text-sm font-bold text-gray-800">Kartu Barcode Siswa</h3>
+                <button onclick="window.closeStudentBarcodeModal()" class="text-gray-400 hover:text-red-500 transition w-7 h-7 flex justify-center items-center rounded-full hover:bg-gray-200 active:scale-95">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 flex flex-col items-center">
+                <img id="card-student-photo" src="" class="w-16 h-16 rounded-full object-cover border-2 border-blue-100 mb-3 shadow-sm">
+                <h4 id="card-student-name" class="font-bold text-gray-900 text-center leading-tight mb-1">Nama Siswa</h4>
+                <p id="card-student-class" class="text-xs text-blue-600 font-medium mb-1">Kelas</p>
+                <p id="card-student-nisn" class="text-[11px] font-mono text-gray-500 mb-4 bg-gray-50 px-2 py-0.5 rounded">NISN</p>
+                
+                <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-inner mb-4 flex justify-center w-full">
+                    <div id="student-qrcode-container"></div>
+                </div>
+                
+                <button onclick="window.downloadStudentBarcodeImage()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-xl text-sm transition shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-download"></i> Unduh Gambar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Swafoto Mandiri Staf -->
+    <div id="staff-selfie-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform scale-95 transition-all duration-300" id="staff-selfie-content">
+            <div class="px-5 py-3.5 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-800">Absen Mandiri Staf</h3>
+                        <p class="text-[10px] text-gray-400">Swafoto kamera depan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeStaffSelfieModal()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200 active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="p-4 flex flex-col items-center">
+                <div class="relative w-64 h-64 rounded-2xl overflow-hidden bg-slate-950 border-2 border-emerald-400 shadow-md flex items-center justify-center">
+                    <video id="staff-selfie-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+                    <canvas id="staff-selfie-canvas" class="hidden"></canvas>
+                    <div id="staff-selfie-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                        <i class="fa-solid fa-camera text-3xl mb-2 animate-pulse text-emerald-400"></i>
+                        <span class="text-xs">Menyiapkan kamera...</span>
+                    </div>
+                </div>
+                <div id="staff-selfie-info" class="mt-3 text-xs text-center text-slate-600 bg-slate-50 border border-slate-200 p-2.5 rounded-xl w-full">
+                    Arahkan wajah Anda ke kamera depan
+                </div>
+                <button type="button" id="btn-take-selfie" onclick="window.captureAndSubmitStaffSelfie()" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs sm:text-sm transition shadow-md shadow-emerald-500/20 active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Ambil Foto & Simpan Absen</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kurikulum -->
+    <div id="curriculum-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-t-2xl md:rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="curriculum-modal-content">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <h3 class="text-lg font-bold text-gray-800" id="c-modal-title">Tambah Kurikulum</h3>
+                <button type="button" onclick="window.closeModalCurriculum()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full bg-white md:bg-transparent shadow-sm md:shadow-none active:scale-95">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="curriculum-form" class="p-5 space-y-4">
+                <input type="hidden" id="c-modal-type">
+                <input type="hidden" id="c-modal-id">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" id="c-modal-label-1">Kode</label>
+                    <input type="text" id="c-modal-input-1" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition font-mono">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" id="c-modal-label-2">Nama</label>
+                    <input type="text" id="c-modal-input-2" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                </div>
+                <div class="pt-4 flex space-x-3">
+                    <button type="button" onclick="window.closeModalCurriculum()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-lg font-medium transition active:scale-95">Batal</button>
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition shadow-md shadow-blue-500/20 active:scale-95">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Alumni -->
+    <div id="alumni-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-t-2xl md:rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="alumni-modal-content">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <h3 class="text-lg font-bold text-gray-800" id="alumni-modal-title">Tambah Data Alumni</h3>
+                <button type="button" onclick="window.closeModalAlumni()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full bg-white md:bg-transparent shadow-sm md:shadow-none active:scale-95">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="alumni-form" class="p-5 space-y-4">
+                <input type="hidden" id="alumni-modal-id">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="alumni-name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tahun Lulus</label>
+                        <input type="number" id="alumni-year" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select id="alumni-status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="Bekerja">Bekerja</option>
+                            <option value="Kuliah">Kuliah</option>
+                            <option value="Wirausaha">Wirausaha</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nomor WhatsApp</label>
+                    <input type="text" id="alumni-phone" placeholder="Contoh: 081234567890" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition font-mono">
+                </div>
+                <div class="pt-4 flex space-x-3">
+                    <button type="button" onclick="window.closeModalAlumni()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-lg font-medium transition active:scale-95">Batal</button>
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition shadow-md shadow-blue-500/20 active:scale-95">Simpan</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -4272,6 +4470,7 @@
                 announcements: [],
                 schedules: [],
                 timeSlots: [],
+                holidays: [],
                 attendanceRecords: {},
                 personalityRecords: {},
                 gradesRecords: {}, // Store grades memory
@@ -4283,6 +4482,15 @@
             unsubscribers: [],
             currentCurriculumTab: 'mapel', // Default tab
             currentRombelId: null
+        };
+
+        // Helper tanggal lokal presisi (YYYY-MM-DD)
+        window.getLocalDateString = (d = new Date()) => {
+            const dateObj = typeof d === 'string' ? new Date(d + 'T00:00:00') : d;
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const date = String(dateObj.getDate()).padStart(2, '0');
+            return `${year}-${month}-${date}`;
         };
 
         // Fungsi pemeriksa apakah jadwal pelajaran sudah selesai/terlewati (Terhoist secara aman)
@@ -4361,6 +4569,13 @@
                     applyProfileToLoginScreen(data);
                     saveAppStateDataToCache();
                 }
+
+                // Muat data hari libur sejak inisialisasi awal agar siap untuk semua role
+                const holSnap = await getDoc(doc(db, getColPath('config'), 'holidays'));
+                if (holSnap.exists() && Array.isArray(holSnap.data().items)) {
+                    window.appState.data.holidays = holSnap.data().items;
+                    saveAppStateDataToCache();
+                }
             } catch (err) {
                 console.warn("Initial profile fetch note:", err);
             }
@@ -4437,6 +4652,7 @@
                         announcements: window.appState.data.announcements || [],
                         schedules: window.appState.data.schedules || [],
                         timeSlots: window.appState.data.timeSlots || [],
+                        holidays: window.appState.data.holidays || [],
                         attendanceRecords: window.appState.data.attendanceRecords || {},
                         personalityRecords: window.appState.data.personalityRecords || {},
                         gradesRecords: window.appState.data.gradesRecords || {},
@@ -4580,46 +4796,6 @@
             } catch (err) {
                 console.warn("Reset daily attendance note:", err);
             }
-        };
-
-        // Pembersihan data absensi dan kepribadian lama (termasuk absensi staf)
-        window.purgeAttendanceAndPersonalityData = async () => {
-        async function initAuthEnvironment() {
-            // 1. Memuat seluruh cache data lokal ke memori seketika (0 ms)
-            window.loadAppStateDataFromCache();
-
-            // 2. Bersihkan penanda sesi tersimpan agar selalu menampilkan form login saat dibuka
-            try {
-                localStorage.removeItem('ds_session_role');
-                localStorage.removeItem('ds_session_user');
-            } catch (e) {}
-
-            // 3. Pantau status autentikasi di latar belakang (Background Sync)
-            onAuthStateChanged(auth, async (user) => {
-                if (user) {
-                    await fetchInitialProfile();
-                    await window.resetDailyAttendanceToUnchecked();
-                    if (window.appState.role && window.appState.currentUser) {
-                        loadDataSubscriptions();
-                    }
-                } else {
-                    try {
-                        if (typeof __initial_auth_token !== 'undefined') {
-                            await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
-                        } else {
-                            await signInAnonymously(auth);
-                        }
-                    } catch (e) {
-                        console.warn("Anonymous auth note:", e);
-                    }
-                    await fetchInitialProfile();
-                    await window.resetDailyAttendanceToUnchecked();
-                    if (window.appState.role && window.appState.currentUser) {
-                        loadDataSubscriptions();
-                    }
-                }
-            });
-        }
         };
 
         // UI Helpers
@@ -5216,16 +5392,6 @@
                     window.saveAppStateDataToCache();
                 }, (error) => console.warn("Snapshot error (Perangkat):", error));
 
-                const unsubHolidays = onSnapshot(doc(db, getColPath('config'), 'holidays'), (docSnap) => {
-                    if (docSnap.exists() && Array.isArray(docSnap.data().items)) {
-                        window.appState.data.holidays = docSnap.data().items;
-                    } else {
-                        window.appState.data.holidays = [];
-                    }
-                    if (document.getElementById('table-master-holidays')) window.renderMasterHolidaysList();
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (Holidays):", error));
-
                 const unsubTimeSlots = onSnapshot(doc(db, getColPath('config'), 'time_slots'), (docSnap) => {
                     if (docSnap.exists() && Array.isArray(docSnap.data().slots)) {
                         window.appState.data.timeSlots = docSnap.data().slots;
@@ -5237,7 +5403,7 @@
                 }, (error) => console.warn("Snapshot error (TimeSlots):", error));
 
                 // Langganan real-time absensi staf hari ini untuk Dasbor Staf
-                const todayStaffStr = new Date().toISOString().split('T')[0];
+                const todayStaffStr = window.getLocalDateString();
                 const staffAttDocKey = `${todayStaffStr}_staff`;
                 const unsubTodayStaffAtt = onSnapshot(doc(db, getColPath('attendance'), staffAttDocKey), (docSnap) => {
                     if (docSnap.exists() && docSnap.data().records) {
@@ -5249,7 +5415,7 @@
                     window.updateDashboardStatsDebounced();
                 }, (error) => console.warn("Snapshot error (Staff Today Attendance):", error));
 
-                window.appState.unsubscribers.push(unsubStaff, unsubStudents, unsubMapel, unsubEkskul, unsubClasses, unsubAlumni, unsubSchedules, unsubHolidays, unsubTimeSlots, unsubPenanganan, unsubFinanceConfig, unsubTransactions, unsubPerangkat, unsubTodayStaffAtt);
+                window.appState.unsubscribers.push(unsubStaff, unsubStudents, unsubMapel, unsubEkskul, unsubClasses, unsubAlumni, unsubSchedules, unsubTimeSlots, unsubPenanganan, unsubFinanceConfig, unsubTransactions, unsubPerangkat, unsubTodayStaffAtt);
             }
             else if (window.appState.role === 'student') {
                 const me = window.appState.currentUser;
@@ -5299,7 +5465,7 @@
                     window.saveAppStateDataToCache();
                 }, (error) => console.warn("Snapshot error (Transactions):", error));
 
-                const todayStr = new Date().toISOString().split('T')[0];
+                const todayStr = window.getLocalDateString();
                 const activeClassId = me?.classId || window.appState.currentUser?.classId || 'unknown';
                 const docKey = `${todayStr}_${activeClassId}`;
                 const unsubTodayAttendance = onSnapshot(doc(db, getColPath('attendance'), docKey), (docSnap) => {
@@ -5320,7 +5486,19 @@
 
                 window.appState.unsubscribers.push(unsubStudents, unsubStaff, unsubClasses, unsubSchedules, unsubMapel, unsubFinanceConfig, unsubTransactions, unsubTodayAttendance, unsubPenanganan);
             }
-            
+
+            // Langganan data hari libur sekolah secara real-time untuk SEMUA role
+            const unsubHolidays = onSnapshot(doc(db, getColPath('config'), 'holidays'), (docSnap) => {
+                if (docSnap.exists() && Array.isArray(docSnap.data().items)) {
+                    window.appState.data.holidays = docSnap.data().items;
+                } else {
+                    window.appState.data.holidays = [];
+                }
+                if (document.getElementById('table-master-holidays')) window.renderMasterHolidaysList();
+                window.saveAppStateDataToCache();
+                window.updateDashboardStatsDebounced();
+            }, (error) => console.warn("Snapshot error (Holidays Global):", error));
+
             // Pengumuman bisa diakses dan didengarkan secara real-time
             const unsubAnnouncements = onSnapshot(collection(db, getColPath('announcements')), (snapshot) => {
                 window.appState.data.announcements = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -5328,7 +5506,7 @@
                 window.saveAppStateDataToCache();
             }, (error) => console.warn("Snapshot error (Pengumuman):", error));
 
-            window.appState.unsubscribers.push(unsubProfile, unsubAnnouncements);
+            window.appState.unsubscribers.push(unsubProfile, unsubHolidays, unsubAnnouncements);
         }
 
         window.hasSchedulePassed = (sch, now = new Date()) => {
@@ -5386,8 +5564,35 @@
                     const activeStudents = window.filterByActiveAcademicYear(window.appState.data.students || []);
                     const activeClasses = window.filterByActiveAcademicYear(window.appState.data.classes || []);
 
+                    const todayStr = window.getLocalDateString();
+                    const hol = window.checkIsDateHoliday(todayStr);
+
+                    let adminHolidayBanner = '';
+                    if (hol.isHoliday) {
+                        adminHolidayBanner = `
+                            <div class="col-span-3 bg-purple-50 border border-purple-200 text-purple-950 p-4 rounded-xl flex items-center justify-between gap-3 shadow-2xs mb-1">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+                                        <i class="fa-solid fa-umbrella-beach"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm text-purple-950 flex items-center gap-2">
+                                            <span>Hari Ini Libur Sekolah</span>
+                                            <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
+                                        </div>
+                                        <div class="text-xs text-purple-700 mt-0.5">Semua kegiatan presensi dan pembelajaran dinonaktifkan secara otomatis.</div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="navigate('master')" class="text-xs bg-white hover:bg-purple-100 text-purple-700 font-bold px-3 py-1.5 rounded-lg border border-purple-200 transition active:scale-95 shrink-0 cursor-pointer">
+                                    Master Libur
+                                </button>
+                            </div>
+                        `;
+                    }
+
                     container.className = "grid grid-cols-3 gap-3 md:gap-6 mb-6 md:mb-8";
                     container.innerHTML = `
+                        ${adminHolidayBanner}
                         <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center text-center">
                             <div class="bg-blue-100 text-blue-600 p-3 rounded-lg mb-2"><i class="fa-solid fa-chalkboard-user text-xl"></i></div>
                             <p class="text-gray-500 text-[10px] md:text-sm font-semibold">Total Staf</p>
@@ -5542,14 +5747,36 @@
                     const norm = str => String(str || '').trim().toLowerCase();
                     const avatarUrl = me.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(me.name || 'Guru')}&background=0891b2&color=fff`;
 
+                    const todayStr = window.getLocalDateString();
+                    const hol = window.checkIsDateHoliday(todayStr);
+
                     const mySchedules = (window.appState.data.schedules || []).filter(s => 
                         s.teacherId === me.id || 
                         (s.teacherName && me.name && norm(s.teacherName) === norm(me.name))
                     );
                     const todaySchedules = mySchedules.filter(s => norm(s.day) === norm(todayName)).sort((a, b) => (a.startTime||'').localeCompare(b.startTime||''));
 
+                    let staffHolidayBanner = '';
+                    if (hol.isHoliday) {
+                        staffHolidayBanner = `
+                            <div class="bg-purple-50 border border-purple-200 text-purple-950 p-4 rounded-2xl flex items-center gap-3 shadow-2xs mb-4">
+                                <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+                                    <i class="fa-solid fa-umbrella-beach"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm text-purple-950 flex items-center gap-2 flex-wrap">
+                                        <span>Hari Ini Libur Sekolah</span>
+                                        <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
+                                    </div>
+                                    <div class="text-xs text-purple-700 mt-0.5">Kegiatan belajar mengajar dan presensi staf ditiadakan pada hari libur.</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
                     container.className = "mb-6 md:mb-8";
                     container.innerHTML = `
+                        ${staffHolidayBanner}
                         <div class="bg-gradient-to-r from-cyan-600 via-teal-700 to-blue-700 rounded-2xl p-5 sm:p-6 text-white shadow-md relative overflow-hidden">
                             <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
                             <div class="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 relative z-10">
@@ -5561,15 +5788,16 @@
                                             <span class="inline-flex items-center gap-1 bg-white/20 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-xs">
                                                 <i class="fa-solid fa-briefcase text-[10px]"></i> ${me.position || 'Staf / Guru'}
                                             </span>
+                                            ${hol.isHoliday ? '<span class="inline-flex items-center gap-1 bg-purple-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-xs"><i class="fa-solid fa-umbrella-beach text-[9px]"></i> Libur</span>' : ''}
                                         </div>
                                         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-4 text-cyan-100 text-xs sm:text-sm font-medium">
                                             <span class="font-mono"><i class="fa-solid fa-id-badge mr-1.5 opacity-80"></i>Sesi: <strong class="text-white">${me.session_number || '-'}</strong></span>
                                         </div>
                                     </div>
                                 </div>
-                                <button type="button" onclick="window.openStaffSelfieModal()" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-md shadow-emerald-500/20 active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer">
+                                <button type="button" onclick="window.openStaffSelfieModal()" class="px-4 py-2.5 ${hol.isHoliday ? 'bg-purple-600 hover:bg-purple-700' : 'bg-emerald-500 hover:bg-emerald-600'} text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-md shadow-emerald-500/20 active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer">
                                     <i class="fa-solid fa-camera text-base"></i>
-                                    <span>Absen Mandiri</span>
+                                    <span>${hol.isHoliday ? 'Libur Sekolah' : 'Absen Mandiri'}</span>
                                 </button>
                             </div>
                         </div>
@@ -5602,7 +5830,15 @@
                     `;
 
                     let scheduleHtml = '';
-                    if(todaySchedules.length === 0) {
+                    if (hol.isHoliday) {
+                        scheduleHtml = `
+                            <div class="text-sm bg-purple-50 text-purple-700 p-5 rounded-xl text-center border border-purple-200 flex flex-col items-center justify-center my-auto">
+                                <i class="fa-solid fa-umbrella-beach text-3xl text-purple-600 mb-2"></i>
+                                <span class="font-bold text-purple-800">Kegiatan Belajar Ditiadakan</span>
+                                <span class="text-xs text-purple-600 mt-1">${hol.reason}</span>
+                            </div>
+                        `;
+                    } else if (todaySchedules.length === 0) {
                         scheduleHtml = `<div class="text-sm text-gray-500 bg-gray-50 p-4 rounded-xl text-center border border-gray-100">Tidak ada jadwal mengajar hari ini.</div>`;
                     } else {
                         scheduleHtml = todaySchedules.slice(0, 3).map(sch => `
@@ -5619,20 +5855,18 @@
                         if(todaySchedules.length > 3) scheduleHtml += `<div class="text-xs text-center text-gray-500 mt-2 font-medium">+ ${todaySchedules.length - 3} jadwal lainnya</div>`;
                     }
 
-                    const todayStr = new Date().toISOString().split('T')[0];
                     const docKey = `${todayStr}_staff`;
                     const todayRecs = window.appState.data.attendanceRecords[docKey] || {};
                     const myRecs = todayRecs[me.id] || {};
-                    const isFriday = new Date().getDay() === 5;
                     const teachingSchedules = todaySchedules.filter(s => s.category !== 'istirahat');
 
                     let staffAttendanceHtml = '';
-                    if (isFriday) {
+                    if (hol.isHoliday) {
                         staffAttendanceHtml = `
-                            <div class="text-sm text-gray-500 bg-gray-50 p-5 rounded-xl text-center border border-gray-100 flex flex-col items-center justify-center my-auto">
-                                <i class="fa-solid fa-umbrella-beach text-3xl text-emerald-500 mb-2"></i>
-                                <span class="font-bold text-gray-700">Libur Sekolah</span>
-                                <span class="text-xs text-gray-400 mt-1">Hari Jum'at adalah hari libur sekolah.</span>
+                            <div class="text-sm bg-purple-50 text-purple-700 p-5 rounded-xl text-center border border-purple-200 flex flex-col items-center justify-center my-auto">
+                                <i class="fa-solid fa-umbrella-beach text-3xl text-purple-600 mb-2"></i>
+                                <span class="font-bold text-purple-800">Libur Sekolah</span>
+                                <span class="text-xs text-purple-600 mt-1">${hol.reason}</span>
                             </div>
                         `;
                     } else if (teachingSchedules.length === 0) {
@@ -5749,6 +5983,9 @@
                     const todayName = dayNames[new Date().getDay()];
                     const avatarUrl = me.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(me.name || 'Siswa')}&background=2563eb&color=fff`;
 
+                    const todayStr = window.getLocalDateString();
+                    const hol = window.checkIsDateHoliday(todayStr, me.classId);
+
                     const rombel = (window.appState.data.classes || []).find(c => c.id === me.classId);
                     const className = rombel ? `${rombel.name} (${rombel.level})` : 'Belum Ditentukan';
 
@@ -5759,9 +5996,28 @@
                         (s.classId === me.classId || s.classId === 'all')
                     ).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
 
+                    let studentHolidayBanner = '';
+                    if (hol.isHoliday) {
+                        studentHolidayBanner = `
+                            <div class="bg-purple-50 border border-purple-200 text-purple-950 p-4 rounded-2xl flex items-center gap-3 shadow-2xs mb-4">
+                                <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+                                    <i class="fa-solid fa-umbrella-beach"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm text-purple-950 flex items-center gap-2 flex-wrap">
+                                        <span>Hari Ini Libur Sekolah</span>
+                                        <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
+                                    </div>
+                                    <div class="text-xs text-purple-700 mt-0.5">Kegiatan belajar mengajar dan presensi kelas ditiadakan pada hari libur.</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
                     // 1. Render Kartu Data Siswa
                     container.className = "mb-6 md:mb-8";
                     container.innerHTML = `
+                        ${studentHolidayBanner}
                         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-indigo-900 rounded-2xl p-5 sm:p-6 text-white shadow-md relative overflow-hidden">
                             <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
                             <div class="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 relative z-10">
@@ -5773,6 +6029,7 @@
                                             <span class="inline-flex items-center gap-1 bg-white/20 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-xs">
                                                 <i class="fa-solid fa-graduation-cap text-[10px]"></i> ${me.status || 'Aktif'}
                                             </span>
+                                            ${hol.isHoliday ? '<span class="inline-flex items-center gap-1 bg-purple-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-xs"><i class="fa-solid fa-umbrella-beach text-[9px]"></i> Libur</span>' : ''}
                                         </div>
                                         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-4 text-blue-100 text-xs sm:text-sm font-medium">
                                             <span><i class="fa-solid fa-id-badge mr-1.5 opacity-80"></i>NIS: <strong class="font-mono text-white">${me.nis || '-'}</strong></span>
@@ -5818,7 +6075,15 @@
 
                     // 2. Render Jadwal Hari Ini
                     let scheduleHtml = '';
-                    if (todaySchedules.length === 0) {
+                    if (hol.isHoliday) {
+                        scheduleHtml = `
+                            <div class="text-sm bg-purple-50 text-purple-700 p-5 rounded-xl text-center border border-purple-200 flex flex-col items-center justify-center my-auto">
+                                <i class="fa-solid fa-umbrella-beach text-3xl text-purple-600 mb-2"></i>
+                                <span class="font-bold text-purple-800">Kegiatan Belajar Ditiadakan</span>
+                                <span class="text-xs text-purple-600 mt-1">${hol.reason}</span>
+                            </div>
+                        `;
+                    } else if (todaySchedules.length === 0) {
                         scheduleHtml = `
                             <div class="text-sm text-gray-500 bg-gray-50 p-5 rounded-xl text-center border border-gray-100 flex flex-col items-center justify-center">
                                 <i class="fa-regular fa-calendar-xmark text-2xl text-gray-300 mb-1.5"></i>
@@ -5860,20 +6125,18 @@
                     }
 
                     // 3. Status Kehadiran Hari Ini
-                    const todayStr = new Date().toISOString().split('T')[0];
                     const docKey = `${todayStr}_${me.classId || 'unknown'}`;
                     const todayRecs = window.appState.data.attendanceRecords[docKey] || {};
                     const myRecs = todayRecs[me.id] || {};
-                    const isFriday = new Date().getDay() === 5;
                     const nonBreakSchedules = todaySchedules.filter(s => s.category !== 'istirahat');
 
                     let studentAttendanceHtml = '';
-                    if (isFriday) {
+                    if (hol.isHoliday) {
                         studentAttendanceHtml = `
-                            <div class="text-sm text-gray-500 bg-gray-50 p-5 rounded-xl text-center border border-gray-100 flex flex-col items-center justify-center my-auto">
-                                <i class="fa-solid fa-umbrella-beach text-3xl text-emerald-500 mb-2"></i>
-                                <span class="font-bold text-gray-700">Libur Sekolah</span>
-                                <span class="text-xs text-gray-400 mt-1">Hari Jum'at adalah hari libur sekolah.</span>
+                            <div class="text-sm bg-purple-50 text-purple-700 p-5 rounded-xl text-center border border-purple-200 flex flex-col items-center justify-center my-auto">
+                                <i class="fa-solid fa-umbrella-beach text-3xl text-purple-600 mb-2"></i>
+                                <span class="font-bold text-purple-800">Libur Sekolah</span>
+                                <span class="text-xs text-purple-600 mt-1">${hol.reason}</span>
                             </div>
                         `;
                     } else if (nonBreakSchedules.length === 0) {
@@ -6923,29 +7186,31 @@
 
                 // Hitung status setiap hari
                 const dayStatusMap = {};
-                let statCounts = { hadir: 0, sakit: 0, izin: 0, alpa: 0, uncheck: 0 };
+                let statCounts = { hadir: 0, sakit: 0, izin: 0, alpa: 0, uncheck: 0, libur: 0 };
 
                 for (let d = 1; d <= daysInMonth; d++) {
                     const dateObj = new Date(year, month, d);
                     const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                     const dayIdx = dateObj.getDay();
                     const dayName = dayNames[dayIdx];
-                    const isHoliday = dayIdx === 5 || window.isCustomHoliday(dStr); // Libur Jumat atau kustom
+                    const isHoliday = dayIdx === 5 || window.isCustomHoliday(dStr, classId); // Libur Jumat atau kustom
                     const daySchedules = allSchedules.filter(s => 
                         s.day === dayName && 
                         (s.classId === classId || s.classId === 'all') && 
                         s.category !== 'istirahat'
                     );
 
-                    let status = 'uncheck'; // Default abu-abu (tidak diabsen / libur)
+                    let status = 'uncheck';
                     let label = 'Tidak Diabsen';
 
                     if (isHoliday) {
-                        status = 'uncheck';
+                        status = 'libur';
                         label = dayIdx === 5 ? "Libur Jum'at" : "Libur Sekolah";
+                        statCounts.libur++;
                     } else if (daySchedules.length === 0) {
                         status = 'uncheck';
                         label = 'Tidak Ada Jadwal';
+                        statCounts.uncheck++;
                     } else {
                         const docKey = `${dStr}_${classId}`;
                         const recs = (window.appState.data.attendanceRecords && window.appState.data.attendanceRecords[docKey]) ? window.appState.data.attendanceRecords[docKey][me.id] : null;
@@ -6990,9 +7255,11 @@
                 for (let d = 1; d <= daysInMonth; d++) {
                     const info = dayStatusMap[d];
                     // Warna sesuai permintaan:
-                    // Hijau: hadir, Kuning: sakit, Orange: izin, Merah: alpa, Abu-abu: tidak diabsen
+                    // Ungu: libur (Jum'at / master libur), Hijau: hadir, Kuning: sakit, Orange: izin, Merah: alpa, Abu-abu: tidak diabsen
                     let colorCls = 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'; // Abu-abu
-                    if (info.status === 'hadir') {
+                    if (info.status === 'libur') {
+                        colorCls = 'bg-purple-600 text-white border-purple-700 shadow-xs font-bold'; // Ungu
+                    } else if (info.status === 'hadir') {
                         colorCls = 'bg-emerald-500 text-white border-emerald-600 shadow-xs font-bold'; // Hijau
                     } else if (info.status === 'sakit') {
                         colorCls = 'bg-yellow-400 text-yellow-950 border-yellow-500 shadow-xs font-bold'; // Kuning
@@ -7007,7 +7274,7 @@
                     gridHtml += `
                         <button type="button" onclick="window.showCalendarDayDetail('${info.dStr}', '${info.label}', '${info.status}', 'siswa')" class="h-10 sm:h-12 rounded-xl border flex flex-col items-center justify-center transition active:scale-95 cursor-pointer relative ${colorCls} ${ringToday}" title="Tgl ${d}: ${info.label}">
                             <span class="text-xs sm:text-sm font-semibold">${d}</span>
-                            <span class="text-[8px] uppercase tracking-tighter opacity-90 leading-none mt-0.5 truncate max-w-full px-1">${info.status === 'uncheck' ? '-' : info.status.slice(0, 3)}</span>
+                            <span class="text-[8px] uppercase tracking-tighter opacity-90 leading-none mt-0.5 truncate max-w-full px-1">${info.status === 'libur' ? 'LBR' : (info.status === 'uncheck' ? '-' : info.status.slice(0, 3))}</span>
                         </button>
                     `;
                 }
@@ -7025,7 +7292,12 @@
                     </div>
 
                     <!-- Legenda Warna Status -->
-                    <div class="grid grid-cols-5 gap-1.5 text-center text-[10px] font-semibold py-1">
+                    <div class="grid grid-cols-6 gap-1.5 text-center text-[10px] font-semibold py-1">
+                        <div class="flex flex-col items-center p-1.5 rounded-lg bg-purple-50 text-purple-800 border border-purple-200">
+                            <span class="w-3.5 h-3.5 rounded-full bg-purple-600 mb-1"></span>
+                            <span>Libur</span>
+                            <span class="font-bold font-mono mt-0.5 text-purple-700">${statCounts.libur}</span>
+                        </div>
                         <div class="flex flex-col items-center p-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
                             <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 mb-1"></span>
                             <span>Hadir</span>
@@ -7056,7 +7328,7 @@
                     <!-- Grid Kalender -->
                     <div class="bg-white rounded-2xl border border-gray-200 p-3 shadow-xs">
                         <div class="grid grid-cols-7 gap-1.5 mb-2 text-center text-xs font-bold text-gray-400">
-                            ${dayHeaders.map(h => `<div class="${h === 'Jum' || h === 'Min' ? 'text-red-400' : ''}">${h}</div>`).join('')}
+                            ${dayHeaders.map(h => `<div class="${h === 'Jum' || h === 'Min' ? 'text-purple-600' : ''}">${h}</div>`).join('')}
                         </div>
                         <div class="grid grid-cols-7 gap-1.5">
                             ${gridHtml}
@@ -7163,7 +7435,7 @@
                 }));
 
                 const dayStatusMap = {};
-                let statCounts = { hadir: 0, sakit: 0, izin: 0, alpa: 0, uncheck: 0 };
+                let statCounts = { hadir: 0, sakit: 0, izin: 0, alpa: 0, uncheck: 0, libur: 0 };
 
                 for (let d = 1; d <= daysInMonth; d++) {
                     const dateObj = new Date(year, month, d);
@@ -7181,11 +7453,13 @@
                     let label = 'Tidak Diabsen';
 
                     if (isHoliday) {
-                        status = 'uncheck';
+                        status = 'libur';
                         label = dayIdx === 5 ? "Libur Jum'at" : "Libur Sekolah";
+                        statCounts.libur++;
                     } else if (mySchedules.length === 0) {
                         status = 'uncheck';
                         label = 'Tidak Ada Jam Mengajar';
+                        statCounts.uncheck++;
                     } else {
                         const docKey = `${dStr}_staff`;
                         const recs = (window.appState.data.attendanceRecords && window.appState.data.attendanceRecords[docKey]) ? window.appState.data.attendanceRecords[docKey][me.id] : null;
@@ -7227,9 +7501,11 @@
                 for (let d = 1; d <= daysInMonth; d++) {
                     const info = dayStatusMap[d];
                     // Warna:
-                    // Hijau: hadir, Kuning: sakit, Orange: izin, Merah: alpa, Abu-abu: tidak diabsen
+                    // Ungu: libur (Jum'at / master libur), Hijau: hadir, Kuning: sakit, Orange: izin, Merah: alpa, Abu-abu: tidak diabsen
                     let colorCls = 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200';
-                    if (info.status === 'hadir') {
+                    if (info.status === 'libur') {
+                        colorCls = 'bg-purple-600 text-white border-purple-700 shadow-xs font-bold';
+                    } else if (info.status === 'hadir') {
                         colorCls = 'bg-emerald-500 text-white border-emerald-600 shadow-xs font-bold';
                     } else if (info.status === 'sakit') {
                         colorCls = 'bg-yellow-400 text-yellow-950 border-yellow-500 shadow-xs font-bold';
@@ -7244,7 +7520,7 @@
                     gridHtml += `
                         <button type="button" onclick="window.showCalendarDayDetail('${info.dStr}', '${info.label}', '${info.status}', 'staf')" class="h-10 sm:h-12 rounded-xl border flex flex-col items-center justify-center transition active:scale-95 cursor-pointer relative ${colorCls} ${ringToday}" title="Tgl ${d}: ${info.label}">
                             <span class="text-xs sm:text-sm font-semibold">${d}</span>
-                            <span class="text-[8px] uppercase tracking-tighter opacity-90 leading-none mt-0.5 truncate max-w-full px-1">${info.status === 'uncheck' ? '-' : info.status.slice(0, 3)}</span>
+                            <span class="text-[8px] uppercase tracking-tighter opacity-90 leading-none mt-0.5 truncate max-w-full px-1">${info.status === 'libur' ? 'LBR' : (info.status === 'uncheck' ? '-' : info.status.slice(0, 3))}</span>
                         </button>
                     `;
                 }
@@ -7262,7 +7538,12 @@
                     </div>
 
                     <!-- Legenda Warna Status -->
-                    <div class="grid grid-cols-5 gap-1.5 text-center text-[10px] font-semibold py-1">
+                    <div class="grid grid-cols-6 gap-1.5 text-center text-[10px] font-semibold py-1">
+                        <div class="flex flex-col items-center p-1.5 rounded-lg bg-purple-50 text-purple-800 border border-purple-200">
+                            <span class="w-3.5 h-3.5 rounded-full bg-purple-600 mb-1"></span>
+                            <span>Libur</span>
+                            <span class="font-bold font-mono mt-0.5 text-purple-700">${statCounts.libur}</span>
+                        </div>
                         <div class="flex flex-col items-center p-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
                             <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 mb-1"></span>
                             <span>Hadir</span>
@@ -7293,7 +7574,7 @@
                     <!-- Grid Kalender -->
                     <div class="bg-white rounded-2xl border border-gray-200 p-3 shadow-xs">
                         <div class="grid grid-cols-7 gap-1.5 mb-2 text-center text-xs font-bold text-gray-400">
-                            ${dayHeaders.map(h => `<div class="${h === 'Jum' || h === 'Min' ? 'text-red-400' : ''}">${h}</div>`).join('')}
+                            ${dayHeaders.map(h => `<div class="${h === 'Jum' || h === 'Min' ? 'text-purple-600' : ''}">${h}</div>`).join('')}
                         </div>
                         <div class="grid grid-cols-7 gap-1.5">
                             ${gridHtml}
@@ -7321,7 +7602,9 @@
             });
 
             let badgeHtml = '';
-            if (status === 'hadir') {
+            if (status === 'libur') {
+                badgeHtml = `<span class="bg-purple-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold"><i class="fa-solid fa-umbrella-beach mr-1"></i> ${label}</span>`;
+            } else if (status === 'hadir') {
                 badgeHtml = `<span class="bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold"><i class="fa-solid fa-check mr-1"></i> Hadir</span>`;
             } else if (status === 'sakit') {
                 badgeHtml = `<span class="bg-yellow-400 text-yellow-950 px-2.5 py-1 rounded-lg text-xs font-bold"><i class="fa-solid fa-head-side-cough mr-1"></i> Sakit</span>`;
@@ -7398,19 +7681,69 @@
             }
 
             const me = window.appState.currentUser || {};
-            const dateObj = new Date(selectedDate + 'T00:00:00');
-            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            const dayName = dayNames[dateObj.getDay()];
 
-            if (dateObj.getDay() === 5) {
+            // Fallback pengaman: jika data libur di state belum ada, ambil langsung dari Firestore
+            if (!window.appState.data.holidays || window.appState.data.holidays.length === 0) {
+                try {
+                    const holSnap = await getDoc(doc(db, getColPath('config'), 'holidays'));
+                    if (holSnap.exists() && Array.isArray(holSnap.data().items)) {
+                        window.appState.data.holidays = holSnap.data().items;
+                    }
+                } catch (e) {}
+            }
+
+            const hol = window.checkIsDateHoliday(selectedDate, me.classId);
+
+            // JIKA TANGGAL TERSEBUT ADALAH HARI LIBUR (JUM'AT ATAU MASTER LIBUR)
+            if (hol.isHoliday) {
+                const dateObj = new Date(selectedDate + 'T00:00:00');
+                const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                const dayName = dayNames[dateObj.getDay()];
+                const allSchedules = window.appState.data.schedules || [];
+                const schedules = allSchedules.filter(s => 
+                    s.day === dayName && 
+                    (s.classId === me.classId || s.classId === 'all') && 
+                    s.category !== 'istirahat'
+                ).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+
+                const scheduleSlots = schedules.length > 0 ? schedules : [{ id: 'holiday_slot', activityName: 'Libur Sekolah', time: 'Sepanjang Hari' }];
+
                 list.innerHTML = `
-                    <div class="p-6 text-center bg-pink-50/50 rounded-xl border border-pink-100 text-pink-700 text-xs">
-                        <i class="fa-solid fa-umbrella-beach text-2xl text-pink-400 mb-1.5 block"></i>
-                        Hari Jum'at adalah hari libur sekolah.
+                    <div class="bg-purple-50 border border-purple-200 p-3.5 rounded-xl flex items-center gap-3 text-purple-900 shadow-2xs mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-purple-600 text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
+                            <i class="fa-solid fa-umbrella-beach"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-xs text-purple-950 flex items-center gap-1.5 flex-wrap">
+                                <span>Hari Libur Sekolah</span>
+                                <span class="bg-purple-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">${hol.reason}</span>
+                            </div>
+                            <div class="text-[10px] text-purple-700 mt-0.5">Penilaian kepribadian dan sikap ditiadakan pada hari libur.</div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        ${scheduleSlots.map((sch, idx) => `
+                            <div class="p-3 bg-purple-50/50 rounded-xl border border-purple-100 flex items-center justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold text-purple-950 truncate">${sch.id !== 'holiday_slot' ? `Jam ${idx + 1}: ` : ''}${sch.activityName || sch.mapelName || 'Libur'}</div>
+                                    <div class="text-[10px] text-purple-600 font-mono mt-0.5 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-umbrella-beach text-[9px]"></i>
+                                        <span>${sch.time || 'Libur'}</span>
+                                    </div>
+                                </div>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white border border-purple-700 shadow-2xs shrink-0">
+                                    Libur
+                                </span>
+                            </div>
+                        `).join('')}
                     </div>
                 `;
                 return;
             }
+
+            const dateObj = new Date(selectedDate + 'T00:00:00');
+            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const dayName = dayNames[dateObj.getDay()];
 
             const allSchedules = window.appState.data.schedules || [];
             const schedules = allSchedules.filter(s => 
@@ -7448,13 +7781,23 @@
             const myRecs = dailyRecs?.[me.id] || {};
 
             list.innerHTML = schedules.map((sch, idx) => {
-                const score = myRecs[sch.id] || 'D';
-                let badgeCls = 'bg-red-50 text-red-700 border-red-200';
-                let desc = 'Kurang';
+                const rawScore = myRecs[sch.id];
+                let scoreText = 'Belum Dinilai';
+                let badgeCls = 'bg-slate-50 text-slate-600 border-slate-300';
 
-                if (score === 'A') { badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200'; desc = 'Sangat Baik'; }
-                else if (score === 'B') { badgeCls = 'bg-blue-50 text-blue-700 border-blue-200'; desc = 'Baik'; }
-                else if (score === 'C') { badgeCls = 'bg-amber-50 text-amber-700 border-amber-200'; desc = 'Cukup'; }
+                if (rawScore === 'A') {
+                    scoreText = 'A - Sangat Baik';
+                    badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200 font-bold';
+                } else if (rawScore === 'B') {
+                    scoreText = 'B - Baik';
+                    badgeCls = 'bg-blue-50 text-blue-700 border-blue-200 font-bold';
+                } else if (rawScore === 'C') {
+                    scoreText = 'C - Cukup';
+                    badgeCls = 'bg-amber-50 text-amber-700 border-amber-200 font-bold';
+                } else if (rawScore === 'D') {
+                    scoreText = 'D - Kurang';
+                    badgeCls = 'bg-red-50 text-red-700 border-red-200 font-bold';
+                }
 
                 return `
                     <div class="p-3.5 bg-white rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between gap-3">
@@ -7467,8 +7810,8 @@
                             </div>
                         </div>
                         <div class="shrink-0 text-right">
-                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg border text-xs font-bold ${badgeCls}">
-                                ${score} - ${desc}
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg border text-xs ${badgeCls}">
+                                ${scoreText}
                             </span>
                         </div>
                     </div>
@@ -8635,35 +8978,29 @@
             });
         };
 
-        // ==========================================
-        // FITUR KELAS PADA MASTER LIBUR
-        // ==========================================
-        window.populateHolidayClassOptions = () => {
-            const container = document.getElementById('holiday-class-checkboxes-container');
-            if (!container) return;
+        // Helper Terpadu Pemeriksaan Status Hari Libur (Jum'at & Master Libur)
+        window.checkIsDateHoliday = (dateStr, classId = null) => {
+            if (!dateStr) return { isHoliday: false, reason: '' };
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return { isHoliday: false, reason: '' };
 
-            // Filter rombel berdasarkan tahun ajaran aktif
-            const classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
-            const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
-            classes.sort((a, b) => {
-                const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
-                if (diff !== 0) return diff;
-                return (a.name || '').localeCompare(b.name || '');
-            });
-
-            if (classes.length === 0) {
-                container.innerHTML = `<div class="p-2 text-xs text-gray-400 text-center">Belum ada rombel/kelas terdaftar.</div>`;
-                return;
+            if (d.getDay() === 5) {
+                return { isHoliday: true, reason: "Hari Jum'at (Libur Mingguan)" };
             }
 
-            container.innerHTML = classes.map(c => `
-                <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer transition">
-                    <input type="checkbox" value="${c.id}" data-name="${c.name} (${c.level})" onchange="window.onIndividualHolidayClassChange()" class="holiday-class-cb w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
-                    <span class="text-xs font-medium text-gray-700">${c.name} <span class="text-[11px] text-gray-400 font-mono">(${c.level})</span></span>
-                </label>
-            `).join('');
+            const holidays = window.appState.data.holidays || [];
+            for (const h of holidays) {
+                if (dateStr >= h.startDate && dateStr <= h.endDate) {
+                    if (!classId) {
+                        return { isHoliday: true, reason: h.description || 'Libur Sekolah' };
+                    }
+                    if (!h.classIds || !Array.isArray(h.classIds) || h.classIds.includes('all') || h.classIds.includes(String(classId).trim())) {
+                        return { isHoliday: true, reason: h.description || 'Libur Sekolah' };
+                    }
+                }
+            }
 
-            window.updateHolidayClassDropdownLabel();
+            return { isHoliday: false, reason: '' };
         };
 
         window.toggleHolidayClassDropdown = (event) => {
@@ -9427,10 +9764,71 @@
 
             const dateInput = document.getElementById('personality-date');
             const selectedDateVal = dateInput?.value || '';
-            const dateObj = new Date(selectedDateVal + 'T00:00:00');
-            if (dateObj.getDay() === 5) {
-                if (emptyMsg) emptyMsg.textContent = "Hari Jum'at adalah hari libur.";
-                emptyContainer?.classList.remove('hidden');
+            const hol = window.checkIsDateHoliday(selectedDateVal, selectedClassId);
+
+            // TAMPILAN STATUS HARI LIBUR PADA PENILAIAN KEPRIBADIAN
+            if (hol.isHoliday) {
+                emptyContainer?.classList.add('hidden');
+
+                let html = `
+                    <div class="col-span-full bg-purple-50 border border-purple-200 p-4 rounded-2xl flex items-center gap-3 text-purple-900 shadow-2xs mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 text-lg shadow-2xs">
+                            <i class="fa-solid fa-umbrella-beach"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-purple-950 flex items-center gap-2 flex-wrap">
+                                <span>Hari Libur Sekolah</span>
+                                <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
+                            </div>
+                            <div class="text-xs text-purple-700 mt-0.5">Penilaian sikap dan perilaku dinonaktifkan pada hari libur.</div>
+                        </div>
+                    </div>
+                `;
+
+                if (studentsInClass.length === 0) {
+                    html += '<div class="col-span-full py-8 text-center text-gray-400 bg-white rounded-2xl border border-gray-100">Belum ada siswa di rombel ini.</div>';
+                    container.innerHTML = html;
+                    return;
+                }
+
+                studentsInClass.forEach((st, idx) => {
+                    const avatarUrl = st.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(st.name)}&background=random`;
+                    const scheduleSlots = schedules.length > 0 ? schedules : [{ id: 'holiday_slot', activityName: 'Libur Sekolah', time: 'Sepanjang Hari' }];
+
+                    const scheduleHtml = scheduleSlots.map((sch, sIdx) => `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/60 border border-purple-100 gap-2">
+                            <div class="min-w-0 pr-2 flex-1">
+                                <div class="text-[11px] font-bold text-purple-950 truncate">${sch.activityName || sch.mapelName || 'Libur'}</div>
+                                <div class="text-[9px] text-purple-600 font-mono mt-0.5"><i class="fa-solid fa-umbrella-beach mr-1 text-[8px]"></i>${sch.time || 'Libur'}</div>
+                            </div>
+                            <div class="shrink-0">
+                                <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white border border-purple-700 shadow-2xs">Libur</span>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    html += `
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-purple-200/80 hover:shadow-md transition">
+                            <div class="flex items-center gap-3 border-b border-gray-100 pb-3 mb-3">
+                                <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover border border-purple-200 shrink-0">
+                                <div class="min-w-0 flex-1 flex items-center justify-between">
+                                    <div>
+                                        <div class="font-bold text-gray-900 text-sm truncate">
+                                            <span class="text-xs font-semibold text-gray-400 mr-1">#${idx + 1}</span>${st.name}
+                                        </div>
+                                        <div class="text-[11px] text-gray-400 font-mono">NISN: ${st.nisn || '-'}</div>
+                                    </div>
+                                    <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-0.5 rounded-full text-xs border border-purple-200">Libur</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                ${scheduleHtml}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
                 return;
             }
 
@@ -9647,6 +10045,48 @@
             const mobileCards = document.getElementById('manual-cards-mobile');
 
             if (!thead || !tbody || !mobileCards) return;
+
+            const hol = window.checkIsDateHoliday(selectedDateVal, selectedClassId);
+
+            // JIKA HARI LIBUR: Kunci dan sajikan status Libur berwarna ungu
+            if (hol.isHoliday) {
+                thead.innerHTML = `
+                    <th class="p-3 w-12 text-center font-semibold text-gray-500">No</th>
+                    <th class="p-3 min-w-[170px] font-semibold text-gray-700">Nama Siswa</th>
+                    <th class="p-3 text-center border-l border-gray-100 font-semibold text-purple-800">Status Presensi</th>
+                `;
+
+                tbody.innerHTML = studentsInClass.map((st, sIdx) => `
+                    <tr class="hover:bg-purple-50/20 transition">
+                        <td class="p-3 text-center text-gray-400 font-mono font-medium">${sIdx + 1}</td>
+                        <td class="p-3">
+                            <div class="font-bold text-gray-800 text-xs">${st.name}</div>
+                            <div class="text-[10px] text-gray-400 font-mono">NISN: ${st.nisn || '-'}</div>
+                        </td>
+                        <td class="p-2 text-center border-l border-gray-100">
+                            <span class="inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-xs">Libur (${hol.reason})</span>
+                        </td>
+                    </tr>
+                `).join('');
+
+                mobileCards.innerHTML = `
+                    <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-center text-purple-900 text-xs font-bold mb-2">
+                        Hari Ini Libur Sekolah (${hol.reason}) - Presensi Dinonaktifkan
+                    </div>
+                ` + studentsInClass.map((st, sIdx) => `
+                    <div class="bg-white p-3.5 rounded-xl border border-purple-200 shadow-2xs flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-md bg-purple-50 text-purple-700 font-bold text-xs flex items-center justify-center">${sIdx + 1}</span>
+                            <div>
+                                <div class="font-bold text-gray-800 text-xs">${st.name}</div>
+                                <div class="text-[10px] text-gray-400 font-mono">NISN: ${st.nisn || '-'}</div>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white">Libur</span>
+                    </div>
+                `).join('');
+                return;
+            }
 
             // 1. Render Table Head (Desktop)
             thead.innerHTML = `
@@ -9973,6 +10413,12 @@
             const content = document.getElementById('barcode-scanner-content');
             if (!modal || !content) return;
 
+            const todayStr = new Date().toISOString().split('T')[0];
+            const hol = window.checkIsDateHoliday(todayStr);
+
+            const badge = document.getElementById('scanner-result-badge');
+            const readerWrapper = document.getElementById('barcode-reader-wrapper');
+
             modal.classList.remove('hidden');
             setTimeout(() => {
                 modal.classList.remove('opacity-0');
@@ -9980,7 +10426,24 @@
                 content.classList.add('scale-100');
             }, 10);
 
-            const badge = document.getElementById('scanner-result-badge');
+            // JIKA HARI INI LIBUR: Blokir kamera & tampilkan banner libur ungu
+            if (hol.isHoliday) {
+                if (readerWrapper) readerWrapper.classList.add('hidden');
+                if (badge) {
+                    badge.className = "mt-4 w-full p-4 rounded-xl bg-purple-50 border border-purple-200 text-center transition";
+                    badge.innerHTML = `
+                        <div class="w-12 h-12 rounded-xl bg-purple-600 text-white flex items-center justify-center mx-auto mb-2 text-xl shadow-xs">
+                            <i class="fa-solid fa-umbrella-beach"></i>
+                        </div>
+                        <div class="text-sm font-bold text-purple-950">Hari Ini Libur Sekolah</div>
+                        <div class="text-xs font-semibold text-purple-700 mt-0.5">${hol.reason}</div>
+                        <div class="text-[11px] text-purple-600 mt-2 bg-white/80 p-2 rounded-lg border border-purple-100">Pemindaian barcode dinonaktifkan pada hari libur.</div>
+                    `;
+                }
+                return;
+            }
+
+            if (readerWrapper) readerWrapper.classList.remove('hidden');
             if (badge) {
                 badge.className = "mt-4 w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-center transition";
                 badge.innerHTML = `<span class="text-xs text-gray-500 flex items-center justify-center gap-1.5 font-medium"><i class="fa-solid fa-camera text-blue-600"></i> Kamera aktif &bull; Menunggu pemindaian...</span>`;
@@ -10553,9 +11016,11 @@
             const me = window.appState.currentUser;
             if (!me) return UI.showToast("Silakan masuk kembali", "error");
 
-            const isFriday = new Date().getDay() === 5;
-            if (isFriday) {
-                return UI.showToast("Hari Jum'at adalah hari libur sekolah.", "error");
+            const todayStr = window.getLocalDateString();
+            const hol = window.checkIsDateHoliday(todayStr);
+
+            if (hol.isHoliday) {
+                return UI.showToast(`Hari ini libur sekolah (${hol.reason}). Presensi mandiri ditiadakan.`, "error");
             }
 
             // Validasi apakah guru memiliki jam mengajar aktif saat ini (realtime)
@@ -10593,7 +11058,6 @@
             const activeSlot = activeNowSchedules.length > 0 ? activeNowSchedules[0] : (me.allowFlexibleAttendance && mySchedules.length > 0 ? mySchedules[0] : null);
 
             // Cek apakah jam aktif tersebut sudah pernah diabsen hadir hari ini
-            const todayStr = new Date().toISOString().split('T')[0];
             const docKey = `${todayStr}_staff`;
             const staffRecs = (window.appState.data.attendanceRecords && window.appState.data.attendanceRecords[docKey]) ? window.appState.data.attendanceRecords[docKey][me.id] || {} : {};
             
@@ -11029,12 +11493,56 @@
             cardsContainer.innerHTML = '';
 
             const dateInput = document.getElementById('staff-attendance-date');
-            const dateObj = new Date((dateInput?.value || '') + 'T00:00:00');
-            const isFriday = dateObj.getDay() === 5;
-            
-            if (isFriday) {
-                if (emptyMsg) emptyMsg.textContent = "Hari Jum'at adalah hari libur. Tidak ada jadwal presensi.";
-                emptyContainer?.classList.remove('hidden');
+            const selectedDateVal = dateInput?.value || '';
+            const hol = window.checkIsDateHoliday(selectedDateVal);
+
+            // TAMPILAN STATUS HARI LIBUR PADA ABSENSI STAF
+            if (hol.isHoliday) {
+                emptyContainer?.classList.add('hidden');
+
+                let html = `
+                    <div class="col-span-full bg-purple-50 border border-purple-200 p-4 rounded-2xl flex items-center gap-3 text-purple-900 shadow-2xs mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 text-lg shadow-2xs">
+                            <i class="fa-solid fa-umbrella-beach"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-purple-950 flex items-center gap-2 flex-wrap">
+                                <span>Hari Libur Sekolah</span>
+                                <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
+                            </div>
+                            <div class="text-xs text-purple-700 mt-0.5">Presensi staf & guru dinonaktifkan pada hari libur.</div>
+                        </div>
+                    </div>
+                `;
+
+                const allStaff = staffList.length > 0 ? staffList : window.filterByActiveAcademicYear(window.appState.data.staff || []);
+
+                allStaff.forEach((st, idx) => {
+                    const avatarUrl = st.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(st.name)}&background=random`;
+                    html += `
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-purple-200/80 flex flex-col justify-between gap-3.5 hover:shadow-md transition">
+                            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover border border-purple-200 shrink-0" alt="${st.name}">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-gray-900 text-sm truncate flex items-center gap-1.5">
+                                            <span class="text-xs font-semibold text-gray-400">#${idx + 1}</span>
+                                            <span class="truncate">${st.name}</span>
+                                        </div>
+                                        <div class="text-[11px] font-mono text-gray-400">Sesi: ${st.session_number || '-'}</div>
+                                    </div>
+                                </div>
+                                <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-0.5 rounded-full text-xs border border-purple-200">Libur</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-purple-50/60 border border-purple-100 flex items-center justify-between">
+                                <div class="text-xs font-bold text-purple-900">Jadwal Mengajar</div>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white border border-purple-700 shadow-2xs">Libur</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                cardsContainer.innerHTML = html;
                 window.updateStaffAttendanceSummary();
                 return;
             }
@@ -11175,6 +11683,18 @@
         };
 
         window.updateStaffAttendanceSummary = () => {
+            const dateInput = document.getElementById('staff-attendance-date');
+            const selectedDateVal = dateInput?.value || '';
+            const hol = window.checkIsDateHoliday(selectedDateVal);
+
+            if (hol.isHoliday) {
+                if (document.getElementById('staff-count-hadir')) document.getElementById('staff-count-hadir').textContent = 0;
+                if (document.getElementById('staff-count-sakit')) document.getElementById('staff-count-sakit').textContent = 0;
+                if (document.getElementById('staff-count-izin')) document.getElementById('staff-count-izin').textContent = 0;
+                if (document.getElementById('staff-count-alpa')) document.getElementById('staff-count-alpa').textContent = 0;
+                return;
+            }
+
             let hadir = 0, sakit = 0, izin = 0, alpa = 0;
             const staffList = window.activeStaffForDay || [];
             
@@ -13374,421 +13894,149 @@
                 let cleanWa = prof.wa.replace(/\D/g, '');
                 if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.substring(1);
                 options.push({
-                label: `Email Sekolah (${prof.email})`,
-                url: `mailto:${prof.email}`,
-                title: 'Kirim Email ke Sekolah',
-                platform: 'Email'
-            });
-        }
-
-        if (Array.isArray(prof.socials)) {
-            prof.socials.forEach(soc => {
-                if (soc.url) {
-                    options.push({
-                        label: `${soc.platform}: ${soc.url}`,
-                        url: soc.url,
-                        title: `Kunjungi ${soc.platform}`,
-                        platform: soc.platform
-                    });
-                }
-            });
-        }
-
-        return options;
-    };
-
-    // Helper pengecekan hak akses kelola pengumuman: Admin atau Kepala Sekolah, Waka Kurikulum, Waka Kesiswaan, Bendahara, Media
-    window.canManageAnnouncements = () => {
-        if (window.appState.role === 'admin') return true;
-        if (window.appState.role === 'staff') {
-            const allowedPositions = ['Kepala Sekolah', 'Waka Kurikulum', 'Waka Kesiswaan', 'Bendahara', 'Media'];
-            const userPos = String(window.appState.currentUser?.position || '').trim();
-            return allowedPositions.includes(userPos);
-        }
-        return false;
-    };
-
-    // Render Pengumuman: Hanya Admin dan jabatan Kepala Sekolah, Waka Kurikulum, Waka Kesiswaan, Bendahara, Media yang dapat menginput/mengelola
-    window.renderAnnouncements = () => {
-        const container = document.getElementById('list-announcements');
-        const emptyState = document.getElementById('empty-announcements');
-        const btnCreate = document.getElementById('btn-create-announcement');
-        const btnFab = document.getElementById('btn-fab-announcement');
-        if (!container) return;
-
-        const canManage = window.canManageAnnouncements();
-        if (btnCreate) btnCreate.classList.toggle('hidden', !canManage);
-        if (btnFab) btnFab.classList.toggle('hidden', !canManage);
-
-        let items = [...(window.appState.data.announcements || [])];
-        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        container.innerHTML = '';
-        if (items.length === 0) {
-            emptyState?.classList.remove('hidden');
-        } else {
-            emptyState?.classList.add('hidden');
-            items.forEach(ann => {
-                const dateFormatted = ann.createdAt ? new Date(ann.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Baru saja';
-                const authorLabel = ann.authorName ? ann.authorName : 'Sekolah';
-                const hasLink = Boolean(ann.linkUrl);
-                const hasImage = Boolean(ann.image);
-                const hasFile = Boolean(ann.fileData);
-
-                container.innerHTML += `
-                    <div onclick="window.showAnnouncementDetail('${ann.id}')" class="bg-white rounded-xl border border-gray-200/80 hover:border-blue-400 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden flex flex-col group active:scale-[0.98]">
-                        ${ann.image ? `
-                            <div class="h-32 w-full overflow-hidden bg-gray-100 relative shrink-0">
-                                <img src="${ann.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="${ann.title}">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
-                            </div>
-                        ` : ''}
-                        <div class="p-4 flex-1 flex flex-col justify-between gap-2.5">
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <div class="flex items-center gap-1.5 text-[11px] text-gray-400 font-medium truncate">
-                                        <span><i class="fa-regular fa-clock text-blue-500 mr-1"></i>${dateFormatted}</span>
-                                        <span>&bull;</span>
-                                        <span class="truncate">${authorLabel}</span>
-                                    </div>
-                                    ${canManage ? `
-                                        <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-                                            <button onclick="window.openModalAnnouncement('${ann.id}')" class="text-blue-500 hover:bg-blue-50 w-7 h-7 rounded-md flex items-center justify-center transition" title="Edit"><i class="fa-solid fa-pen text-[11px]"></i></button>
-                                            <button onclick="window.deleteData('announcements', '${ann.id}')" class="text-red-500 hover:bg-red-50 w-7 h-7 rounded-md flex items-center justify-center transition" title="Hapus"><i class="fa-solid fa-trash text-[11px]"></i></button>
-                                        </div>
-                                    ` : ''}
-                                </div>
-                                <h3 class="text-sm md:text-base font-bold text-gray-800 line-clamp-2 group-hover:text-blue-600 transition leading-snug mb-1">
-                                    ${ann.title}
-                                </h3>
-                                <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed">
-                                    ${ann.content}
-                                </p>
-                            </div>
-                            <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-blue-600 font-medium">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    ${hasImage ? `<button type="button" onclick="event.stopPropagation(); window.downloadDirectAnnouncementImage('${ann.id}')" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold transition" title="Unduh Gambar"><i class="fa-solid fa-image"></i> Unduh Gambar</button>` : ''}
-                                    ${hasFile ? `<button type="button" onclick="event.stopPropagation(); window.downloadDirectAnnouncementFile('${ann.id}')" class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-semibold transition" title="Unduh Dokumen"><i class="fa-solid fa-file-arrow-down"></i> Unduh File</button>` : ''}
-                                    ${hasLink ? `<span class="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded text-[10px] font-semibold"><i class="fa-solid fa-link mr-1"></i>Link</span>` : ''}
-                                </div>
-                                <span class="flex items-center gap-1 shrink-0">
-                                    <span>Detail</span>
-                                    <i class="fa-solid fa-chevron-right text-[10px] transform group-hover:translate-x-1 transition-transform"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-        }
-    };
-
-    window.openModalAnnouncement = (id = null) => {
-        if (!window.canManageAnnouncements()) {
-            return UI.showToast("Anda hanya memiliki hak akses untuk melihat dan mengunduh pengumuman", "error");
-        }
-
-        const modal = document.getElementById('announcement-modal');
-        const form = document.getElementById('announcement-form');
-        form.reset();
-        window.removeAnnouncementImage();
-        window.removeAnnouncementDocFile();
-
-        form.dataset.linkPlatform = '';
-        document.getElementById('announcement-modal-id').value = id || '';
-        document.getElementById('announcement-modal-title').textContent = id ? 'Edit Pengumuman' : 'Buat Pengumuman';
-
-        if (id) {
-            const item = window.appState.data.announcements.find(a => a.id === id);
-            if (item) {
-                document.getElementById('announcement-title').value = item.title || '';
-                document.getElementById('announcement-content').value = item.content || '';
-                if (item.image) {
-                    document.getElementById('announcement-image-base64').value = item.image;
-                    document.getElementById('announcement-image-preview').src = item.image;
-                    document.getElementById('announcement-image-preview-container').classList.remove('hidden');
-                }
-
-                if (item.fileData) {
-                    document.getElementById('announcement-doc-base64').value = item.fileData;
-                    document.getElementById('announcement-doc-name').value = item.fileName || 'dokumen.pdf';
-                    document.getElementById('announcement-file-preview-name').textContent = item.fileName || 'dokumen.pdf';
-                    document.getElementById('announcement-file-preview-container').classList.remove('hidden');
-                }
-
-                // Isi data tautan yang sudah tersimpan
-                if (item.linkUrl) {
-                    document.getElementById('announcement-link-type').value = item.linkType || 'manual';
-                    window.handleAnnouncementLinkTypeChange();
-                    document.getElementById('announcement-link-url').value = item.linkUrl || '';
-                    document.getElementById('announcement-link-title').value = item.linkTitle || '';
-                    form.dataset.linkPlatform = item.linkPlatform || '';
-                } else {
-                    document.getElementById('announcement-link-type').value = 'none';
-                    window.handleAnnouncementLinkTypeChange();
-                }
-            }
-        } else {
-            document.getElementById('announcement-link-type').value = 'none';
-            window.handleAnnouncementLinkTypeChange();
-        }
-
-        modal.classList.remove('hidden');
-        setTimeout(() => {
-            modal.classList.remove('opacity-0');
-            const content = document.getElementById('announcement-modal-content');
-            content.classList.remove('translate-y-full', 'md:scale-95');
-            content.classList.add('translate-y-0', 'md:scale-100');
-        }, 10);
-    };
-
-    window.closeModalAnnouncement = () => {
-            const modal = document.getElementById('announcement-modal');
-            const content = document.getElementById('announcement-modal-content');
-            modal.classList.add('opacity-0');
-            content.classList.remove('translate-y-0', 'md:scale-100');
-            content.classList.add('translate-y-full', 'md:scale-95');
-            setTimeout(() => modal.classList.add('hidden'), 300);
-        };
-
-        // Listener kompresi gambar pengumuman
-        document.getElementById('announcement-image-input')?.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            if (!file.type.match('image.*')) {
-                UI.showToast('Harap pilih file gambar', 'error');
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 700;
-                    const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
-                    canvas.width = img.width * scaleSize;
-                    canvas.height = img.height * scaleSize;
-                    
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
-                    document.getElementById('announcement-image-base64').value = dataUrl;
-                    document.getElementById('announcement-image-preview').src = dataUrl;
-                    document.getElementById('announcement-image-preview-container').classList.remove('hidden');
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-
-        // Listener unggah file lampiran dokumen pengumuman
-        document.getElementById('announcement-doc-input')?.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            // Maksimal 1.5MB
-            if (file.size > 1.5 * 1024 * 1024) {
-                UI.showToast('Ukuran file maksimal 1.5MB. Silakan gunakan tautan jika ukuran file lebih besar.', 'error');
-                this.value = '';
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                document.getElementById('announcement-doc-base64').value = event.target.result;
-                document.getElementById('announcement-doc-name').value = file.name;
-                document.getElementById('announcement-file-preview-name').textContent = file.name;
-                document.getElementById('announcement-file-preview-container').classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        });
-
-        document.getElementById('announcement-form')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!auth.currentUser) return;
-
-            if (!window.canManageAnnouncements()) {
-                return UI.showToast('Hanya Kepala Sekolah, Waka Kurikulum, Waka Kesiswaan, Bendahara, dan Media yang dapat menerbitkan pengumuman. Pengguna lain hanya dapat melihat dan mengunduh.', 'error');
-            }
-
-            const id = document.getElementById('announcement-modal-id').value;
-            const currentAuthor = window.appState.currentUser?.name || (window.appState.role === 'admin' ? 'Administrator' : 'Staf');
-            const linkType = document.getElementById('announcement-link-type').value;
-            const rawUrl = document.getElementById('announcement-link-url').value.trim();
-            const rawTitle = document.getElementById('announcement-link-title').value.trim();
-
-            const payload = {
-                title: document.getElementById('announcement-title').value.trim(),
-                content: document.getElementById('announcement-content').value.trim(),
-                image: document.getElementById('announcement-image-base64').value || '',
-                fileData: document.getElementById('announcement-doc-base64').value || '',
-                fileName: document.getElementById('announcement-doc-name').value || '',
-                linkType: linkType,
-                linkUrl: linkType !== 'none' ? rawUrl : '',
-                linkTitle: linkType !== 'none' ? (rawTitle || 'Buka Tautan Terkait') : '',
-                linkPlatform: linkType !== 'none' ? (e.target.dataset.linkPlatform || '') : '',
-                createdAt: id ? (window.appState.data.announcements.find(a => a.id === id)?.createdAt || Date.now()) : Date.now(),
-                authorName: currentAuthor,
-                authorRole: window.appState.role
-            };
-
-            const btn = e.target.querySelector('button[type="submit"]');
-            const origText = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-            btn.disabled = true;
-
-            try {
-                if (id) {
-                    await updateDoc(doc(db, getColPath('announcements'), id), payload);
-                    UI.showToast('Pengumuman berhasil diperbarui');
-                } else {
-                    await addDoc(collection(db, getColPath('announcements')), payload);
-                    UI.showToast('Pengumuman berhasil diterbitkan');
-                }
-                window.closeModalAnnouncement();
-            } catch (err) {
-                console.error("Save announcement error:", err);
-                UI.showToast('Gagal menyimpan pengumuman', 'error');
-            } finally {
-                btn.innerHTML = origText;
-                btn.disabled = false;
-            }
-        });
-
-        window.switchCurriculumTab = (tab) => {
-            window.appState.currentCurriculumTab = tab;
-            
-            document.getElementById('tab-mapel').classList.remove('border-blue-600', 'text-blue-600');
-            document.getElementById('tab-mapel').classList.add('border-transparent', 'text-gray-500');
-            document.getElementById('tab-ekskul').classList.remove('border-blue-600', 'text-blue-600');
-            document.getElementById('tab-ekskul').classList.add('border-transparent', 'text-gray-500');
-            
-            document.getElementById(`tab-${tab}`).classList.remove('border-transparent', 'text-gray-500');
-            document.getElementById(`tab-${tab}`).classList.add('border-blue-600', 'text-blue-600');
-            
-            renderCurriculum();
-        };
-
-        window.renderCurriculum = () => {
-            const tab = window.appState.currentCurriculumTab;
-            let dataList = tab === 'mapel' ? [...window.appState.data.mapel] : [...window.appState.data.ekskul];
-            
-            // Sort data mapel by code
-            if (tab === 'mapel') {
-                dataList.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
-            }
-            
-            // Actions setup
-            const deskActions = document.getElementById('desktop-actions-curriculum');
-            const mobActions = document.getElementById('mobile-actions-curriculum');
-            if(deskActions) {
-                deskActions.innerHTML = `
-                    <button onclick="openModalCurriculum()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-plus mr-2"></i>Tambah ${tab === 'mapel' ? 'Mapel' : 'Ekskul'}</button>
-                    <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm cursor-pointer"><i class="fa-solid fa-file-import mr-2"></i>Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, '${tab}')"></label>
-                    <button onclick="handleExport('${tab}')" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-file-export mr-2"></i>Export</button>
-                    <button onclick="downloadTemplate('${tab}')" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm"><i class="fa-solid fa-download mr-2"></i>Template</button>
-                `;
-            }
-            if(mobActions) {
-                mobActions.innerHTML = `
-                    <button onclick="openModalCurriculum()" class="w-full text-center bg-blue-600 text-white px-3 py-2.5 rounded-lg text-xs font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-plus"></i> Tambah ${tab === 'mapel' ? 'Mapel' : 'Ekskul'}</button>
-                    <label class="flex-1 text-center bg-emerald-600 text-white px-2 py-2 rounded-lg text-xs font-medium cursor-pointer shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-import mr-1"></i> Import <input type="file" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event, '${tab}')"></label>
-                    <button onclick="handleExport('${tab}')" class="flex-1 text-center bg-slate-700 text-white px-2 py-2 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-file-export mr-1"></i> Export</button>
-                    <button onclick="downloadTemplate('${tab}')" class="flex-1 text-center bg-amber-500 text-white px-2 py-2 rounded-lg text-xs font-medium shadow-sm active:scale-95 transition"><i class="fa-solid fa-download mr-1"></i> Template</button>
-                `;
-            }
-
-            // Headers Setup
-            const thead = document.getElementById('thead-curriculum');
-            if(thead) {
-                thead.innerHTML = tab === 'mapel' ? `
-                    <th class="p-4 font-semibold">Kode Mapel</th>
-                    <th class="p-4 font-semibold">Nama Mata Pelajaran</th>
-                    <th class="p-4 font-semibold text-right">Aksi</th>
-                ` : `
-                    <th class="p-4 font-semibold">Kode Ekskul</th>
-                    <th class="p-4 font-semibold">Nama Ekstrakurikuler</th>
-                    <th class="p-4 font-semibold text-right">Aksi</th>
-                `;
-            }
-
-            const tbody = document.getElementById('table-curriculum');
-            const emptyDesktop = document.getElementById('empty-curriculum-desktop');
-            const mobileContainer = document.getElementById('list-curriculum-mobile');
-            const emptyMobile = document.getElementById('empty-curriculum-mobile');
-            if (!tbody || !mobileContainer) return;
-
-            tbody.innerHTML = '';
-            mobileContainer.innerHTML = '';
-
-            if (dataList.length === 0) {
-                emptyDesktop.classList.remove('hidden');
-                emptyMobile.classList.remove('hidden');
-            } else {
-                emptyDesktop.classList.add('hidden');
-                emptyMobile.classList.add('hidden');
-                dataList.forEach(d => {
-                    const col1 = d.code;
-                    const col2 = d.name;
-
-                    tbody.innerHTML += `
-                        <tr class="hover:bg-gray-50 transition">
-                            <td class="p-4 border-b border-gray-50 font-mono text-sm">${col1}</td>
-                            <td class="p-4 border-b border-gray-50 font-medium text-gray-800">${col2}</td>
-                            <td class="p-4 border-b border-gray-50 text-right">
-                                <button onclick="openModalCurriculum('${d.id}')" class="text-blue-500 hover:text-blue-700 mx-1 p-1"><i class="fa-solid fa-pen-to-square"></i></button>
-                                <button onclick="deleteData('${tab}', '${d.id}')" class="text-red-500 hover:text-red-700 mx-1 p-1"><i class="fa-solid fa-trash"></i></button>
-                            </td>
-                        </tr>
-                    `;
-
-                    mobileContainer.innerHTML += `
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col gap-2">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <div class="font-bold text-gray-800 text-sm">${col2}</div>
-                                    <div class="text-xs text-gray-500 mt-1"><span class="bg-gray-100 px-2 py-0.5 rounded font-mono">${col1}</span></div>
-                                </div>
-                                <div class="flex gap-1 shrink-0">
-                                    <button onclick="openModalCurriculum('${d.id}')" class="text-blue-500 bg-blue-50 hover:bg-blue-100 w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95"><i class="fa-solid fa-pen text-xs"></i></button>
-                                    <button onclick="deleteData('${tab}', '${d.id}')" class="text-red-500 bg-red-50 hover:bg-red-100 w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95"><i class="fa-solid fa-trash text-xs"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
+                    label: `WhatsApp Sekolah (${prof.wa})`,
+                    url: `https://wa.me/${cleanWa}`,
+                    title: 'Hubungi WhatsApp Sekolah',
+                    platform: 'WhatsApp'
                 });
             }
+
+            if (prof.email) {
+                options.push({
+                    label: `Email Sekolah (${prof.email})`,
+                    url: `mailto:${prof.email}`,
+                    title: 'Kirim Email ke Sekolah',
+                    platform: 'Email'
+                });
+            }
+
+            if (Array.isArray(prof.socials)) {
+                prof.socials.forEach(soc => {
+                    if (soc.url) {
+                        options.push({
+                            label: `${soc.platform}: ${soc.url}`,
+                            url: soc.url,
+                            title: `Kunjungi ${soc.platform}`,
+                            platform: soc.platform
+                        });
+                    }
+                });
+            }
+
+            return options;
         };
 
-        window.openModalCurriculum = (id = null) => {
-            const tab = window.appState.currentCurriculumTab;
-            const modal = document.getElementById('curriculum-modal');
-            const form = document.getElementById('curriculum-form');
-            form.reset();
+        window.handleAnnouncementLinkTypeChange = () => {
+            const type = document.getElementById('announcement-link-type')?.value;
+            const profileWrap = document.getElementById('announcement-profile-link-wrap');
+            const manualWrap = document.getElementById('announcement-manual-link-wrap');
+            const urlInput = document.getElementById('announcement-link-url');
+            const titleInput = document.getElementById('announcement-link-title');
+            const form = document.getElementById('announcement-form');
 
-            document.getElementById('c-modal-type').value = tab;
-            document.getElementById('c-modal-id').value = id || '';
-            
-            document.getElementById('c-modal-title').textContent = id ? `Edit ${tab === 'mapel' ? 'Mapel' : 'Ekskul'}` : `Tambah ${tab === 'mapel' ? 'Mapel' : 'Ekskul'}`;
-            document.getElementById('c-modal-label-1').textContent = tab === 'mapel' ? 'Kode Mapel' : 'Kode Ekskul';
-            document.getElementById('c-modal-label-2').textContent = tab === 'mapel' ? 'Nama Mata Pelajaran' : 'Nama Ekstrakurikuler';
+            if (type === 'none') {
+                profileWrap?.classList.add('hidden');
+                manualWrap?.classList.add('hidden');
+                if (urlInput) urlInput.value = '';
+                if (titleInput) titleInput.value = '';
+                if (form) form.dataset.linkPlatform = '';
+            } else if (type === 'profile') {
+                profileWrap?.classList.remove('hidden');
+                manualWrap?.classList.remove('hidden');
+                const select = document.getElementById('announcement-profile-link-select');
+                const opts = window.getProfileLinkOptions();
+                if (select) {
+                    select.innerHTML = opts.length > 0
+                        ? '<option value="">-- Pilih Tautan dari Profil --</option>' + opts.map((o, idx) => `<option value="${idx}">${o.label}</option>`).join('')
+                        : '<option value="">-- Tidak ada tautan di Profil --</option>';
+                }
+            } else {
+                profileWrap?.classList.add('hidden');
+                manualWrap?.classList.remove('hidden');
+                if (form) form.dataset.linkPlatform = '';
+            }
+        };
+
+        window.handleAnnouncementProfileLinkSelect = () => {
+            const select = document.getElementById('announcement-profile-link-select');
+            const urlInput = document.getElementById('announcement-link-url');
+            const titleInput = document.getElementById('announcement-link-title');
+            const form = document.getElementById('announcement-form');
+            const opts = window.getProfileLinkOptions();
+
+            const idx = select?.value;
+            if (idx !== '' && opts[idx]) {
+                const opt = opts[idx];
+                if (urlInput) urlInput.value = opt.url;
+                if (titleInput) titleInput.value = opt.title;
+                if (form) form.dataset.linkPlatform = opt.platform || '';
+            }
+        };
+
+        // Helper pengecekan hak akses kelola pengumuman: Admin atau Kepala Sekolah, Waka Kurikulum, Waka Kesiswaan, Bendahara, Media
+        window.canManageAnnouncements = () => {
+            if (window.appState.role === 'admin') return true;
+            if (window.appState.role === 'staff') {
+                const allowedPositions = ['Kepala Sekolah', 'Waka Kurikulum', 'Waka Kesiswaan', 'Bendahara', 'Media'];
+                const userPos = String(window.appState.currentUser?.position || '').trim();
+                return allowedPositions.includes(userPos);
+            }
+            return false;
+        };
+
+        window.openModalAnnouncement = (id = null) => {
+            if (!window.canManageAnnouncements()) {
+                return UI.showToast("Anda hanya memiliki hak akses untuk melihat dan mengunduh pengumuman", "error");
+            }
+
+            const modal = document.getElementById('announcement-modal');
+            const form = document.getElementById('announcement-form');
+            form.reset();
+            window.removeAnnouncementImage();
+            window.removeAnnouncementDocFile();
+
+            form.dataset.linkPlatform = '';
+            document.getElementById('announcement-modal-id').value = id || '';
+            document.getElementById('announcement-modal-title').textContent = id ? 'Edit Pengumuman' : 'Buat Pengumuman';
 
             if (id) {
-                const collectionList = tab === 'mapel' ? window.appState.data.mapel : window.appState.data.ekskul;
-                const item = collectionList.find(i => i.id === id);
+                const item = window.appState.data.announcements.find(a => a.id === id);
                 if (item) {
-                    document.getElementById('c-modal-input-1').value = item.code;
-                    document.getElementById('c-modal-input-2').value = item.name;
+                    document.getElementById('announcement-title').value = item.title || '';
+                    document.getElementById('announcement-content').value = item.content || '';
+                    if (item.image) {
+                        document.getElementById('announcement-image-base64').value = item.image;
+                        document.getElementById('announcement-image-preview').src = item.image;
+                        document.getElementById('announcement-image-preview-container').classList.remove('hidden');
+                    }
+
+                    if (item.fileData) {
+                        document.getElementById('announcement-doc-base64').value = item.fileData;
+                        document.getElementById('announcement-doc-name').value = item.fileName || 'dokumen.pdf';
+                        document.getElementById('announcement-file-preview-name').textContent = item.fileName || 'dokumen.pdf';
+                        document.getElementById('announcement-file-preview-container').classList.remove('hidden');
+                    }
+
+                    if (item.linkUrl) {
+                        document.getElementById('announcement-link-type').value = item.linkType || 'manual';
+                        window.handleAnnouncementLinkTypeChange();
+                        document.getElementById('announcement-link-url').value = item.linkUrl || '';
+                        document.getElementById('announcement-link-title').value = item.linkTitle || '';
+                        form.dataset.linkPlatform = item.linkPlatform || '';
+                    } else {
+                        document.getElementById('announcement-link-type').value = 'none';
+                        window.handleAnnouncementLinkTypeChange();
+                    }
                 }
+            } else {
+                document.getElementById('announcement-link-type').value = 'none';
+                window.handleAnnouncementLinkTypeChange();
             }
 
             modal.classList.remove('hidden');
             setTimeout(() => {
                 modal.classList.remove('opacity-0');
-                const content = document.getElementById('curriculum-modal-content');
+                const content = document.getElementById('announcement-modal-content');
                 content.classList.remove('translate-y-full', 'md:scale-95');
                 content.classList.add('translate-y-0', 'md:scale-100');
             }, 10);
@@ -16205,10 +16453,72 @@
             container.innerHTML = '';
 
             const dateInput = document.getElementById('attendance-date');
-            const dateObj = new Date((dateInput?.value || '') + 'T00:00:00');
-            if (dateObj.getDay() === 5) {
-                if (emptyMsg) emptyMsg.textContent = "Hari Jum'at adalah hari libur. Tidak ada presensi.";
-                emptyContainer?.classList.remove('hidden');
+            const selectedDateVal = dateInput?.value || '';
+            const hol = window.checkIsDateHoliday(selectedDateVal, selectedClassId);
+
+            // TAMPILAN STATUS HARI LIBUR PADA ABSENSI SISWA
+            if (hol.isHoliday) {
+                emptyContainer?.classList.add('hidden');
+
+                let html = `
+                    <div class="col-span-full bg-purple-50 border border-purple-200 p-4 rounded-2xl flex items-center gap-3 text-purple-900 shadow-2xs mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 text-lg shadow-2xs">
+                            <i class="fa-solid fa-umbrella-beach"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-purple-950 flex items-center gap-2 flex-wrap">
+                                <span>Hari Libur Sekolah</span>
+                                <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
+                            </div>
+                            <div class="text-xs text-purple-700 mt-0.5">Tidak ada kegiatan pembelajaran atau presensi pada hari libur.</div>
+                        </div>
+                    </div>
+                `;
+
+                if (studentsInClass.length === 0) {
+                    html += '<div class="col-span-full py-8 text-center text-gray-400 bg-white rounded-2xl border border-gray-100">Belum ada siswa di rombel ini.</div>';
+                    container.innerHTML = html;
+                    window.updateAttendanceSummary();
+                    return;
+                }
+
+                studentsInClass.forEach((st, idx) => {
+                    const avatarUrl = st.photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(st.name) + '&background=random';
+                    const scheduleSlots = schedules.length > 0 ? schedules : [{ id: 'holiday_slot', activityName: 'Libur Sekolah', time: 'Sepanjang Hari' }];
+                    
+                    const scheduleHtml = scheduleSlots.map((sch, sIdx) => `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/60 border border-purple-100 gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[11px] font-bold text-purple-950 truncate">${sch.activityName || sch.mapelName || 'Libur'}</div>
+                                <div class="text-[9px] text-purple-600 font-mono mt-0.5"><i class="fa-solid fa-umbrella-beach mr-1 text-[8px]"></i>${sch.time || 'Libur'}</div>
+                            </div>
+                            <div class="shrink-0">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white border border-purple-700 shadow-2xs">Libur</span>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    html += `
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-purple-200/80 flex flex-col justify-between gap-3.5 hover:shadow-md transition">
+                            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover border border-purple-200 shrink-0">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-gray-900 text-sm truncate flex items-center gap-1.5">
+                                            <span class="text-xs font-semibold text-gray-400">#${idx + 1}</span>
+                                            <span class="truncate">${st.name}</span>
+                                        </div>
+                                        <div class="text-[11px] font-mono text-gray-400">NISN: ${st.nisn || '-'}</div>
+                                    </div>
+                                </div>
+                                <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-0.5 rounded-full text-xs border border-purple-200">Libur</span>
+                            </div>
+                            <div class="space-y-2">${scheduleHtml}</div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
                 window.updateAttendanceSummary();
                 return;
             }
@@ -16271,33 +16581,45 @@
         };
 
         window.getAttendanceFullBadgeClass = (status) => {
-            switch(status) {
-                case 'Hadir': return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
-                case 'Sakit': return 'bg-blue-100 text-blue-700 border border-blue-200';
-                case 'Izin': return 'bg-amber-100 text-amber-700 border border-amber-200';
-                case 'Alpa': return 'bg-red-100 text-red-700 border border-red-200';
-                case 'Belum Absen': return 'bg-slate-50 border-slate-300 text-slate-600 border';
-                default: return 'bg-gray-100 text-gray-400 border border-gray-200';
-            }
+            const s = String(status || '').toLowerCase();
+            if (s.includes('libur') || s === 'lbr') return 'bg-purple-600 text-white border-purple-700 shadow-xs font-bold';
+            if (s.includes('hadir') || s === 'h') return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
+            if (s.includes('sakit') || s === 's') return 'bg-blue-100 text-blue-700 border border-blue-200';
+            if (s.includes('izin') || s === 'i') return 'bg-amber-100 text-amber-700 border border-amber-200';
+            if (s.includes('alpa') || s === 'a') return 'bg-red-100 text-red-700 border border-red-200';
+            if (s.includes('belum')) return 'bg-slate-50 border-slate-300 text-slate-600 border';
+            return 'bg-gray-100 text-gray-400 border border-gray-200';
         };
 
         window.getAttendanceDropdownColor = (status) => {
-            switch(status) {
-                case 'Hadir': return 'bg-emerald-50 text-emerald-700 border-emerald-300';
-                case 'Sakit': return 'bg-blue-50 text-blue-700 border-blue-300';
-                case 'Izin': return 'bg-amber-50 text-amber-700 border-amber-300';
-                case 'Alpa': return 'bg-red-50 text-red-700 border-red-300';
-                case 'Belum Absen': return 'bg-slate-50 border-slate-300 text-slate-600';
-                default: return 'bg-white text-gray-700 border-gray-300';
-            }
+            const s = String(status || '').toLowerCase();
+            if (s.includes('libur') || s === 'lbr') return 'bg-purple-600 text-white border-purple-700 font-bold';
+            if (s.includes('hadir') || s === 'h') return 'bg-emerald-50 text-emerald-700 border-emerald-300';
+            if (s.includes('sakit') || s === 's') return 'bg-blue-50 text-blue-700 border-blue-300';
+            if (s.includes('izin') || s === 'i') return 'bg-amber-50 text-amber-700 border-amber-300';
+            if (s.includes('alpa') || s === 'a') return 'bg-red-50 text-red-700 border-red-300';
+            if (s.includes('belum')) return 'bg-slate-50 border-slate-300 text-slate-600';
+            return 'bg-white text-gray-700 border-gray-300';
         };
 
         window.updateAttendanceSummary = () => {
-            let hadir = 0, sakit = 0, izin = 0, alpa = 0;
             const classSelect = document.getElementById('attendance-class');
             if (!classSelect) return;
 
             const selectedClassId = classSelect.value;
+            const dateInput = document.getElementById('attendance-date');
+            const selectedDateVal = dateInput?.value || '';
+            const hol = window.checkIsDateHoliday(selectedDateVal, selectedClassId);
+
+            if (hol.isHoliday) {
+                if (document.getElementById('count-hadir')) document.getElementById('count-hadir').textContent = 0;
+                if (document.getElementById('count-sakit')) document.getElementById('count-sakit').textContent = 0;
+                if (document.getElementById('count-izin')) document.getElementById('count-izin').textContent = 0;
+                if (document.getElementById('count-alpa')) document.getElementById('count-alpa').textContent = 0;
+                return;
+            }
+
+            let hadir = 0, sakit = 0, izin = 0, alpa = 0;
             const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === selectedClassId);
             const schedules = window.currentClassSchedules || [];
 
@@ -16954,7 +17276,7 @@
 
             if (!thead || !tbody) return;
 
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === classId);
+            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
             studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
             if (studentsInClass.length === 0) {
@@ -16967,6 +17289,11 @@
             }
 
             if (emptyEl) emptyEl.classList.add('hidden');
+
+            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
+            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
+            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
+            const isReadOnlyViewer = isSpecialWaliKelas || isSpecialWaka || isSpecialKepsek;
 
             const cat = window.currentGradeCategory;
 
@@ -16993,7 +17320,7 @@
                                 <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
                             </td>
                             <td class="p-2 text-center border-l border-gray-100">
-                                <select onchange="window.setEkskulGrade('${st.id}', 'predikat', this.value)" class="w-full max-w-[180px] h-8 px-2 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-yellow-500 cursor-pointer mx-auto">
+                                <select onchange="window.setEkskulGrade('${st.id}', 'predikat', this.value)" ${isReadOnlyViewer ? 'disabled title="Mode Pantau: Hanya dapat diubah oleh Guru Pembina"' : ''} class="w-full max-w-[180px] h-8 px-2 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-yellow-500 cursor-pointer mx-auto ${isReadOnlyViewer ? 'opacity-60 cursor-not-allowed bg-gray-100' : ''}">
                                     <option value="Sangat Baik" ${predikat === 'Sangat Baik' ? 'selected' : ''}>Sangat Baik</option>
                                     <option value="Baik" ${predikat === 'Baik' ? 'selected' : ''}>Baik</option>
                                     <option value="Cukup" ${predikat === 'Cukup' ? 'selected' : ''}>Cukup</option>
@@ -17068,7 +17395,7 @@
                         return `
                             <th class="p-2 text-center ${multiColumnConfigs[cat] ? 'w-24' : 'w-28'} font-semibold align-top border-l border-gray-200/80">
                                 <div class="font-bold text-gray-800 text-xs mb-1.5">${c.label}</div>
-                                <button type="button" onclick="window.openModalLingkupMateri('${c.id}', '${c.label}')" class="inline-flex items-center justify-center gap-1 px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition active:scale-95 cursor-pointer shadow-2xs ${btnColor}" title="${isSet ? 'Lingkup Materi & TP sudah diisi (Klik untuk edit)' : 'Wajib diisi sebelum input nilai kolom ini'}">
+                                <button type="button" onclick="window.openModalLingkupMateri('${c.id}', '${c.label}')" class="inline-flex items-center justify-center gap-1 px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition active:scale-95 cursor-pointer shadow-2xs ${btnColor}" title="${isSet ? 'Lingkup Materi & TP sudah diisi (Klik untuk lihat/edit)' : 'Wajib diisi sebelum input nilai kolom ini'}">
                                     ${iconStatus}
                                     <span>TP</span>
                                 </button>
@@ -17089,7 +17416,7 @@
                     const vals = [1,2,3,4,5,6,7,8].map(n => rec[`${prefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
                     if (vals.length > 0) {
                         avgVal = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-                        rec[prefix] = avgVal; // Simpan nilai rata-rata ke kolom induk
+                        rec[prefix] = avgVal;
                     } else if (rec[prefix] !== undefined && rec[prefix] !== '') {
                         avgVal = rec[prefix];
                     }
@@ -17107,7 +17434,7 @@
                     const isColConfigured = Boolean(state[keyPrefix + '_materi'] && state[keyPrefix + '_tp']);
                     const val = rec[c.id] !== undefined ? rec[c.id] : '';
                     
-                    if (!isColConfigured) {
+                    if (!isColConfigured && !isReadOnlyViewer) {
                         return `
                             <td class="p-2 text-center border-l border-gray-100 bg-amber-50/20">
                                 <button type="button" onclick="window.openModalLingkupMateri('${c.id}', '${c.label}')" class="w-16 h-8 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-dashed border-amber-300 rounded-lg hover:bg-amber-100 transition flex items-center justify-center gap-1 mx-auto cursor-pointer" title="Isi Lingkup & TP kolom ${c.label} terlebih dahulu">
@@ -17119,7 +17446,7 @@
 
                     return `
                         <td class="p-2 text-center border-l border-gray-100">
-                            <input type="number" min="0" max="100" value="${val}" onchange="window.setGrade('${st.id}', '${c.id}', this.value)" class="w-16 h-8 text-center text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition">
+                            <input type="number" min="0" max="100" value="${val}" ${isReadOnlyViewer ? 'readonly disabled title="Mode Pantau: Hanya dapat diubah oleh Guru Pengajar"' : ''} onchange="window.setGrade('${st.id}', '${c.id}', this.value)" class="w-16 h-8 text-center text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition ${isReadOnlyViewer ? 'opacity-65 cursor-not-allowed bg-gray-100' : ''}">
                         </td>
                     `;
                 }).join('');
