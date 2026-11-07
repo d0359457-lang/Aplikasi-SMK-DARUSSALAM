@@ -877,7 +877,7 @@
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/80 shadow-sm mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center shrink-0">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Rombel / Kelas</label>
-                        <select id="grades-class" onchange="window.loadGradesData()" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-yellow-500 transition cursor-pointer shadow-sm">
+                        <select id="grades-class" onchange="window.onGradeClassChange()" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-yellow-500 transition cursor-pointer shadow-sm">
                             <!-- Populated dynamically -->
                         </select>
                     </div>
@@ -2493,7 +2493,7 @@
             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4 shrink-0">
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Rombel / Kelas</label>
-                    <select id="perangkat-class" onchange="window.renderPerangkatCards()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer">
+                    <select id="perangkat-class" onchange="window.onPerangkatClassChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer">
                         <option value="">-- Pilih Rombel --</option>
                     </select>
                 </div>
@@ -9574,10 +9574,6 @@
 
             const normStr = (str) => String(str || '').trim().toLowerCase();
             const me = window.appState.currentUser || {};
-            const isFlexibleTeacher = Boolean(me.allowFlexibleAttendance) || (window.appState.data.staff || []).some(st => 
-                (st.id === me.id || (st.session_number && me.session_number && String(st.session_number).trim() === String(me.session_number).trim())) && 
-                st.allowFlexibleAttendance
-            );
 
             if (isSpecialWaliKelas) {
                 classes = classes.filter(c => 
@@ -9592,11 +9588,10 @@
                     const dateObj = new Date(selectedDate + 'T00:00:00');
                     dayName = dayNames[dateObj.getDay()];
                 }
+                // Tampilkan rombel sesuai jadwal mengajar pada hari tersebut
                 const mySchedules = (window.appState.data.schedules || []).filter(s => {
-                    const matchTeacher = (s.teacherId && s.teacherId === me.id) ||
-                                         (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name));
-                    // Jika Master Guru aktif, jangan batasi kelas dengan jadwal hari ini
-                    const matchDay = isFlexibleTeacher || !dayName || normStr(s.day) === normStr(dayName);
+                    const matchTeacher = window.isTeacherMatchingSchedule(me, s);
+                    const matchDay = !dayName || normStr(s.day) === normStr(dayName);
                     return matchTeacher && matchDay;
                 });
                 const allowedClassIds = new Set();
@@ -9608,9 +9603,7 @@
                         if (s.className) allowedClassIds.add(s.className);
                     }
                 });
-                if (allowedClassIds.size > 0) {
-                    classes = classes.filter(c => allowedClassIds.has(c.id) || allowedClassIds.has(c.name));
-                }
+                classes = classes.filter(c => allowedClassIds.has(c.id) || allowedClassIds.has(c.name));
             }
 
             const currentVal = classSelect.value;
@@ -9643,10 +9636,7 @@
                         (c.homeroomTeacherName && me.name && c.homeroomTeacherName.trim().toLowerCase() === me.name.trim().toLowerCase())
                     );
                 } else if (window.appState.role === 'staff' && !isSupervisory) {
-                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => 
-                        (s.teacherId && s.teacherId === me.id) ||
-                        (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name))
-                    );
+                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => window.isTeacherMatchingSchedule(me, s));
                     const allowedWeeklyClassIds = new Set();
                     myAllSchedules.forEach(s => {
                         if (s.classId === 'all') {
@@ -10028,33 +10018,15 @@
 
             const normStr = (str) => String(str || '').trim().toLowerCase();
             const me = window.appState.currentUser || {};
-            const isFlexibleTeacher = Boolean(me.allowFlexibleAttendance) || (window.appState.data.staff || []).some(st => 
-                (st.id === me.id || (st.session_number && me.session_number && String(st.session_number).trim() === String(me.session_number).trim())) && 
-                st.allowFlexibleAttendance
-            );
 
             let schedules = (window.appState.data.schedules || []).filter(s => {
                 const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && normStr(s.activityName).includes('istirahat'));
                 const matchesClass = (s.classId === selectedClassId || s.classId === 'all' || normStr(s.className) === normStr(selectedClassName) || s.classId === selectedClassName);
-                const matchesTeacher = isPrivilegedViewer || (
-                    (s.teacherId && s.teacherId === me.id) ||
-                    (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name))
-                );
-                // Jika Master Guru aktif, muat sesi jam yang diajar guru di rombel tersebut tanpa terhalang nama hari
-                const matchesDay = isFlexibleTeacher || normStr(s.day) === normStr(dayName);
+                const matchesTeacher = isPrivilegedViewer || window.isTeacherMatchingSchedule(me, s);
+                // Menampilkan jadwal mengajar pada hari yang dipilih
+                const matchesDay = normStr(s.day) === normStr(dayName);
                 return matchesDay && matchesClass && !isBreak && matchesTeacher;
             });
-
-            // Jika hasil filter berdasarkan hari kosong padahal guru memiliki izin Master Guru, tampilkan semua sesi jadwal guru di rombel tersebut
-            if (schedules.length === 0 && isFlexibleTeacher) {
-                schedules = (window.appState.data.schedules || []).filter(s => {
-                    const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && normStr(s.activityName).includes('istirahat'));
-                    const matchesClass = (s.classId === selectedClassId || s.classId === 'all' || normStr(s.className) === normStr(selectedClassName) || s.classId === selectedClassName);
-                    const matchesTeacher = (s.teacherId && s.teacherId === me.id) ||
-                                           (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name));
-                    return matchesClass && !isBreak && matchesTeacher;
-                });
-            }
 
             schedules.sort((a, b) => (a.startTime || a.time || '').localeCompare(b.startTime || b.time || ''));
             window.currentClassSchedules = schedules;
@@ -16572,10 +16544,6 @@
 
             const normStr = (str) => String(str || '').trim().toLowerCase();
             const me = window.appState.currentUser || {};
-            const isFlexibleTeacher = Boolean(me.allowFlexibleAttendance) || (window.appState.data.staff || []).some(st => 
-                (st.id === me.id || (st.session_number && me.session_number && String(st.session_number).trim() === String(me.session_number).trim())) && 
-                st.allowFlexibleAttendance
-            );
 
             if (isSpecialWaliKelas) {
                 classes = classes.filter(c => 
@@ -16590,11 +16558,10 @@
                     const dateObj = new Date(selectedDate + 'T00:00:00');
                     dayName = dayNames[dateObj.getDay()];
                 }
+                // Tampilkan rombel sesuai jadwal mengajar pada hari tersebut
                 const mySchedules = (window.appState.data.schedules || []).filter(s => {
-                    const matchTeacher = (s.teacherId && s.teacherId === me.id) ||
-                                         (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name));
-                    // Jika Master Guru aktif, jangan batasi kelas dengan jadwal hari ini
-                    const matchDay = isFlexibleTeacher || !dayName || normStr(s.day) === normStr(dayName);
+                    const matchTeacher = window.isTeacherMatchingSchedule(me, s);
+                    const matchDay = !dayName || normStr(s.day) === normStr(dayName);
                     return matchTeacher && matchDay;
                 });
                 const allowedClassIds = new Set();
@@ -16606,9 +16573,7 @@
                         if (s.className) allowedClassIds.add(s.className);
                     }
                 });
-                if (allowedClassIds.size > 0) {
-                    classes = classes.filter(c => allowedClassIds.has(c.id) || allowedClassIds.has(c.name));
-                }
+                classes = classes.filter(c => allowedClassIds.has(c.id) || allowedClassIds.has(c.name));
             }
 
             const currentVal = classSelect.value;
@@ -16641,10 +16606,7 @@
                         (c.homeroomTeacherName && me.name && normStr(c.homeroomTeacherName) === normStr(me.name))
                     );
                 } else if (window.appState.role === 'staff' && !isSupervisory) {
-                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => 
-                        (s.teacherId && s.teacherId === me.id) ||
-                        (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name))
-                    );
+                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => window.isTeacherMatchingSchedule(me, s));
                     const allowedWeeklyClassIds = new Set();
                     myAllSchedules.forEach(s => {
                         if (s.classId === 'all') {
@@ -16791,33 +16753,15 @@
 
             const normStr = (str) => String(str || '').trim().toLowerCase();
             const me = window.appState.currentUser || {};
-            const isFlexibleTeacher = Boolean(me.allowFlexibleAttendance) || (window.appState.data.staff || []).some(st => 
-                (st.id === me.id || (st.session_number && me.session_number && String(st.session_number).trim() === String(me.session_number).trim())) && 
-                st.allowFlexibleAttendance
-            );
 
             let schedules = (window.appState.data.schedules || []).filter(s => {
                 const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && normStr(s.activityName).includes('istirahat'));
                 const matchesClass = (s.classId === selectedClassId || s.classId === 'all' || normStr(s.className) === normStr(selectedClassName) || s.classId === selectedClassName);
-                const matchesRole = isPrivilegedViewer || (
-                    (s.teacherId && s.teacherId === me.id) ||
-                    (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name))
-                );
-                // Jika Master Guru aktif, jangan kunci jadwal berdasarkan nama hari
-                const matchesDay = isFlexibleTeacher || normStr(s.day) === normStr(dayName);
+                const matchesRole = isPrivilegedViewer || window.isTeacherMatchingSchedule(me, s);
+                // Menampilkan jadwal mengajar pada hari yang dipilih
+                const matchesDay = normStr(s.day) === normStr(dayName);
                 return matchesDay && matchesClass && !isBreak && matchesRole;
             });
-
-            // Fallback: Jika pada hari tersebut kosong, namun guru memiliki izin Master Guru di rombel tersebut, ambil semua sesi mengajarnya di rombel ini
-            if (schedules.length === 0 && isFlexibleTeacher) {
-                schedules = (window.appState.data.schedules || []).filter(s => {
-                    const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && normStr(s.activityName).includes('istirahat'));
-                    const matchesClass = (s.classId === selectedClassId || s.classId === 'all' || normStr(s.className) === normStr(selectedClassName) || s.classId === selectedClassName);
-                    const matchesRole = (s.teacherId && s.teacherId === me.id) ||
-                                        (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name));
-                    return matchesClass && !isBreak && matchesRole;
-                });
-            }
 
             schedules.sort((a, b) => (a.startTime || a.time || '').localeCompare(b.startTime || b.time || ''));
             window.currentClassSchedules = schedules;
@@ -18070,63 +18014,283 @@
         };
 
         // ==========================================
-        // FITUR CETAK RAPOR (KHUSUS UAS)
+        // FITUR PERANGKAT PEMBELAJARAN
         // ==========================================
-        window.initRaporView = () => {
-            const classSelect = document.getElementById('rapor-class');
+        window.initPerangkatView = () => {
+            const classSelect = document.getElementById('perangkat-class');
+            const btnUpload = document.getElementById('btn-upload-perangkat');
             if (!classSelect) return;
-            const classes = [...(window.appState.data.classes || [])];
+
+            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
+            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
+
+            // Jika dibuka melalui Akses Khusus Waka Kurikulum atau Kepsek, sembunyikan tombol Upload
+            if (btnUpload) {
+                if (isSpecialWaka || isSpecialKepsek) {
+                    btnUpload.classList.add('hidden');
+                } else {
+                    btnUpload.classList.remove('hidden');
+                }
+            }
+
+            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+            if (classes.length === 0 && (window.appState.data.classes || []).length > 0) {
+                classes = [...(window.appState.data.classes || [])];
+            }
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
             classes.sort((a, b) => {
                 const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
                 if (diff !== 0) return diff;
                 return (a.name || '').localeCompare(b.name || '');
             });
-            classSelect.innerHTML = '<option value="">-- Pilih Rombel --</option>' + classes.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('');
-            window.renderRaporTable();
+
+            // Pada login guru, tampilkan seluruh kelas/rombel yang diajar oleh guru tersebut
+            if (window.appState.role === 'staff' && !isSpecialWaka && !isSpecialKepsek) {
+                const me = window.appState.currentUser;
+                const mySchedules = (window.appState.data.schedules || []).filter(s => window.isTeacherMatchingSchedule(me, s));
+                const allowedClassIds = new Set();
+                const allowedClassNames = new Set();
+
+                mySchedules.forEach(s => {
+                    if (s.classId === 'all') {
+                        classes.forEach(c => allowedClassIds.add(c.id));
+                    } else {
+                        if (s.classId) allowedClassIds.add(String(s.classId).trim());
+                        if (s.className) allowedClassNames.add(String(s.className).trim().toLowerCase());
+                    }
+                });
+
+                if (allowedClassIds.size > 0 || allowedClassNames.size > 0) {
+                    const filteredClasses = classes.filter(c => 
+                        allowedClassIds.has(String(c.id).trim()) || 
+                        allowedClassNames.has(String(c.name).trim().toLowerCase())
+                    );
+                    if (filteredClasses.length > 0) {
+                        classes = filteredClasses;
+                    }
+                }
+            }
+
+            classSelect.innerHTML = classes.length > 0
+                ? `<option value="">-- Pilih Rombel --</option>` + classes.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('')
+                : `<option value="">-- Tidak ada rombel --</option>`;
+
+            // Jika hanya ada satu kelas atau kelas sudah terpilih, langsung perbarui mapelnya
+            window.updatePerangkatMapelOptions();
+            window.renderPerangkatCards();
         };
 
-        // ==========================================
-        // FITUR RAPOR DIGITAL
-        // ==========================================
-        window.currentRaporDigitalTab = 'rapor';
+        window.onPerangkatClassChange = () => {
+            window.updatePerangkatMapelOptions();
+            window.renderPerangkatCards();
+        };
 
-        window.switchRaporDigitalTab = (tab) => {
-            window.currentRaporDigitalTab = tab;
-            const tabs = ['sampul', 'sekolah', 'siswa', 'rapor'];
+        window.updatePerangkatMapelOptions = () => {
+            const classSelect = document.getElementById('perangkat-class');
+            const mapelSelect = document.getElementById('perangkat-mapel');
+            if (!classSelect || !mapelSelect) return;
 
-            tabs.forEach(t => {
-                const btn = document.getElementById(`tab-rd-${t}`);
-                const sec = document.getElementById(`rd-section-${t}`);
-                if (btn) {
-                    if (t === tab) {
-                        btn.classList.add('ring-2', 'ring-offset-2');
-                        if (t === 'sampul') btn.classList.add('ring-orange-500', 'border-orange-400');
-                        else if (t === 'sekolah') btn.classList.add('ring-blue-500', 'border-blue-400');
-                        else if (t === 'siswa') btn.classList.add('ring-emerald-500', 'border-emerald-400');
-                        else btn.classList.add('ring-purple-500', 'border-purple-400');
-                    } else {
-                        btn.classList.remove('ring-2', 'ring-offset-2', 'ring-orange-500', 'ring-blue-500', 'ring-emerald-500', 'ring-purple-500', 'border-orange-400', 'border-blue-400', 'border-emerald-400', 'border-purple-400');
+            const selectedClassId = classSelect.value;
+            const currentRombel = (window.appState.data.classes || []).find(c => c.id === selectedClassId);
+            const selectedClassName = currentRombel ? currentRombel.name : selectedClassId;
+
+            let mapels = [...(window.appState.data.mapel || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
+            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
+
+            if (!selectedClassId) {
+                mapelSelect.innerHTML = `<option value="">-- Pilih Rombel Terlebih Dahulu --</option>`;
+                return;
+            }
+
+            if (window.appState.role === 'staff' && !isSpecialWaka && !isSpecialKepsek) {
+                const me = window.appState.currentUser;
+                // Filter jadwal guru khusus untuk kelas yang dipilih
+                const myClassSchedules = (window.appState.data.schedules || []).filter(s => {
+                    const matchTeacher = window.isTeacherMatchingSchedule(me, s);
+                    const matchClass = (s.classId === selectedClassId || s.classId === 'all' || 
+                                       (s.className && String(s.className).trim().toLowerCase() === String(selectedClassName).trim().toLowerCase()));
+                    return matchTeacher && matchClass;
+                });
+
+                const allowedMapelIds = new Set();
+                const allowedMapelNames = new Set();
+
+                myClassSchedules.forEach(s => {
+                    if (s.activityId) allowedMapelIds.add(String(s.activityId).trim());
+                    if (s.mapelId) allowedMapelIds.add(String(s.mapelId).trim());
+                    if (s.activityName) allowedMapelNames.add(String(s.activityName).trim().toLowerCase());
+                    if (s.mapelName) allowedMapelNames.add(String(s.mapelName).trim().toLowerCase());
+                });
+
+                if (allowedMapelIds.size > 0 || allowedMapelNames.size > 0) {
+                    const filteredMapels = mapels.filter(m => 
+                        allowedMapelIds.has(String(m.id).trim()) || 
+                        allowedMapelNames.has(String(m.name).trim().toLowerCase())
+                    );
+                    if (filteredMapels.length > 0) {
+                        mapels = filteredMapels;
                     }
                 }
-                if (sec) {
-                    if (t === tab) {
-                        sec.classList.remove('hidden');
-                        sec.classList.add('flex');
-                    } else {
-                        sec.classList.add('hidden');
-                        sec.classList.remove('flex');
-                    }
-                }
+            }
+
+            mapelSelect.innerHTML = mapels.length > 0
+                ? `<option value="">-- Pilih Mapel --</option>` + mapels.map(m => `<option value="${m.id}">${m.name}</option>`).join('')
+                : `<option value="">-- Tidak ada mapel di rombel ini --</option>`;
+        };
+        window.openGradeInput = (cat, title) => {
+            window.currentGradeCategory = cat;
+            const step1 = document.getElementById('grades-step-1');
+            const step2 = document.getElementById('grades-step-2');
+            const titleEl = document.getElementById('grades-input-title');
+            
+            if (step1) step1.classList.add('hidden');
+            if (step2) {
+                step2.classList.remove('hidden');
+                step2.classList.add('flex');
+            }
+            if (titleEl) {
+                titleEl.innerHTML = `<i class="fa-solid fa-pen text-yellow-500"></i> ${title || 'Input Nilai'}`;
+            }
+
+            const classSelect = document.getElementById('grades-class');
+            const mapelLabel = document.getElementById('grades-mapel-label');
+
+            if (mapelLabel) {
+                mapelLabel.textContent = cat === 'ekskul' ? 'Ekstrakurikuler' : 'Mata Pelajaran';
+            }
+
+            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+            if (classes.length === 0 && (window.appState.data.classes || []).length > 0) {
+                classes = [...(window.appState.data.classes || [])];
+            }
+            const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
+            classes.sort((a, b) => {
+                const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
+                if (diff !== 0) return diff;
+                return (a.name || '').localeCompare(b.name || '');
             });
 
-            if (tab === 'sampul' || tab === 'siswa') {
-                window.renderRaporDigitalSubTables();
-            } else if (tab === 'sekolah') {
-                window.populateIdentitasSekolahPreview();
-            } else if (tab === 'rapor') {
-                window.renderRaporDigitalTable();
+            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
+            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
+            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
+            const isSupervisory = isSpecialWaka || isSpecialKepsek || window.appState.role === 'admin';
+
+            if (isSpecialWaliKelas) {
+                const me = window.appState.currentUser || {};
+                const norm = (str) => String(str || '').trim().toLowerCase();
+                classes = classes.filter(c => 
+                    (c.homeroomTeacherId && c.homeroomTeacherId === me.id) ||
+                    (c.homeroomTeacherName && me.name && norm(c.homeroomTeacherName) === norm(me.name))
+                );
+            } else if (window.appState.role === 'staff' && !isSupervisory) {
+                const me = window.appState.currentUser;
+                const mySchedules = (window.appState.data.schedules || []).filter(s => window.isTeacherMatchingSchedule(me, s));
+                const allowedClassIds = new Set();
+                const allowedClassNames = new Set();
+
+                mySchedules.forEach(s => {
+                    if (s.classId === 'all') {
+                        classes.forEach(c => allowedClassIds.add(c.id));
+                    } else {
+                        if (s.classId) allowedClassIds.add(String(s.classId).trim());
+                        if (s.className) allowedClassNames.add(String(s.className).trim().toLowerCase());
+                    }
+                });
+
+                if (allowedClassIds.size > 0 || allowedClassNames.size > 0) {
+                    const matchedClasses = classes.filter(c => 
+                        allowedClassIds.has(String(c.id).trim()) || 
+                        allowedClassNames.has(String(c.name).trim().toLowerCase())
+                    );
+                    if (matchedClasses.length > 0) {
+                        classes = matchedClasses;
+                    }
+                }
             }
+
+            if (classSelect) {
+                classSelect.innerHTML = classes.length > 0 
+                    ? `<option value="">-- Pilih Rombel --</option>` + classes.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('')
+                    : (isSpecialWaliKelas ? `<option value="">-- Anda belum ditugaskan sebagai wali kelas --</option>` : `<option value="">-- Tidak ada rombel --</option>`);
+            }
+
+            // Perbarui pilihan mapel sesuai rombel terpilih
+            window.updateGradeMapelOptions();
+            window.switchGradesSemester('ganjil');
+        };
+
+        window.onGradeClassChange = () => {
+            window.updateGradeMapelOptions();
+            window.loadGradesData();
+        };
+
+        window.updateGradeMapelOptions = () => {
+            const classSelect = document.getElementById('grades-class');
+            const mapelSelect = document.getElementById('grades-mapel');
+            if (!classSelect || !mapelSelect) return;
+
+            const selectedClassId = classSelect.value;
+            const currentRombel = (window.appState.data.classes || []).find(c => c.id === selectedClassId);
+            const selectedClassName = currentRombel ? currentRombel.name : selectedClassId;
+
+            const cat = window.currentGradeCategory;
+            let itemsList = [];
+            if (cat === 'ekskul') {
+                itemsList = [...(window.appState.data.ekskul || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            } else {
+                itemsList = [...(window.appState.data.mapel || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            }
+
+            if (!selectedClassId) {
+                mapelSelect.innerHTML = `<option value="">-- Pilih Rombel Terlebih Dahulu --</option>`;
+                return;
+            }
+
+            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
+            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
+            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
+            const isSupervisory = isSpecialWaka || isSpecialKepsek || isSpecialWaliKelas || window.appState.role === 'admin';
+
+            if (window.appState.role === 'staff' && !isSupervisory) {
+                const me = window.appState.currentUser;
+                const myClassSchedules = (window.appState.data.schedules || []).filter(s => {
+                    const matchTeacher = window.isTeacherMatchingSchedule(me, s);
+                    const matchClass = (s.classId === selectedClassId || s.classId === 'all' || 
+                                       (s.className && String(s.className).trim().toLowerCase() === String(selectedClassName).trim().toLowerCase()));
+                    return matchTeacher && matchClass;
+                });
+
+                const allowedItemIds = new Set();
+                const allowedItemNames = new Set();
+
+                myClassSchedules.forEach(s => {
+                    if (cat === 'ekskul') {
+                        if (s.category === 'ekskul' && s.activityId) allowedItemIds.add(String(s.activityId).trim());
+                        if (s.activityName) allowedItemNames.add(String(s.activityName).trim().toLowerCase());
+                    } else {
+                        if (s.activityId) allowedItemIds.add(String(s.activityId).trim());
+                        if (s.mapelId) allowedItemIds.add(String(s.mapelId).trim());
+                        if (s.activityName) allowedItemNames.add(String(s.activityName).trim().toLowerCase());
+                        if (s.mapelName) allowedItemNames.add(String(s.mapelName).trim().toLowerCase());
+                    }
+                });
+
+                if (allowedItemIds.size > 0 || allowedItemNames.size > 0) {
+                    const matchedItems = itemsList.filter(item => 
+                        allowedItemIds.has(String(item.id).trim()) || 
+                        allowedItemNames.has(String(item.name).trim().toLowerCase())
+                    );
+                    if (matchedItems.length > 0) {
+                        itemsList = matchedItems;
+                    }
+                }
+            }
+
+            mapelSelect.innerHTML = itemsList.length > 0
+                ? `<option value="">-- Pilih ${cat === 'ekskul' ? 'Ekstrakurikuler' : 'Mapel'} --</option>` + itemsList.map(m => `<option value="${m.id}">${m.name} (${m.code})</option>`).join('')
+                : (cat === 'ekskul' ? `<option value="">-- Tidak ada ekstrakurikuler di rombel ini --</option>` : `<option value="">-- Tidak ada mapel di rombel ini --</option>`);
         };
 
         window.populateIdentitasSekolahPreview = () => {
