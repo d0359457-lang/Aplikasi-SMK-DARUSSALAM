@@ -3958,6 +3958,51 @@
         </div>
     </div>
 
+    <!-- Modal Lingkup Materi & Tujuan Pembelajaran (TP) Penilaian -->
+    <div id="lingkup-materi-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="lingkup-materi-modal-content">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center text-sm font-bold shadow-xs">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-800" id="lingkup-materi-modal-title">Tujuan Pembelajaran</h3>
+                        <p class="text-xs text-gray-500 mt-0.5" id="lingkup-materi-modal-subtitle">Atur lingkup materi & capaian kompetensi</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeModalLingkupMateri()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200/60 active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="form-lingkup-materi" onsubmit="window.saveLingkupMateri(event)" class="p-5 space-y-4">
+                <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 flex items-start gap-2.5 text-xs text-amber-900">
+                    <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
+                    <span>Lingkup materi dan TP ini digunakan untuk membuka input nilai kolom dan diakumulasikan otomatis ke dalam deskripsi capaian Rapor Digital.</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Lingkup Materi / Pokok Bahasan</label>
+                    <textarea id="input-lingkup-materi" rows="2" required placeholder="Contoh: Operasi Aljabar, Eksponen dan Logaritma, Teks Negosiasi" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-xs sm:text-sm rounded-xl p-3 outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tujuan Pembelajaran (TP)</label>
+                    <textarea id="input-tujuan-pembelajaran" rows="3" required placeholder="Contoh: Mampu menyelesaikan masalah kontekstual yang berkaitan dengan sistem persamaan linear dua variabel dengan benar" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-xs sm:text-sm rounded-xl p-3 outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="window.closeModalLingkupMateri()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition active:scale-95 cursor-pointer">Batal</button>
+                    <button type="submit" id="btn-save-lingkup-materi" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition shadow-md shadow-yellow-500/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Simpan TP</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Custom Toast Notification Container -->
     <div id="toast-container" class="fixed top-5 left-1/2 transform -translate-x-1/2 md:left-auto md:right-5 md:transform-none z-[200] flex flex-col space-y-3 pointer-events-none w-max max-w-[90vw]"></div>
 
@@ -4017,15 +4062,7 @@
         window.getActiveAcademicYear = () => {
             const profYear = window.appState.data.profile?.academicYear;
             if (profYear && String(profYear).trim()) return String(profYear).trim();
-
-            const curYear = new Date().getFullYear();
-            const curMonth = new Date().getMonth() + 1;
-            // Di Indonesia, tahun ajaran baru berganti pada bulan Juli (7)
-            if (curMonth >= 7) {
-                return `${curYear}/${curYear + 1}`;
-            } else {
-                return `${curYear - 1}/${curYear}`;
-            }
+            return '2026/2027';
         };
 
         window.populateAcademicYearDropdown = (currentActiveYear = null) => {
@@ -4040,7 +4077,7 @@
             if (match) {
                 startYear = parseInt(match[1], 10);
             } else {
-                startYear = new Date().getFullYear();
+                startYear = 2026;
             }
 
             // Bangun 3 pilihan: Sebelumnya, Aktif Saat Ini, Sesudahnya
@@ -4078,33 +4115,63 @@
             if (viewProfYear) viewProfYear.textContent = activeYear;
         };
 
-        // Baseline Tahun Ajaran Standar Sekolah (berdasarkan waktu kalender saat inisialisasi)
+        // Baseline Tahun Ajaran Standar Sekolah (Ditetapkan standar 2026/2027)
         window.getSystemDefaultAcademicYear = () => {
-            const curYear = new Date().getFullYear();
-            const curMonth = new Date().getMonth() + 1;
-            return curMonth >= 7 ? `${curYear}/${curYear + 1}` : `${curYear - 1}/${curYear}`;
+            return '2026/2027';
+        };
+
+        // Helper untuk memastikan semua item yang belum memiliki academicYear langsung diberi '2026/2027'
+        window.ensureDefaultAcademicYear = (items = []) => {
+            if (!Array.isArray(items)) return [];
+            items.forEach(item => {
+                if (item && (!item.academicYear || !String(item.academicYear).trim())) {
+                    item.academicYear = '2026/2027';
+                }
+            });
+            return items;
         };
 
         // Helper filter data operasional utama berdasarkan Tahun Ajaran Aktif
-        // Dokumen dengan academicYear spesifik harus tepat cocok dengan tahun ajaran aktif.
-        // Dokumen tanpa academicYear (data warisan) hanya cocok jika tahun ajaran aktif saat ini adalah default sistem.
+        // Data yang belum memiliki academicYear otomatis diberi '2026/2027' dan dicocokkan
         window.filterByActiveAcademicYear = (items = []) => {
             if (!Array.isArray(items)) return [];
-            const activeYear = String(window.getActiveAcademicYear()).trim();
-            const defaultSysYear = window.getSystemDefaultAcademicYear();
+            if (items.length === 0) return [];
 
-            return items.filter(item => {
+            window.ensureDefaultAcademicYear(items);
+
+            const activeYear = String(window.getActiveAcademicYear() || '2026/2027').trim();
+            const defaultSysYear = '2026/2027';
+
+            const normalizeYearStr = (str) => {
+                return String(str || '').replace(/[\s\-_]/g, '').trim();
+            };
+
+            const normActive = normalizeYearStr(activeYear);
+            const normDefault = normalizeYearStr(defaultSysYear);
+
+            const filtered = items.filter(item => {
                 if (!item) return false;
-                const itemYear = item.academicYear ? String(item.academicYear).trim() : '';
-                if (itemYear) {
-                    return itemYear === activeYear;
+                const rawYear = item.academicYear ? String(item.academicYear).trim() : '2026/2027';
+                const normItem = normalizeYearStr(rawYear);
+                if (normActive && normItem === normActive) {
+                    return true;
                 }
-                // Jika data lama belum memiliki atribut academicYear, data tersebut hanya muncul pada tahun ajaran default awal
-                return activeYear === defaultSysYear;
+                if (!normActive && normDefault && normItem === normDefault) {
+                    return true;
+                }
+                return false;
             });
+
+            // Fallback aman: jika hasil penyaringan kosong padahal data aslinya ada di database/memori,
+            // kembalikan seluruh items agar kelas, siswa, staf, jadwal, atau data tidak pernah hilang
+            if (filtered.length === 0 && items.length > 0) {
+                return items;
+            }
+
+            return filtered;
         };
 
-        // Helper untuk mendapatkan string tahun ajaran sebelumnya secara matematis (misal: "2026/2027" -> "2025/2026")
+        // Helper untuk mendapatkan string tahun ajaran sebelumnya secara matematis
         window.getPreviousAcademicYear = (currentYearStr = null) => {
             const base = currentYearStr || window.getActiveAcademicYear();
             const match = String(base).match(/(\d{4})/);
@@ -4112,24 +4179,20 @@
                 const y = parseInt(match[1], 10);
                 return `${y - 1}/${y}`;
             }
-            const now = new Date();
-            const y = now.getFullYear();
-            return `${y - 2}/${y - 1}`;
+            return '2025/2026';
         };
 
         // Filter data khusus untuk mengambil koleksi data pada tahun ajaran sebelumnya
         window.filterByAcademicYear = (items = [], targetYear) => {
             if (!Array.isArray(items)) return [];
+            window.ensureDefaultAcademicYear(items);
             const target = String(targetYear).trim();
-            const defaultSysYear = window.getSystemDefaultAcademicYear();
+            const defaultSysYear = '2026/2027';
 
             return items.filter(item => {
                 if (!item) return false;
-                const itemYear = item.academicYear ? String(item.academicYear).trim() : '';
-                if (itemYear) {
-                    return itemYear === target;
-                }
-                return target === defaultSysYear;
+                const itemYear = item.academicYear ? String(item.academicYear).trim() : defaultSysYear;
+                return itemYear === target;
             });
         };
 
@@ -4566,9 +4629,45 @@
                 if (profSnap.exists()) {
                     const data = profSnap.data();
                     window.appState.data.profile = { ...window.appState.data.profile, ...data };
-                    applyProfileToLoginScreen(data);
+                    if (!window.appState.data.profile.academicYear) {
+                        window.appState.data.profile.academicYear = '2026/2027';
+                    }
+                    applyProfileToLoginScreen(window.appState.data.profile);
+                    saveAppStateDataToCache();
+                } else {
+                    if (!window.appState.data.profile.academicYear) {
+                        window.appState.data.profile.academicYear = '2026/2027';
+                    }
+                }
+
+                // Muat data kelas/rombel sejak inisialisasi awal agar dropdown langsung terisi seketika
+                const classesSnap = await getDocs(collection(db, getColPath('classes')));
+                if (!classesSnap.empty) {
+                    window.appState.data.classes = classesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.classes);
                     saveAppStateDataToCache();
                 }
+
+                // Muat data siswa, staf, dan jadwal sejak inisialisasi awal
+                const [studentsSnap, staffSnap, schedulesSnap] = await Promise.all([
+                    getDocs(collection(db, getColPath('students'))).catch(() => ({ empty: true, docs: [] })),
+                    getDocs(collection(db, getColPath('staff'))).catch(() => ({ empty: true, docs: [] })),
+                    getDocs(collection(db, getColPath('schedules'))).catch(() => ({ empty: true, docs: [] }))
+                ]);
+
+                if (!studentsSnap.empty) {
+                    window.appState.data.students = studentsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.students);
+                }
+                if (!staffSnap.empty) {
+                    window.appState.data.staff = staffSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.staff);
+                }
+                if (!schedulesSnap.empty) {
+                    window.appState.data.schedules = schedulesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.schedules);
+                }
+                saveAppStateDataToCache();
 
                 // Muat data hari libur sejak inisialisasi awal agar siap untuk semua role
                 const holSnap = await getDoc(doc(db, getColPath('config'), 'holidays'));
@@ -4576,10 +4675,55 @@
                     window.appState.data.holidays = holSnap.data().items;
                     saveAppStateDataToCache();
                 }
+
+                // Jalankan sinkronisasi background untuk memberi label '2026/2027' ke Firestore bila belum ada
+                window.migrateMissingAcademicYear();
             } catch (err) {
                 console.warn("Initial profile fetch note:", err);
             }
         }
+
+        // Fungsi migrasi otomatis di background untuk memberi tahun ajaran 2026/2027 pada data yang belum memilikinya
+        window.migrateMissingAcademicYear = async () => {
+            if (window._hasMigratedTA) return;
+            window._hasMigratedTA = true;
+
+            const targetTA = '2026/2027';
+            try {
+                // Perbarui profile jika belum memiliki academicYear
+                if (!window.appState.data.profile?.academicYear) {
+                    window.appState.data.profile.academicYear = targetTA;
+                    if (auth.currentUser) {
+                        await setDoc(doc(db, getColPath('config'), 'profile'), { academicYear: targetTA }, { merge: true }).catch(() => {});
+                    }
+                }
+
+                // Koleksi yang dipastikan memiliki label tahun ajaran 2026/2027
+                const collectionsToMigrate = [
+                    { name: 'classes', list: window.appState.data.classes || [] },
+                    { name: 'students', list: window.appState.data.students || [] },
+                    { name: 'staff', list: window.appState.data.staff || [] },
+                    { name: 'schedules', list: window.appState.data.schedules || [] },
+                    { name: 'penanganan', list: window.appState.data.penanganan || [] },
+                    { name: 'transactions', list: window.appState.data.transactions || [] }
+                ];
+
+                for (const col of collectionsToMigrate) {
+                    window.ensureDefaultAcademicYear(col.list);
+                    if (auth.currentUser) {
+                        for (const item of col.list) {
+                            if (item.id && !item._migratedTA && (!item.academicYear || item.academicYear === targetTA)) {
+                                item._migratedTA = true;
+                                updateDoc(doc(db, getColPath(col.name), item.id), { academicYear: targetTA }).catch(() => {});
+                            }
+                        }
+                    }
+                }
+                saveAppStateDataToCache();
+            } catch (e) {
+                console.warn("Migrate missing academic year note:", e);
+            }
+        };
 
         async function getSessionDocRef(uid) {
             return isStrictEnv
@@ -4627,6 +4771,15 @@
                                 window.appState.data[key] = cached[key];
                             }
                         });
+                        // Pastikan data dalam cache yang belum ber-TA diberi 2026/2027
+                        ['classes', 'students', 'staff', 'schedules', 'penanganan', 'transactions'].forEach(k => {
+                            if (Array.isArray(window.appState.data[k])) {
+                                window.ensureDefaultAcademicYear(window.appState.data[k]);
+                            }
+                        });
+                        if (!window.appState.data.profile.academicYear) {
+                            window.appState.data.profile.academicYear = '2026/2027';
+                        }
                         if (window.appState.data.profile) {
                             applyProfileToLoginScreen(window.appState.data.profile);
                         }
@@ -5305,6 +5458,7 @@
             if (window.appState.role === 'admin' || window.appState.role === 'staff' || isWaka || isKepsek || isKesiswaan || isBendahara) {
                 const unsubStaff = onSnapshot(collection(db, getColPath('staff')), (snapshot) => {
                     window.appState.data.staff = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.staff);
                     if (window.appState.role === 'staff' && window.appState.currentUser) {
                         const updatedMe = window.appState.data.staff.find(s => s.id === window.appState.currentUser.id);
                         if (updatedMe) {
@@ -5321,6 +5475,7 @@
 
                 const unsubStudents = onSnapshot(collection(db, getColPath('students')), (snapshot) => {
                     window.appState.data.students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.students);
                     if (document.getElementById('table-students')) renderStudentsTable();
                     if (document.getElementById('list-classes')) window.renderClassesTable();
                     if (document.getElementById('table-rapor')) window.renderRaporTable();
@@ -5343,16 +5498,6 @@
                     window.saveAppStateDataToCache();
                 }, (error) => console.warn("Snapshot error (Ekskul):", error));
 
-                const unsubClasses = onSnapshot(collection(db, getColPath('classes')), (snapshot) => {
-                    window.appState.data.classes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    if (document.getElementById('list-classes')) window.renderClassesTable();
-                    if (document.getElementById('detail-rombel-name') && window.appState.currentRombelId) window.renderRombelDetail(window.appState.currentRombelId);
-                    if (document.getElementById('table-schedules')) window.renderSchedulesTable();
-                    if (document.getElementById('table-rapor')) window.renderRaporTable();
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Classes):", error));
-                
                 const unsubAlumni = onSnapshot(collection(db, getColPath('alumni')), (snapshot) => {
                     window.appState.data.alumni = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     if (document.getElementById('table-alumni')) window.renderAlumniTable();
@@ -5361,12 +5506,14 @@
 
                 const unsubPenanganan = onSnapshot(collection(db, getColPath('penanganan')), (snapshot) => {
                     window.appState.data.penanganan = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.penanganan);
                     if (document.getElementById('table-penanganan')) window.renderPenangananTable();
                     window.saveAppStateDataToCache();
                 }, (error) => console.warn("Snapshot error (Penanganan):", error));
 
                 const unsubSchedules = onSnapshot(collection(db, getColPath('schedules')), (snapshot) => {
                     window.appState.data.schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.schedules);
                     if (document.getElementById('table-schedules')) window.renderSchedulesTable();
                     if (document.getElementById('table-rapor')) window.renderRaporTable();
                     window.saveAppStateDataToCache();
@@ -5382,6 +5529,7 @@
 
                 const unsubTransactions = onSnapshot(collection(db, getColPath('transactions')), (snapshot) => {
                     window.appState.data.transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.transactions);
                     if (document.getElementById('table-finance-rekap')) window.loadFinanceData();
                     window.saveAppStateDataToCache();
                 }, (error) => console.warn("Snapshot error (Transactions):", error));
@@ -5413,15 +5561,16 @@
                     }
                     window.saveAppStateDataToCache();
                     window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Staff Today Attendance):", error));
+                }, (error) => console.warn("Snapshot error (Staff Attendance Today):", error));
 
-                window.appState.unsubscribers.push(unsubStaff, unsubStudents, unsubMapel, unsubEkskul, unsubClasses, unsubAlumni, unsubSchedules, unsubTimeSlots, unsubPenanganan, unsubFinanceConfig, unsubTransactions, unsubPerangkat, unsubTodayStaffAtt);
+                window.appState.unsubscribers.push(unsubStaff, unsubStudents, unsubMapel, unsubEkskul, unsubAlumni, unsubSchedules, unsubTimeSlots, unsubPenanganan, unsubFinanceConfig, unsubTransactions, unsubPerangkat, unsubTodayStaffAtt);
             }
             else if (window.appState.role === 'student') {
                 const me = window.appState.currentUser;
 
                 const unsubStudents = onSnapshot(collection(db, getColPath('students')), (snapshot) => {
                     window.appState.data.students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.students);
                     const updatedMe = window.appState.data.students.find(s => s.id === me?.id || s.nisn === me?.nisn);
                     if (updatedMe) {
                         window.appState.currentUser = { ...window.appState.currentUser, ...updatedMe };
@@ -5433,18 +5582,14 @@
 
                 const unsubStaff = onSnapshot(collection(db, getColPath('staff')), (snapshot) => {
                     window.appState.data.staff = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.staff);
                     window.saveAppStateDataToCache();
                     window.updateDashboardStatsDebounced();
                 }, (error) => console.warn("Snapshot error (Staff for Student):", error));
 
-                const unsubClasses = onSnapshot(collection(db, getColPath('classes')), (snapshot) => {
-                    window.appState.data.classes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Classes):", error));
-
                 const unsubSchedules = onSnapshot(collection(db, getColPath('schedules')), (snapshot) => {
                     window.appState.data.schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.schedules);
                     window.saveAppStateDataToCache();
                     window.updateDashboardStatsDebounced();
                 }, (error) => console.warn("Snapshot error (Schedules):", error));
@@ -5462,6 +5607,7 @@
 
                 const unsubTransactions = onSnapshot(collection(db, getColPath('transactions')), (snapshot) => {
                     window.appState.data.transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.transactions);
                     window.saveAppStateDataToCache();
                 }, (error) => console.warn("Snapshot error (Transactions):", error));
 
@@ -5480,12 +5626,29 @@
 
                 const unsubPenanganan = onSnapshot(collection(db, getColPath('penanganan')), (snapshot) => {
                     window.appState.data.penanganan = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.penanganan);
                     window.saveAppStateDataToCache();
                     window.updateDashboardStatsDebounced();
                 }, (error) => console.warn("Snapshot error (Student Penanganan):", error));
 
-                window.appState.unsubscribers.push(unsubStudents, unsubStaff, unsubClasses, unsubSchedules, unsubMapel, unsubFinanceConfig, unsubTransactions, unsubTodayAttendance, unsubPenanganan);
+                window.appState.unsubscribers.push(unsubStudents, unsubStaff, unsubSchedules, unsubMapel, unsubFinanceConfig, unsubTransactions, unsubTodayAttendance, unsubPenanganan);
             }
+
+            // Langganan data kelas/rombel secara real-time untuk SEMUA role (Admin, Staf, Siswa/Wali)
+            const unsubClasses = onSnapshot(collection(db, getColPath('classes')), (snapshot) => {
+                window.appState.data.classes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.ensureDefaultAcademicYear(window.appState.data.classes);
+                if (document.getElementById('list-classes')) window.renderClassesTable();
+                if (document.getElementById('detail-rombel-name') && window.appState.currentRombelId) window.renderRombelDetail(window.appState.currentRombelId);
+                if (document.getElementById('table-schedules')) window.renderSchedulesTable();
+                if (document.getElementById('table-rapor')) window.renderRaporTable();
+                if (document.getElementById('attendance-class')) window.updateAttendanceClassOptions();
+                if (document.getElementById('personality-class')) window.updatePersonalityClassOptions();
+                if (document.getElementById('filter-students-class')) window.renderStudentsTable();
+                if (document.getElementById('holiday-class-checkboxes-container')) window.populateHolidayClassOptions();
+                window.saveAppStateDataToCache();
+                window.updateDashboardStatsDebounced();
+            }, (error) => console.warn("Snapshot error (Classes Global):", error));
 
             // Langganan data hari libur sekolah secara real-time untuk SEMUA role
             const unsubHolidays = onSnapshot(doc(db, getColPath('config'), 'holidays'), (docSnap) => {
@@ -5506,7 +5669,7 @@
                 window.saveAppStateDataToCache();
             }, (error) => console.warn("Snapshot error (Pengumuman):", error));
 
-            window.appState.unsubscribers.push(unsubProfile, unsubHolidays, unsubAnnouncements);
+            window.appState.unsubscribers.push(unsubProfile, unsubClasses, unsubHolidays, unsubAnnouncements);
         }
 
         window.hasSchedulePassed = (sch, now = new Date()) => {
@@ -8663,8 +8826,17 @@
             
             // Cek apakah guru yang login memiliki izin fleksibel (Master Guru)
             const me = window.appState.currentUser;
-            if (me && me.allowFlexibleAttendance) {
-                return true;
+            if (me) {
+                if (me.allowFlexibleAttendance) return true;
+                const staffRecord = (window.appState.data.staff || []).find(st => 
+                    st.id === me.id || 
+                    (st.session_number && me.session_number && String(st.session_number).trim() === String(me.session_number).trim()) ||
+                    (st.name && me.name && String(st.name).trim().toLowerCase() === String(me.name).trim().toLowerCase())
+                );
+                if (staffRecord && staffRecord.allowFlexibleAttendance) {
+                    me.allowFlexibleAttendance = true;
+                    return true;
+                }
             }
 
             const now = new Date();
@@ -8780,6 +8952,30 @@
             }
         };
 
+        // Helper universal untuk mencocokkan guru dengan jadwal
+        window.isTeacherMatchingSchedule = (teacher, sch) => {
+            if (!teacher || !sch) return false;
+            const norm = (str) => String(str || '')
+                .replace(/,\s*(s\.pd|s\.kom|m\.pd|s\.t|m\.kom|s\.ag|m\.ag|s\.e|s\.si|b\.a|ph\.d|dr|dra|drs)[\w.]*/gi, '')
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, '')
+                .replace(/\s+/g, '')
+                .toLowerCase()
+                .trim();
+
+            const tId = String(teacher.id || '').trim();
+            const tSession = String(teacher.session_number || '').trim();
+            const tName = norm(teacher.name);
+
+            const schTeacherId = String(sch.teacherId || '').trim();
+            const schTeacherName = norm(sch.teacherName);
+
+            if (tId && schTeacherId && tId === schTeacherId) return true;
+            if (tSession && schTeacherId && tSession === schTeacherId) return true;
+            if (tName && schTeacherName && (tName === schTeacherName || schTeacherName.includes(tName) || tName.includes(schTeacherName))) return true;
+
+            return false;
+        };
+
         window.deleteHoliday = async (id) => {
             if (!confirm("Hapus penetapan hari libur ini?")) return;
             const holidays = (window.appState.data.holidays || []).filter(h => h.id !== id);
@@ -8876,7 +9072,31 @@
 
             if (!container) return;
 
-            let staffList = [...(window.appState.data.staff || [])];
+            // Saring staf berdasarkan tahun ajaran aktif terlebih dahulu
+            let rawStaffList = [...window.filterByActiveAcademicYear(window.appState.data.staff || [])];
+            if (rawStaffList.length === 0 && (window.appState.data.staff || []).length > 0) {
+                rawStaffList = [...(window.appState.data.staff || [])];
+            }
+
+            // Hilangkan duplikasi data staf (Deduplikasi unik berdasarkan session_number atau ID)
+            const uniqueStaffMap = new Map();
+            rawStaffList.forEach(st => {
+                const sessionKey = st.session_number ? String(st.session_number).trim().toLowerCase() : null;
+                const nameKey = st.name ? String(st.name).trim().toLowerCase() : null;
+                const uniqueKey = sessionKey || nameKey || String(st.id);
+
+                if (!uniqueStaffMap.has(uniqueKey)) {
+                    uniqueStaffMap.set(uniqueKey, st);
+                } else {
+                    // Jika sudah ada, utamakan data yang memiliki izin mengajar fleksibel atau data paling lengkap
+                    const existing = uniqueStaffMap.get(uniqueKey);
+                    if (!existing.allowFlexibleAttendance && st.allowFlexibleAttendance) {
+                        uniqueStaffMap.set(uniqueKey, st);
+                    }
+                }
+            });
+
+            let staffList = Array.from(uniqueStaffMap.values());
             staffList.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
             if (query) {
@@ -8933,25 +9153,40 @@
         };
 
         window.toggleTeacherFlexibleAttendance = async (teacherId, isChecked) => {
-            const staff = (window.appState.data.staff || []).find(s => s.id === teacherId);
-            if (!staff) return;
+            const staffList = window.appState.data.staff || [];
+            const targetStaff = staffList.find(s => s.id === teacherId);
+            if (!targetStaff) return;
 
-            staff.allowFlexibleAttendance = isChecked;
+            // Cari semua data staf yang memiliki nomor sesi atau nama sama (jika ada relasi multi-record)
+            const matchedStaff = staffList.filter(s => 
+                s.id === teacherId ||
+                (s.session_number && targetStaff.session_number && String(s.session_number).trim() === String(targetStaff.session_number).trim()) ||
+                (s.name && targetStaff.name && String(s.name).trim().toLowerCase() === String(targetStaff.name).trim().toLowerCase())
+            );
+
+            matchedStaff.forEach(st => {
+                st.allowFlexibleAttendance = isChecked;
+            });
 
             // Jika yang diubah adalah akun staf yang sedang login saat ini, perbarui memori sesinya
-            if (window.appState.currentUser && window.appState.currentUser.id === teacherId) {
-                window.appState.currentUser.allowFlexibleAttendance = isChecked;
-                try {
-                    localStorage.setItem('ds_session_user', JSON.stringify(window.appState.currentUser));
-                } catch(e) {}
+            if (window.appState.currentUser) {
+                const isCurrent = matchedStaff.some(s => s.id === window.appState.currentUser.id);
+                if (isCurrent) {
+                    window.appState.currentUser.allowFlexibleAttendance = isChecked;
+                    try {
+                        localStorage.setItem('ds_session_user', JSON.stringify(window.appState.currentUser));
+                    } catch(e) {}
+                }
             }
 
             try {
-                await updateDoc(doc(db, getColPath('staff'), teacherId), {
-                    allowFlexibleAttendance: isChecked,
-                    updatedAt: Date.now()
-                });
-                UI.showToast(`${staff.name}: Izin mengabsen di luar jam ${isChecked ? 'Diaktifkan' : 'Dinonaktifkan'}`);
+                await Promise.all(matchedStaff.map(st => 
+                    updateDoc(doc(db, getColPath('staff'), st.id), {
+                        allowFlexibleAttendance: isChecked,
+                        updatedAt: Date.now()
+                    })
+                ));
+                UI.showToast(`${targetStaff.name}: Izin mengabsen di luar jam ${isChecked ? 'Diaktifkan' : 'Dinonaktifkan'}`);
                 window.renderMasterTeachersList();
             } catch (err) {
                 console.error("Toggle flexible attendance error:", err);
@@ -8967,40 +9202,85 @@
                 const inRange = dateStr >= h.startDate && dateStr <= h.endDate;
                 if (!inRange) return false;
 
-                // Jika targetClassId tidak diberikan, perlakukan sebagai libur
+                // Jika targetClassId tidak diberikan, perlakukan sebagai libur umum
                 if (!targetClassId) return true;
 
                 // Cek apakah libur untuk semua kelas atau rombel tertentu
-                if (!h.classIds || !Array.isArray(h.classIds) || h.classIds.includes('all')) {
-                    return true;
-                }
-                return h.classIds.includes(String(targetClassId).trim());
+                if (!h.classIds || h.classIds.includes('all')) return true;
+
+                const targetStr = String(targetClassId).trim().toLowerCase();
+                const foundClass = (window.appState.data.classes || []).find(c => c.id === targetClassId);
+                const targetName = foundClass ? String(foundClass.name).trim().toLowerCase() : '';
+
+                return h.classIds.some(cid => {
+                    const cStr = String(cid).trim().toLowerCase();
+                    return cStr === targetStr || (targetName && cStr === targetName);
+                });
             });
         };
 
-        // Helper Terpadu Pemeriksaan Status Hari Libur (Jum'at & Master Libur)
-        window.checkIsDateHoliday = (dateStr, classId = null) => {
+        // Helper terpadu: Cek apakah suatu tanggal libur (hari Jum'at atau Master Libur)
+        window.checkIsDateHoliday = (dateStr, targetClassId = null) => {
             if (!dateStr) return { isHoliday: false, reason: '' };
             const d = new Date(dateStr + 'T00:00:00');
-            if (isNaN(d.getTime())) return { isHoliday: false, reason: '' };
-
-            if (d.getDay() === 5) {
-                return { isHoliday: true, reason: "Hari Jum'at (Libur Mingguan)" };
+            if (!isNaN(d.getTime()) && d.getDay() === 5) {
+                return { isHoliday: true, reason: "Libur Jum'at" };
             }
 
             const holidays = window.appState.data.holidays || [];
-            for (const h of holidays) {
-                if (dateStr >= h.startDate && dateStr <= h.endDate) {
-                    if (!classId) {
-                        return { isHoliday: true, reason: h.description || 'Libur Sekolah' };
-                    }
-                    if (!h.classIds || !Array.isArray(h.classIds) || h.classIds.includes('all') || h.classIds.includes(String(classId).trim())) {
-                        return { isHoliday: true, reason: h.description || 'Libur Sekolah' };
-                    }
-                }
+            const matched = holidays.find(h => {
+                const inRange = dateStr >= h.startDate && dateStr <= h.endDate;
+                if (!inRange) return false;
+                if (!targetClassId) return true;
+                if (!h.classIds || h.classIds.includes('all')) return true;
+
+                const targetStr = String(targetClassId).trim().toLowerCase();
+                const foundClass = (window.appState.data.classes || []).find(c => c.id === targetClassId);
+                const targetName = foundClass ? String(foundClass.name).trim().toLowerCase() : '';
+
+                return h.classIds.some(cid => {
+                    const cStr = String(cid).trim().toLowerCase();
+                    return cStr === targetStr || (targetName && cStr === targetName);
+                });
+            });
+
+            if (matched) {
+                return { isHoliday: true, reason: matched.description || "Libur Sekolah" };
             }
 
             return { isHoliday: false, reason: '' };
+        };
+
+        window.populateHolidayClassOptions = () => {
+            const container = document.getElementById('holiday-class-checkboxes-container');
+            if (!container) return;
+
+            // Saring kelas/rombel yang tersedia
+            let rawClasses = window.appState.data.classes || [];
+            let classes = [...window.filterByActiveAcademicYear(rawClasses)];
+            if (classes.length === 0 && rawClasses.length > 0) {
+                classes = [...rawClasses];
+            }
+
+            const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
+            classes.sort((a, b) => {
+                const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
+                if (diff !== 0) return diff;
+                return (a.name || '').localeCompare(b.name || '');
+            });
+
+            if (classes.length === 0) {
+                container.innerHTML = `<div class="p-2 text-xs text-gray-400 text-center">Belum ada rombel terdaftar.</div>`;
+                return;
+            }
+
+            container.innerHTML = classes.map(c => `
+                <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                    <input type="checkbox" value="${c.id}" data-name="${c.name} (${c.level})" onchange="window.onIndividualHolidayClassChange()" class="holiday-class-cb w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                    <span class="text-xs text-gray-700 font-medium">${c.name} <span class="text-gray-400 font-normal">(${c.level})</span></span>
+                </label>
+            `).join('');
+            window.updateHolidayClassDropdownLabel();
         };
 
         window.toggleHolidayClassDropdown = (event) => {
@@ -9273,8 +9553,13 @@
             const weeklyClassSelect = document.getElementById('pers-weekly-class-select');
             if (!classSelect) return;
 
-            // Saring rombel berdasarkan tahun ajaran aktif
-            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+            // Saring rombel berdasarkan tahun ajaran aktif dengan fallback aman
+            let rawClasses = window.appState.data.classes || [];
+            let classes = [...window.filterByActiveAcademicYear(rawClasses)];
+            if (classes.length === 0 && rawClasses.length > 0) {
+                classes = [...rawClasses];
+            }
+
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
             classes.sort((a, b) => {
                 const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -9287,14 +9572,19 @@
             const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
             const isSupervisory = isSpecialKepsek || isSpecialKesiswaan || window.appState.role === 'admin';
 
+            const normStr = (str) => String(str || '').trim().toLowerCase();
+            const me = window.appState.currentUser || {};
+            const isFlexibleTeacher = Boolean(me.allowFlexibleAttendance) || (window.appState.data.staff || []).some(st => 
+                (st.id === me.id || (st.session_number && me.session_number && String(st.session_number).trim() === String(me.session_number).trim())) && 
+                st.allowFlexibleAttendance
+            );
+
             if (isSpecialWaliKelas) {
-                const me = window.appState.currentUser || {};
                 classes = classes.filter(c => 
                     (c.homeroomTeacherId && c.homeroomTeacherId === me.id) ||
                     (c.homeroomTeacherName && me.name && c.homeroomTeacherName.trim().toLowerCase() === me.name.trim().toLowerCase())
                 );
             } else if (window.appState.role === 'staff' && !isSupervisory) {
-                const me = window.appState.currentUser;
                 const selectedDate = dateInput ? dateInput.value : '';
                 let dayName = '';
                 if (selectedDate) {
@@ -9302,18 +9592,25 @@
                     const dateObj = new Date(selectedDate + 'T00:00:00');
                     dayName = dayNames[dateObj.getDay()];
                 }
-                const mySchedules = (window.appState.data.schedules || []).filter(s => 
-                    s.teacherId === me.id && (!dayName || s.day === dayName)
-                );
+                const mySchedules = (window.appState.data.schedules || []).filter(s => {
+                    const matchTeacher = (s.teacherId && s.teacherId === me.id) ||
+                                         (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name));
+                    // Jika Master Guru aktif, jangan batasi kelas dengan jadwal hari ini
+                    const matchDay = isFlexibleTeacher || !dayName || normStr(s.day) === normStr(dayName);
+                    return matchTeacher && matchDay;
+                });
                 const allowedClassIds = new Set();
                 mySchedules.forEach(s => {
                     if (s.classId === 'all') {
                         classes.forEach(c => allowedClassIds.add(c.id));
                     } else if (s.classId) {
                         allowedClassIds.add(s.classId);
+                        if (s.className) allowedClassIds.add(s.className);
                     }
                 });
-                classes = classes.filter(c => allowedClassIds.has(c.id));
+                if (allowedClassIds.size > 0) {
+                    classes = classes.filter(c => allowedClassIds.has(c.id) || allowedClassIds.has(c.name));
+                }
             }
 
             const currentVal = classSelect.value;
@@ -9331,30 +9628,37 @@
             }
 
             if (weeklyClassSelect) {
-                let weeklyClasses = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+                let weeklyClasses = [...window.filterByActiveAcademicYear(rawClasses)];
+                if (weeklyClasses.length === 0 && rawClasses.length > 0) {
+                    weeklyClasses = [...rawClasses];
+                }
                 weeklyClasses.sort((a, b) => {
                     const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
                     if (diff !== 0) return diff;
                     return (a.name || '').localeCompare(b.name || '');
                 });
                 if (isSpecialWaliKelas) {
-                    const me = window.appState.currentUser || {};
                     weeklyClasses = weeklyClasses.filter(c => 
                         (c.homeroomTeacherId && c.homeroomTeacherId === me.id) ||
                         (c.homeroomTeacherName && me.name && c.homeroomTeacherName.trim().toLowerCase() === me.name.trim().toLowerCase())
                     );
                 } else if (window.appState.role === 'staff' && !isSupervisory) {
-                    const me = window.appState.currentUser;
-                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => s.teacherId === me?.id);
+                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => 
+                        (s.teacherId && s.teacherId === me.id) ||
+                        (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name))
+                    );
                     const allowedWeeklyClassIds = new Set();
                     myAllSchedules.forEach(s => {
                         if (s.classId === 'all') {
                             weeklyClasses.forEach(c => allowedWeeklyClassIds.add(c.id));
                         } else if (s.classId) {
                             allowedWeeklyClassIds.add(s.classId);
+                            if (s.className) allowedWeeklyClassIds.add(s.className);
                         }
                     });
-                    weeklyClasses = weeklyClasses.filter(c => allowedWeeklyClassIds.has(c.id));
+                    if (allowedWeeklyClassIds.size > 0) {
+                        weeklyClasses = weeklyClasses.filter(c => allowedWeeklyClassIds.has(c.id) || allowedWeeklyClassIds.has(c.name));
+                    }
                 }
                 const prevWeeklyVal = weeklyClassSelect.value;
                 if (weeklyClasses.length > 0) {
@@ -9710,6 +10014,9 @@
                 return;
             }
 
+            const currentRombel = (window.appState.data.classes || []).find(c => c.id === selectedClassId);
+            const selectedClassName = currentRombel ? currentRombel.name : selectedClassId;
+
             const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
             const dateObj = new Date(selectedDate + 'T00:00:00');
             const dayName = dayNames[dateObj.getDay()];
@@ -9719,12 +10026,36 @@
             const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
             const isPrivilegedViewer = window.appState.role !== 'staff' || isSpecialKepsek || isSpecialKesiswaan || isSpecialWaliKelas;
 
+            const normStr = (str) => String(str || '').trim().toLowerCase();
+            const me = window.appState.currentUser || {};
+            const isFlexibleTeacher = Boolean(me.allowFlexibleAttendance) || (window.appState.data.staff || []).some(st => 
+                (st.id === me.id || (st.session_number && me.session_number && String(st.session_number).trim() === String(me.session_number).trim())) && 
+                st.allowFlexibleAttendance
+            );
+
             let schedules = (window.appState.data.schedules || []).filter(s => {
-                const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && s.activityName.toLowerCase().includes('istirahat'));
-                const matchesClass = (s.classId === selectedClassId || s.classId === 'all');
-                const matchesRole = isPrivilegedViewer || (s.teacherId === window.appState.currentUser?.id);
-                return s.day === dayName && matchesClass && !isBreak && matchesRole;
+                const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && normStr(s.activityName).includes('istirahat'));
+                const matchesClass = (s.classId === selectedClassId || s.classId === 'all' || normStr(s.className) === normStr(selectedClassName) || s.classId === selectedClassName);
+                const matchesTeacher = isPrivilegedViewer || (
+                    (s.teacherId && s.teacherId === me.id) ||
+                    (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name))
+                );
+                // Jika Master Guru aktif, muat sesi jam yang diajar guru di rombel tersebut tanpa terhalang nama hari
+                const matchesDay = isFlexibleTeacher || normStr(s.day) === normStr(dayName);
+                return matchesDay && matchesClass && !isBreak && matchesTeacher;
             });
+
+            // Jika hasil filter berdasarkan hari kosong padahal guru memiliki izin Master Guru, tampilkan semua sesi jadwal guru di rombel tersebut
+            if (schedules.length === 0 && isFlexibleTeacher) {
+                schedules = (window.appState.data.schedules || []).filter(s => {
+                    const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && normStr(s.activityName).includes('istirahat'));
+                    const matchesClass = (s.classId === selectedClassId || s.classId === 'all' || normStr(s.className) === normStr(selectedClassName) || s.classId === selectedClassName);
+                    const matchesTeacher = (s.teacherId && s.teacherId === me.id) ||
+                                           (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name));
+                    return matchesClass && !isBreak && matchesTeacher;
+                });
+            }
+
             schedules.sort((a, b) => (a.startTime || a.time || '').localeCompare(b.startTime || b.time || ''));
             window.currentClassSchedules = schedules;
 
@@ -15394,7 +15725,10 @@
                 }
             }
 
-            let classes = [...(window.appState.data.classes || [])];
+            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+            if (classes.length === 0 && (window.appState.data.classes || []).length > 0) {
+                classes = [...(window.appState.data.classes || [])];
+            }
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
             classes.sort((a, b) => {
                 const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -15407,31 +15741,53 @@
             // Untuk Waka Kurikulum (dan Kepsek / Admin), berikan akses melihat seluruh rombel & seluruh mapel dari semua guru
             if (window.appState.role === 'staff' && !isSpecialWaka && !isSpecialKepsek) {
                 const me = window.appState.currentUser;
-                const mySchedules = (window.appState.data.schedules || []).filter(s => s.teacherId === me?.id);
+                const mySchedules = (window.appState.data.schedules || []).filter(s => window.isTeacherMatchingSchedule(me, s));
                 const allowedClassIds = new Set();
+                const allowedClassNames = new Set();
                 const allowedMapelIds = new Set();
+                const allowedMapelNames = new Set();
 
                 mySchedules.forEach(s => {
                     if (s.classId === 'all') {
                         classes.forEach(c => allowedClassIds.add(c.id));
-                    } else if (s.classId) {
-                        allowedClassIds.add(s.classId);
+                    } else {
+                        if (s.classId) allowedClassIds.add(String(s.classId).trim());
+                        if (s.className) allowedClassNames.add(String(s.className).trim().toLowerCase());
                     }
-                    if (s.activityId) allowedMapelIds.add(s.activityId);
-                    if (s.mapelId) allowedMapelIds.add(s.mapelId);
+                    if (s.activityId) allowedMapelIds.add(String(s.activityId).trim());
+                    if (s.mapelId) allowedMapelIds.add(String(s.mapelId).trim());
+                    if (s.activityName) allowedMapelNames.add(String(s.activityName).trim().toLowerCase());
+                    if (s.mapelName) allowedMapelNames.add(String(s.mapelName).trim().toLowerCase());
                 });
 
-                classes = classes.filter(c => allowedClassIds.has(c.id));
-                mapels = mapels.filter(m => allowedMapelIds.has(m.id));
+                if (allowedClassIds.size > 0 || allowedClassNames.size > 0) {
+                    const filteredClasses = classes.filter(c => 
+                        allowedClassIds.has(String(c.id).trim()) || 
+                        allowedClassNames.has(String(c.name).trim().toLowerCase())
+                    );
+                    if (filteredClasses.length > 0) {
+                        classes = filteredClasses;
+                    }
+                }
+
+                if (allowedMapelIds.size > 0 || allowedMapelNames.size > 0) {
+                    const filteredMapels = mapels.filter(m => 
+                        allowedMapelIds.has(String(m.id).trim()) || 
+                        allowedMapelNames.has(String(m.name).trim().toLowerCase())
+                    );
+                    if (filteredMapels.length > 0) {
+                        mapels = filteredMapels;
+                    }
+                }
             }
 
             classSelect.innerHTML = classes.length > 0
                 ? `<option value="">-- Pilih Rombel --</option>` + classes.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('')
-                : `<option value="">-- Tidak ada rombel sesuai jadwal --</option>`;
+                : `<option value="">-- Tidak ada rombel --</option>`;
 
             mapelSelect.innerHTML = mapels.length > 0
                 ? `<option value="">-- Pilih Mapel --</option>` + mapels.map(m => `<option value="${m.id}">${m.name}</option>`).join('')
-                : `<option value="">-- Tidak ada mapel sesuai jadwal --</option>`;
+                : `<option value="">-- Tidak ada mapel --</option>`;
 
             window.renderPerangkatCards();
         };
@@ -16195,8 +16551,13 @@
             const weeklyClassSelect = document.getElementById('weekly-class-select');
             if (!classSelect) return;
 
-            // Saring rombel berdasarkan tahun ajaran aktif
-            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+            // Saring rombel berdasarkan tahun ajaran aktif dengan fallback aman
+            let rawClasses = window.appState.data.classes || [];
+            let classes = [...window.filterByActiveAcademicYear(rawClasses)];
+            if (classes.length === 0 && rawClasses.length > 0) {
+                classes = [...rawClasses];
+            }
+
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
             classes.sort((a, b) => {
                 const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -16207,16 +16568,21 @@
             const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
             const isSpecialKesiswaan = window.appState.specialAccessMode === 'kesiswaan';
             const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
-            const isSupervisory = isSpecialKepsek || isSpecialKesiswaan || window.appState.role === 'admin';
+            const isSupervisory = isSpecialKepsek || isSpecialKesiswaan || isSpecialWaliKelas || window.appState.role === 'admin';
+
+            const normStr = (str) => String(str || '').trim().toLowerCase();
+            const me = window.appState.currentUser || {};
+            const isFlexibleTeacher = Boolean(me.allowFlexibleAttendance) || (window.appState.data.staff || []).some(st => 
+                (st.id === me.id || (st.session_number && me.session_number && String(st.session_number).trim() === String(me.session_number).trim())) && 
+                st.allowFlexibleAttendance
+            );
 
             if (isSpecialWaliKelas) {
-                const me = window.appState.currentUser || {};
                 classes = classes.filter(c => 
                     (c.homeroomTeacherId && c.homeroomTeacherId === me.id) ||
-                    (c.homeroomTeacherName && me.name && c.homeroomTeacherName.trim().toLowerCase() === me.name.trim().toLowerCase())
+                    (c.homeroomTeacherName && me.name && normStr(c.homeroomTeacherName) === normStr(me.name))
                 );
             } else if (window.appState.role === 'staff' && !isSupervisory) {
-                const me = window.appState.currentUser;
                 const selectedDate = dateInput ? dateInput.value : '';
                 let dayName = '';
                 if (selectedDate) {
@@ -16224,18 +16590,25 @@
                     const dateObj = new Date(selectedDate + 'T00:00:00');
                     dayName = dayNames[dateObj.getDay()];
                 }
-                const mySchedules = (window.appState.data.schedules || []).filter(s => 
-                    s.teacherId === me.id && (!dayName || s.day === dayName)
-                );
+                const mySchedules = (window.appState.data.schedules || []).filter(s => {
+                    const matchTeacher = (s.teacherId && s.teacherId === me.id) ||
+                                         (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name));
+                    // Jika Master Guru aktif, jangan batasi kelas dengan jadwal hari ini
+                    const matchDay = isFlexibleTeacher || !dayName || normStr(s.day) === normStr(dayName);
+                    return matchTeacher && matchDay;
+                });
                 const allowedClassIds = new Set();
                 mySchedules.forEach(s => {
                     if (s.classId === 'all') {
                         classes.forEach(c => allowedClassIds.add(c.id));
-                    } else if (s.classId) {
-                        allowedClassIds.add(s.classId);
+                    } else {
+                        if (s.classId) allowedClassIds.add(s.classId);
+                        if (s.className) allowedClassIds.add(s.className);
                     }
                 });
-                classes = classes.filter(c => allowedClassIds.has(c.id));
+                if (allowedClassIds.size > 0) {
+                    classes = classes.filter(c => allowedClassIds.has(c.id) || allowedClassIds.has(c.name));
+                }
             }
 
             const currentVal = classSelect.value;
@@ -16253,30 +16626,37 @@
             }
 
             if (weeklyClassSelect) {
-                let weeklyClasses = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+                let weeklyClasses = [...window.filterByActiveAcademicYear(rawClasses)];
+                if (weeklyClasses.length === 0 && rawClasses.length > 0) {
+                    weeklyClasses = [...rawClasses];
+                }
                 weeklyClasses.sort((a, b) => {
                     const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
                     if (diff !== 0) return diff;
                     return (a.name || '').localeCompare(b.name || '');
                 });
                 if (isSpecialWaliKelas) {
-                    const me = window.appState.currentUser || {};
                     weeklyClasses = weeklyClasses.filter(c => 
                         (c.homeroomTeacherId && c.homeroomTeacherId === me.id) ||
-                        (c.homeroomTeacherName && me.name && c.homeroomTeacherName.trim().toLowerCase() === me.name.trim().toLowerCase())
+                        (c.homeroomTeacherName && me.name && normStr(c.homeroomTeacherName) === normStr(me.name))
                     );
                 } else if (window.appState.role === 'staff' && !isSupervisory) {
-                    const me = window.appState.currentUser;
-                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => s.teacherId === me?.id);
+                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => 
+                        (s.teacherId && s.teacherId === me.id) ||
+                        (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name))
+                    );
                     const allowedWeeklyClassIds = new Set();
                     myAllSchedules.forEach(s => {
                         if (s.classId === 'all') {
                             weeklyClasses.forEach(c => allowedWeeklyClassIds.add(c.id));
-                        } else if (s.classId) {
-                            allowedWeeklyClassIds.add(s.classId);
+                        } else {
+                            if (s.classId) allowedWeeklyClassIds.add(s.classId);
+                            if (s.className) allowedWeeklyClassIds.add(s.className);
                         }
                     });
-                    weeklyClasses = weeklyClasses.filter(c => allowedWeeklyClassIds.has(c.id));
+                    if (allowedWeeklyClassIds.size > 0) {
+                        weeklyClasses = weeklyClasses.filter(c => allowedWeeklyClassIds.has(c.id) || allowedWeeklyClassIds.has(c.name));
+                    }
                 }
                 const prevWeeklyVal = weeklyClassSelect.value;
                 if (weeklyClasses.length > 0) {
@@ -16392,6 +16772,9 @@
                 return;
             }
 
+            const currentRombel = (window.appState.data.classes || []).find(c => c.id === selectedClassId);
+            const selectedClassName = currentRombel ? currentRombel.name : selectedClassId;
+
             const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
             const dateObj = new Date(selectedDate + 'T00:00:00');
             const dayName = dayNames[dateObj.getDay()];
@@ -16406,12 +16789,36 @@
             const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
             const isPrivilegedViewer = window.appState.role !== 'staff' || isSpecialKepsek || isSpecialKesiswaan || isSpecialWaliKelas;
 
+            const normStr = (str) => String(str || '').trim().toLowerCase();
+            const me = window.appState.currentUser || {};
+            const isFlexibleTeacher = Boolean(me.allowFlexibleAttendance) || (window.appState.data.staff || []).some(st => 
+                (st.id === me.id || (st.session_number && me.session_number && String(st.session_number).trim() === String(me.session_number).trim())) && 
+                st.allowFlexibleAttendance
+            );
+
             let schedules = (window.appState.data.schedules || []).filter(s => {
-                const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && s.activityName.toLowerCase().includes('istirahat'));
-                const matchesClass = (s.classId === selectedClassId || s.classId === 'all');
-                const matchesRole = isPrivilegedViewer || (s.teacherId === window.appState.currentUser?.id);
-                return s.day === dayName && matchesClass && !isBreak && matchesRole;
+                const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && normStr(s.activityName).includes('istirahat'));
+                const matchesClass = (s.classId === selectedClassId || s.classId === 'all' || normStr(s.className) === normStr(selectedClassName) || s.classId === selectedClassName);
+                const matchesRole = isPrivilegedViewer || (
+                    (s.teacherId && s.teacherId === me.id) ||
+                    (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name))
+                );
+                // Jika Master Guru aktif, jangan kunci jadwal berdasarkan nama hari
+                const matchesDay = isFlexibleTeacher || normStr(s.day) === normStr(dayName);
+                return matchesDay && matchesClass && !isBreak && matchesRole;
             });
+
+            // Fallback: Jika pada hari tersebut kosong, namun guru memiliki izin Master Guru di rombel tersebut, ambil semua sesi mengajarnya di rombel ini
+            if (schedules.length === 0 && isFlexibleTeacher) {
+                schedules = (window.appState.data.schedules || []).filter(s => {
+                    const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && normStr(s.activityName).includes('istirahat'));
+                    const matchesClass = (s.classId === selectedClassId || s.classId === 'all' || normStr(s.className) === normStr(selectedClassName) || s.classId === selectedClassName);
+                    const matchesRole = (s.teacherId && s.teacherId === me.id) ||
+                                        (s.teacherName && me.name && normStr(s.teacherName) === normStr(me.name));
+                    return matchesClass && !isBreak && matchesRole;
+                });
+            }
+
             schedules.sort((a, b) => (a.startTime || a.time || '').localeCompare(b.startTime || b.time || ''));
             window.currentClassSchedules = schedules;
 
@@ -16542,42 +16949,109 @@
             emptyContainer?.classList.add('hidden');
 
             studentsInClass.forEach((st, idx) => {
-                if (!window.currentAttendanceState[st.id]) window.currentAttendanceState[st.id] = {};
+                if (!window.currentAttendanceState[st.id] || typeof window.currentAttendanceState[st.id] !== 'object') {
+                    window.currentAttendanceState[st.id] = {};
+                }
                 const stRecords = window.currentAttendanceState[st.id];
 
                 let hCount = 0, sCount = 0, iCount = 0, aCount = 0;
                 schedules.forEach(sch => {
                     if (!stRecords[sch.id]) stRecords[sch.id] = 'Belum Absen';
-                    const cur = stRecords[sch.id];
-                    if (cur === 'Hadir') hCount++;
-                    else if (cur === 'Sakit') sCount++;
-                    else if (cur === 'Izin') iCount++;
-                    else if (cur === 'Alpa') aCount++;
+                    const cur = String(stRecords[sch.id]).toLowerCase();
+                    if (cur.includes('hadir') || cur === 'h') hCount++;
+                    else if (cur.includes('sakit') || cur === 's') sCount++;
+                    else if (cur.includes('izin') || cur === 'i') iCount++;
+                    else if (cur.includes('alpa') || cur === 'a') aCount++;
                 });
 
                 const avatarUrl = st.photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(st.name) + '&background=random';
-                
-                let scheduleHtml = schedules.map((sch, sIdx) => {
-                    const curStatus = stRecords[sch.id] || 'Belum Absen';
-                    return '<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 gap-2">' +
-                           '<div class="min-w-0 flex-1"><div class="text-[11px] font-bold text-gray-800 truncate" title="' + (sch.activityName || sch.mapelName || '-') + '">Jam ' + (sIdx + 1) + ': ' + (sch.activityName || sch.mapelName || '-') + '</div>' +
-                           '<div class="text-[9px] text-gray-500 font-mono mt-0.5"><i class="fa-regular fa-clock mr-1"></i>' + sch.time + '</div></div>' +
-                           '<div class="shrink-0"><span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold ' + window.getAttendanceFullBadgeClass(curStatus) + '">' + curStatus + '</span></div></div>';
-                }).join('');
 
-                container.innerHTML += '<div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80 flex flex-col justify-between gap-3.5 hover:shadow-md transition">' +
-                    '<div class="flex items-center justify-between border-b border-gray-100 pb-3">' +
-                    '<div class="flex items-center gap-3 min-w-0"><img src="' + avatarUrl + '" class="w-10 h-10 rounded-full object-cover border border-gray-200 shrink-0">' +
-                    '<div class="min-w-0"><div class="font-bold text-gray-900 text-sm truncate flex items-center gap-1.5"><span class="text-xs font-semibold text-gray-400">#' + (idx + 1) + '</span><span class="truncate">' + st.name + '</span></div>' +
-                    '<div class="text-[11px] font-mono text-gray-400">NISN: ' + (st.nisn || '-') + '</div></div></div>' +
-                    '<div class="flex items-center gap-1 text-[11px] font-mono shrink-0">' +
-                    '<span class="bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded border border-emerald-100">' + hCount + 'H</span>' +
-                    '<span class="bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded border border-blue-100">' + sCount + 'S</span>' +
-                    '<span class="bg-amber-50 text-amber-700 font-bold px-1.5 py-0.5 rounded border border-amber-100">' + iCount + 'I</span>' +
-                    '<span class="bg-red-50 text-red-700 font-bold px-1.5 py-0.5 rounded border border-red-100">' + aCount + 'A</span></div></div>' +
-                    '<div class="space-y-2">' + scheduleHtml + '</div></div>';
+                container.innerHTML += `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80 flex flex-col justify-between gap-3.5 hover:shadow-md transition">
+                        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover border border-gray-200 shrink-0" alt="${st.name}">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-gray-900 text-sm truncate flex items-center gap-1.5">
+                                        <span class="text-xs font-semibold text-gray-400">#${idx + 1}</span>
+                                        <span class="truncate">${st.name}</span>
+                                    </div>
+                                    <div class="text-[11px] font-mono text-gray-400">NISN: ${st.nisn || '-'}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 text-[11px] font-mono shrink-0">
+                                <span class="bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded border border-emerald-100">${hCount}H</span>
+                                <span class="bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded border border-blue-100">${sCount}S</span>
+                                <span class="bg-amber-50 text-amber-700 font-bold px-1.5 py-0.5 rounded border border-amber-100">${iCount}I</span>
+                                <span class="bg-red-50 text-red-700 font-bold px-1.5 py-0.5 rounded border border-red-100">${aCount}A</span>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            ${schedules.map((sch, sIdx) => {
+                                const curStatus = stRecords[sch.id] || 'Belum Absen';
+                                return `
+                                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 gap-2">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs font-bold text-gray-800 truncate">
+                                                Jam ${sIdx + 1}: ${sch.activityName || sch.mapelName || '-'}
+                                            </div>
+                                            <div class="text-[10px] text-gray-500 font-mono mt-0.5">
+                                                <i class="fa-regular fa-clock text-[9px] mr-1"></i>${sch.time}
+                                            </div>
+                                        </div>
+                                        <div class="shrink-0">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold ${window.getAttendanceFullBadgeClass(curStatus)}">${curStatus}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
             });
+
             window.updateAttendanceSummary();
+        };
+
+        window.openManualAttendanceModal = () => {
+            const classSelect = document.getElementById('attendance-class');
+            const dateInput = document.getElementById('attendance-date');
+            const selectedClassId = classSelect ? classSelect.value : null;
+            const selectedDate = dateInput ? dateInput.value : '';
+
+            if (!selectedClassId) {
+                return UI.showToast("Pilih kelas terlebih dahulu", "error");
+            }
+
+            const currentRombel = (window.appState.data.classes || []).find(c => c.id === selectedClassId);
+            const className = currentRombel ? currentRombel.name : '-';
+            const schedules = window.currentClassSchedules || [];
+
+            if (schedules.length === 0) {
+                return UI.showToast("Tidak ada jadwal pelajaran yang cocok untuk Anda di rombel ini pada hari ini", "error");
+            }
+
+            const modal = document.getElementById('manual-attendance-modal');
+            const content = document.getElementById('manual-attendance-content');
+            if (!modal || !content) return;
+
+            // Update Header Info
+            const titleEl = document.getElementById('manual-modal-title');
+            const subtitleEl = document.getElementById('manual-modal-subtitle');
+            const periodSummaryEl = document.getElementById('manual-period-summary');
+
+            if (titleEl) titleEl.textContent = `Absen Manual: ${className}`;
+            if (subtitleEl) subtitleEl.textContent = `Tanggal: ${selectedDate} &bull; ${schedules.length} Jam Pelajaran (Exclude Istirahat)`;
+            if (periodSummaryEl) periodSummaryEl.textContent = `${schedules.length} Jam Pelajaran Terdaftar`;
+
+            window.renderManualAttendanceTable();
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('translate-y-full', 'md:scale-95');
+                content.classList.add('translate-y-0', 'md:scale-100');
+            }, 10);
         };
 
         window.getAttendanceFullBadgeClass = (status) => {
@@ -16638,26 +17112,6 @@
             if (document.getElementById('count-sakit')) document.getElementById('count-sakit').textContent = sakit;
             if (document.getElementById('count-izin')) document.getElementById('count-izin').textContent = izin;
             if (document.getElementById('count-alpa')) document.getElementById('count-alpa').textContent = alpa;
-        };
-
-        window.getAttendanceFullBadgeClass = (status) => {
-            switch(status) {
-                case 'Hadir': return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
-                case 'Sakit': return 'bg-blue-100 text-blue-700 border border-blue-200';
-                case 'Izin': return 'bg-amber-100 text-amber-700 border border-amber-200';
-                case 'Alpa': return 'bg-red-100 text-red-700 border border-red-200';
-                default: return 'bg-gray-100 text-gray-400 border border-gray-200';
-            }
-        };
-
-        window.getAttendanceDropdownColor = (status) => {
-            switch(status) {
-                case 'Hadir': return 'bg-emerald-50 text-emerald-700 border-emerald-300';
-                case 'Sakit': return 'bg-blue-50 text-blue-700 border-blue-300';
-                case 'Izin': return 'bg-amber-50 text-amber-700 border-amber-300';
-                case 'Alpa': return 'bg-red-50 text-red-700 border-red-300';
-                default: return 'bg-white text-gray-700 border-gray-300';
-            }
         };
 
         window.loadWeeklyAttendanceData = async () => {
@@ -17055,6 +17509,53 @@
             window.autoSaveGrades();
         };
 
+        window.activeLingkupColumnKey = null;
+
+        window.openModalLingkupMateri = (colKey, colLabel) => {
+            window.activeLingkupColumnKey = colKey;
+            const modal = document.getElementById('lingkup-materi-modal');
+            const content = document.getElementById('lingkup-materi-modal-content');
+            const titleEl = document.getElementById('lingkup-materi-modal-title');
+            const subtitleEl = document.getElementById('lingkup-materi-modal-subtitle');
+            const inputMateri = document.getElementById('input-lingkup-materi');
+            const inputTP = document.getElementById('input-tujuan-pembelajaran');
+
+            if (!modal || !content) return;
+
+            const mapelSelect = document.getElementById('grades-mapel');
+            const mapelName = mapelSelect ? (mapelSelect.options[mapelSelect.selectedIndex]?.text || '') : '';
+
+            if (titleEl) titleEl.textContent = `Tujuan Pembelajaran: ${colLabel || colKey}`;
+            if (subtitleEl) subtitleEl.textContent = mapelName ? `Mata Pelajaran: ${mapelName}` : 'Atur lingkup materi & capaian kompetensi';
+
+            // Ambil data yang tersimpan sebelumnya untuk kolom ini jika ada
+            const state = window.currentGradesState || {};
+            const keyPrefix = `_lingkup_${colKey}`;
+            if (inputMateri) inputMateri.value = state[keyPrefix + '_materi'] || '';
+            if (inputTP) inputTP.value = state[keyPrefix + '_tp'] || '';
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('translate-y-full', 'md:scale-95');
+                content.classList.add('translate-y-0', 'md:scale-100');
+                if (inputMateri) inputMateri.focus();
+            }, 10);
+        };
+
+        window.closeModalLingkupMateri = () => {
+            const modal = document.getElementById('lingkup-materi-modal');
+            const content = document.getElementById('lingkup-materi-modal-content');
+            if (!modal || !content) return;
+
+            modal.classList.add('opacity-0');
+            content.classList.remove('translate-y-0', 'md:scale-100');
+            content.classList.add('translate-y-full', 'md:scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
+
         window.saveLingkupMateri = async (e) => {
             e.preventDefault();
             const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
@@ -17137,7 +17638,10 @@
                 mapelLabel.textContent = cat === 'ekskul' ? 'Ekstrakurikuler' : 'Mata Pelajaran';
             }
 
-            let classes = [...(window.appState.data.classes || [])];
+            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+            if (classes.length === 0 && (window.appState.data.classes || []).length > 0) {
+                classes = [...(window.appState.data.classes || [])];
+            }
             const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
             classes.sort((a, b) => {
                 const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
@@ -17159,33 +17663,67 @@
 
             if (isSpecialWaliKelas) {
                 const me = window.appState.currentUser || {};
+                const norm = (str) => String(str || '').trim().toLowerCase();
                 classes = classes.filter(c => 
                     (c.homeroomTeacherId && c.homeroomTeacherId === me.id) ||
-                    (c.homeroomTeacherName && me.name && c.homeroomTeacherName.trim().toLowerCase() === me.name.trim().toLowerCase())
+                    (c.homeroomTeacherName && me.name && norm(c.homeroomTeacherName) === norm(me.name))
                 );
             } else if (window.appState.role === 'staff' && !isSupervisory) {
                 const me = window.appState.currentUser;
-                const mySchedules = (window.appState.data.schedules || []).filter(s => s.teacherId === me?.id);
+                const mySchedules = (window.appState.data.schedules || []).filter(s => window.isTeacherMatchingSchedule(me, s));
                 const allowedClassIds = new Set();
+                const allowedClassNames = new Set();
                 const allowedItemIds = new Set();
+                const allowedItemNames = new Set();
 
                 mySchedules.forEach(s => {
                     if (s.classId === 'all') {
                         classes.forEach(c => allowedClassIds.add(c.id));
-                    } else if (s.classId) {
-                        allowedClassIds.add(s.classId);
+                    } else {
+                        if (s.classId) allowedClassIds.add(String(s.classId).trim());
+                        if (s.className) allowedClassNames.add(String(s.className).trim().toLowerCase());
                     }
                     if (cat === 'ekskul') {
-                        if (s.category === 'ekskul' && s.activityId) allowedItemIds.add(s.activityId);
+                        if (s.category === 'ekskul' && s.activityId) allowedItemIds.add(String(s.activityId).trim());
+                        if (s.activityName) allowedItemNames.add(String(s.activityName).trim().toLowerCase());
                     } else {
-                        if (s.activityId) allowedItemIds.add(s.activityId);
-                        if (s.mapelId) allowedItemIds.add(s.mapelId);
+                        if (s.activityId) allowedItemIds.add(String(s.activityId).trim());
+                        if (s.mapelId) allowedItemIds.add(String(s.mapelId).trim());
+                        if (s.activityName) allowedItemNames.add(String(s.activityName).trim().toLowerCase());
+                        if (s.mapelName) allowedItemNames.add(String(s.mapelName).trim().toLowerCase());
                     }
                 });
 
-                classes = classes.filter(c => allowedClassIds.has(c.id));
-                if (cat !== 'ekskul' || allowedItemIds.size > 0) {
-                    itemsList = itemsList.filter(m => allowedItemIds.has(m.id));
+                if (allowedClassIds.size > 0 || allowedClassNames.size > 0) {
+                    const matchedClasses = classes.filter(c => 
+                        allowedClassIds.has(String(c.id).trim()) || 
+                        allowedClassNames.has(String(c.name).trim().toLowerCase())
+                    );
+                    if (matchedClasses.length > 0) {
+                        classes = matchedClasses;
+                    }
+                }
+
+                if (cat === 'ekskul') {
+                    if (allowedItemIds.size > 0 || allowedItemNames.size > 0) {
+                        const matchedEkskuls = itemsList.filter(e => 
+                            allowedItemIds.has(String(e.id).trim()) || 
+                            allowedItemNames.has(String(e.name).trim().toLowerCase())
+                        );
+                        if (matchedEkskuls.length > 0) {
+                            itemsList = matchedEkskuls;
+                        }
+                    }
+                } else {
+                    if (allowedItemIds.size > 0 || allowedItemNames.size > 0) {
+                        const matchedMapels = itemsList.filter(m => 
+                            allowedItemIds.has(String(m.id).trim()) || 
+                            allowedItemNames.has(String(m.name).trim().toLowerCase())
+                        );
+                        if (matchedMapels.length > 0) {
+                            itemsList = matchedMapels;
+                        }
+                    }
                 }
             }
 
