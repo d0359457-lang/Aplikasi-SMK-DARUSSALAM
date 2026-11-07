@@ -4057,6 +4057,94 @@
         };
 
         // ==========================================
+        // PENYELARASAN & HARMONISASI DATA SEMUA ROLE
+        // ==========================================
+        window.harmonizeAllRoleData = () => {
+            const classes = window.appState.data.classes || [];
+            const students = window.appState.data.students || [];
+            const schedules = window.appState.data.schedules || [];
+            const staff = window.appState.data.staff || [];
+            const mapel = window.appState.data.mapel || [];
+            const ekskul = window.appState.data.ekskul || [];
+
+            // Peta normalisasi nama rombel ke ID rombel yang valid
+            const classMap = new Map();
+            classes.forEach(c => {
+                if (c.id) classMap.set(String(c.id).trim(), c);
+                if (c.name) {
+                    classMap.set(String(c.name).trim().toLowerCase(), c);
+                    classMap.set(String(c.name).replace(/\s+/g, '').toLowerCase(), c);
+                }
+            });
+
+            // 1. Harmonisasi Siswa -> Pastikan classId dan className selalu terpasang konsisten
+            students.forEach(st => {
+                if (st.classId) {
+                    const rawCId = String(st.classId).trim();
+                    const matchedClass = classMap.get(rawCId) || classMap.get(rawCId.toLowerCase()) || classMap.get(rawCId.replace(/\s+/g, '').toLowerCase());
+                    if (matchedClass) {
+                        st.classId = matchedClass.id;
+                        st.className = matchedClass.name;
+                    }
+                }
+            });
+
+            // 2. Harmonisasi Jadwal -> Pastikan classId, className, teacherId, activityName sinkron dua arah
+            schedules.forEach(sch => {
+                if (sch.classId && sch.classId !== 'all') {
+                    const rawCId = String(sch.classId).trim();
+                    const matchedClass = classMap.get(rawCId) || classMap.get(rawCId.toLowerCase()) || classMap.get(rawCId.replace(/\s+/g, '').toLowerCase());
+                    if (matchedClass) {
+                        sch.classId = matchedClass.id;
+                        sch.className = matchedClass.name;
+                    }
+                }
+
+                // Cocokkan Guru
+                if (sch.teacherId || sch.teacherName) {
+                    const matchedTeacher = staff.find(st => window.isTeacherMatchingSchedule(st, sch));
+                    if (matchedTeacher) {
+                        sch.teacherId = matchedTeacher.id;
+                        sch.teacherName = matchedTeacher.name;
+                    }
+                }
+
+                // Cocokkan Mapel / Ekskul
+                if (sch.category === 'ekskul') {
+                    const matchedEk = ekskul.find(e => e.id === sch.activityId || String(e.name).trim().toLowerCase() === String(sch.activityName).trim().toLowerCase());
+                    if (matchedEk) {
+                        sch.activityId = matchedEk.id;
+                        sch.activityName = matchedEk.name;
+                    }
+                } else if (sch.category === 'mapel' || !sch.category) {
+                    const matchedMp = mapel.find(m => m.id === (sch.mapelId || sch.activityId) || String(m.name).trim().toLowerCase() === String(sch.activityName || sch.mapelName).trim().toLowerCase());
+                    if (matchedMp) {
+                        sch.activityId = matchedMp.id;
+                        sch.mapelId = matchedMp.id;
+                        sch.activityName = matchedMp.name;
+                        sch.mapelName = matchedMp.name;
+                    }
+                }
+            });
+
+            // Pastikan akun login pengguna (currentUser) selalu memakai data termutakhir yang tersinkronisasi
+            if (window.appState.currentUser) {
+                const me = window.appState.currentUser;
+                if (window.appState.role === 'student') {
+                    const matchedMe = students.find(s => s.id === me.id || (s.nisn && me.nisn && String(s.nisn).trim() === String(me.nisn).trim()));
+                    if (matchedMe) {
+                        window.appState.currentUser = { ...me, ...matchedMe };
+                    }
+                } else if (window.appState.role === 'staff') {
+                    const matchedMe = staff.find(s => s.id === me.id || (s.session_number && me.session_number && String(s.session_number).trim() === String(me.session_number).trim()));
+                    if (matchedMe) {
+                        window.appState.currentUser = { ...me, ...matchedMe };
+                    }
+                }
+            }
+        };
+
+        // ==========================================
         // HELPER TAHUN AJARAN GLOBAL
         // ==========================================
         window.getActiveAcademicYear = () => {
@@ -4648,11 +4736,13 @@
                     saveAppStateDataToCache();
                 }
 
-                // Muat data siswa, staf, dan jadwal sejak inisialisasi awal
-                const [studentsSnap, staffSnap, schedulesSnap] = await Promise.all([
+                // Muat data siswa, staf, jadwal, serta kurikulum (mapel & ekskul) sejak inisialisasi awal
+                const [studentsSnap, staffSnap, schedulesSnap, mapelSnap, ekskulSnap] = await Promise.all([
                     getDocs(collection(db, getColPath('students'))).catch(() => ({ empty: true, docs: [] })),
                     getDocs(collection(db, getColPath('staff'))).catch(() => ({ empty: true, docs: [] })),
-                    getDocs(collection(db, getColPath('schedules'))).catch(() => ({ empty: true, docs: [] }))
+                    getDocs(collection(db, getColPath('schedules'))).catch(() => ({ empty: true, docs: [] })),
+                    getDocs(collection(db, getColPath('mapel'))).catch(() => ({ empty: true, docs: [] })),
+                    getDocs(collection(db, getColPath('ekskul'))).catch(() => ({ empty: true, docs: [] }))
                 ]);
 
                 if (!studentsSnap.empty) {
@@ -4666,6 +4756,12 @@
                 if (!schedulesSnap.empty) {
                     window.appState.data.schedules = schedulesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
                     window.ensureDefaultAcademicYear(window.appState.data.schedules);
+                }
+                if (!mapelSnap.empty) {
+                    window.appState.data.mapel = mapelSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                }
+                if (!ekskulSnap.empty) {
+                    window.appState.data.ekskul = ekskulSnap.docs.map(d => ({ id: d.id, ...d.data() }));
                 }
                 saveAppStateDataToCache();
 
@@ -5423,17 +5519,14 @@
                     window.appState.data.profile = { ...window.appState.data.profile, ...docSnap.data() };
                     const p = window.appState.data.profile;
                     
-                    // Update Text Names and Login Screen
                     applyProfileToLoginScreen(p);
                     const sidebarName = document.getElementById('sidebar-school-name');
                     if (sidebarName) sidebarName.textContent = p.name || 'Darussalam';
                     const mobileHeaderName = document.getElementById('mobile-header-name');
                     if (mobileHeaderName) mobileHeaderName.textContent = p.name || 'Darussalam';
                     
-                    // Update Lencana Tahun Ajaran Global
                     window.updateGlobalAcademicYearBadges();
 
-                    // Update Logos Application Wide
                     const updateLogo = (selector) => {
                         const el = document.querySelector(selector);
                         if (el) {
@@ -5450,207 +5543,138 @@
                 }
             }, (error) => console.warn("Snapshot error (Profile):", error));
 
-            // Admin, Waka Kurikulum, Kepala Sekolah, Waka Kesiswaan, and Bendahara subscriptions
-            const isWaka = window.appState.role === 'staff' && window.appState.currentUser?.position === 'Waka Kurikulum';
-            const isKepsek = window.appState.role === 'staff' && window.appState.currentUser?.position === 'Kepala Sekolah';
-            const isKesiswaan = window.appState.role === 'staff' && window.appState.currentUser?.position === 'Waka Kesiswaan';
-            const isBendahara = window.appState.role === 'staff' && window.appState.currentUser?.position === 'Bendahara';
-            if (window.appState.role === 'admin' || window.appState.role === 'staff' || isWaka || isKepsek || isKesiswaan || isBendahara) {
-                const unsubStaff = onSnapshot(collection(db, getColPath('staff')), (snapshot) => {
-                    window.appState.data.staff = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.staff);
-                    if (window.appState.role === 'staff' && window.appState.currentUser) {
-                        const updatedMe = window.appState.data.staff.find(s => s.id === window.appState.currentUser.id);
-                        if (updatedMe) {
-                            window.appState.currentUser = { ...window.appState.currentUser, ...updatedMe };
-                            try { localStorage.setItem('ds_session_user', JSON.stringify(window.appState.currentUser)); } catch (e) {}
-                        }
-                    }
-                    if (document.getElementById('table-staff')) renderStaffTable();
-                    if (document.getElementById('table-schedules')) window.renderSchedulesTable();
-                    if (document.getElementById('table-rapor')) window.renderRaporTable();
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Staff):", error));
-
-                const unsubStudents = onSnapshot(collection(db, getColPath('students')), (snapshot) => {
-                    window.appState.data.students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.students);
-                    if (document.getElementById('table-students')) renderStudentsTable();
-                    if (document.getElementById('list-classes')) window.renderClassesTable();
-                    if (document.getElementById('table-rapor')) window.renderRaporTable();
-                    if (document.getElementById('detail-rombel-name') && window.appState.currentRombelId) window.renderRombelDetail(window.appState.currentRombelId);
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Students):", error));
-
-                const unsubMapel = onSnapshot(collection(db, getColPath('mapel')), (snapshot) => {
-                    window.appState.data.mapel = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    if (window.appState.currentCurriculumTab === 'mapel' && document.getElementById('table-curriculum')) window.renderCurriculum();
-                    if (document.getElementById('table-schedules')) window.renderSchedulesTable();
-                    if (document.getElementById('table-rapor')) window.renderRaporTable();
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (Mapel):", error));
-
-                const unsubEkskul = onSnapshot(collection(db, getColPath('ekskul')), (snapshot) => {
-                    window.appState.data.ekskul = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    if (window.appState.currentCurriculumTab === 'ekskul' && document.getElementById('table-curriculum')) window.renderCurriculum();
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (Ekskul):", error));
-
-                const unsubAlumni = onSnapshot(collection(db, getColPath('alumni')), (snapshot) => {
-                    window.appState.data.alumni = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    if (document.getElementById('table-alumni')) window.renderAlumniTable();
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (Alumni):", error));
-
-                const unsubPenanganan = onSnapshot(collection(db, getColPath('penanganan')), (snapshot) => {
-                    window.appState.data.penanganan = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.penanganan);
-                    if (document.getElementById('table-penanganan')) window.renderPenangananTable();
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (Penanganan):", error));
-
-                const unsubSchedules = onSnapshot(collection(db, getColPath('schedules')), (snapshot) => {
-                    window.appState.data.schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.schedules);
-                    if (document.getElementById('table-schedules')) window.renderSchedulesTable();
-                    if (document.getElementById('table-rapor')) window.renderRaporTable();
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Schedules):", error));
-
-                const unsubFinanceConfig = onSnapshot(doc(db, getColPath('config'), 'finance'), (docSnap) => {
-                    if (docSnap.exists()) window.appState.data.financeConfig = docSnap.data();
-                    else window.appState.data.financeConfig = { amountGanjil: 0, amountGenap: 0 };
-                    if (document.getElementById('table-finance-rekap')) window.loadFinanceData();
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (FinanceConfig):", error));
-
-                const unsubTransactions = onSnapshot(collection(db, getColPath('transactions')), (snapshot) => {
-                    window.appState.data.transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.transactions);
-                    if (document.getElementById('table-finance-rekap')) window.loadFinanceData();
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (Transactions):", error));
-
-                const unsubPerangkat = onSnapshot(collection(db, getColPath('perangkat')), (snapshot) => {
-                    window.appState.data.perangkat = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    if (document.getElementById('list-perangkat')) window.renderPerangkatCards();
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (Perangkat):", error));
-
-                const unsubTimeSlots = onSnapshot(doc(db, getColPath('config'), 'time_slots'), (docSnap) => {
-                    if (docSnap.exists() && Array.isArray(docSnap.data().slots)) {
-                        window.appState.data.timeSlots = docSnap.data().slots;
-                    } else if (window.appState.data.timeSlots.length === 0) {
-                        window.appState.data.timeSlots = window.getDefaultTimeSlotsList();
-                    }
-                    window.populateTimePresetDropdown();
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (TimeSlots):", error));
-
-                // Langganan real-time absensi staf hari ini untuk Dasbor Staf
-                const todayStaffStr = window.getLocalDateString();
-                const staffAttDocKey = `${todayStaffStr}_staff`;
-                const unsubTodayStaffAtt = onSnapshot(doc(db, getColPath('attendance'), staffAttDocKey), (docSnap) => {
-                    if (docSnap.exists() && docSnap.data().records) {
-                        window.appState.data.attendanceRecords[staffAttDocKey] = docSnap.data().records;
-                    } else {
-                        window.appState.data.attendanceRecords[staffAttDocKey] = {};
-                    }
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Staff Attendance Today):", error));
-
-                window.appState.unsubscribers.push(unsubStaff, unsubStudents, unsubMapel, unsubEkskul, unsubAlumni, unsubSchedules, unsubTimeSlots, unsubPenanganan, unsubFinanceConfig, unsubTransactions, unsubPerangkat, unsubTodayStaffAtt);
-            }
-            else if (window.appState.role === 'student') {
-                const me = window.appState.currentUser;
-
-                const unsubStudents = onSnapshot(collection(db, getColPath('students')), (snapshot) => {
-                    window.appState.data.students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.students);
-                    const updatedMe = window.appState.data.students.find(s => s.id === me?.id || s.nisn === me?.nisn);
+            // ==========================================
+            // LANGGANAN DATA UNIVERSAL TERPADU UNTUK SEMUA ROLE
+            // Memastikan data staf, siswa, rombel, jadwal, mapel, ekskul, dan keuangan 100% SAMA di semua login
+            // ==========================================
+            const unsubStaff = onSnapshot(collection(db, getColPath('staff')), (snapshot) => {
+                window.appState.data.staff = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.ensureDefaultAcademicYear(window.appState.data.staff);
+                if (window.appState.role === 'staff' && window.appState.currentUser) {
+                    const updatedMe = window.appState.data.staff.find(s => 
+                        s.id === window.appState.currentUser.id || 
+                        (s.session_number && window.appState.currentUser.session_number && String(s.session_number).trim() === String(window.appState.currentUser.session_number).trim())
+                    );
                     if (updatedMe) {
                         window.appState.currentUser = { ...window.appState.currentUser, ...updatedMe };
                         try { localStorage.setItem('ds_session_user', JSON.stringify(window.appState.currentUser)); } catch (e) {}
                     }
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Student Identity):", error));
+                }
+                window.harmonizeAllRoleData();
+                if (document.getElementById('table-staff')) renderStaffTable();
+                if (document.getElementById('table-schedules')) window.renderSchedulesTable();
+                if (document.getElementById('attendance-class')) window.updateAttendanceClassOptions();
+                if (document.getElementById('personality-class')) window.updatePersonalityClassOptions();
+                window.saveAppStateDataToCache();
+                window.updateDashboardStatsDebounced();
+            }, (error) => console.warn("Snapshot error (Staff Universal):", error));
 
-                const unsubStaff = onSnapshot(collection(db, getColPath('staff')), (snapshot) => {
-                    window.appState.data.staff = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.staff);
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Staff for Student):", error));
-
-                const unsubSchedules = onSnapshot(collection(db, getColPath('schedules')), (snapshot) => {
-                    window.appState.data.schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.schedules);
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Schedules):", error));
-
-                const unsubMapel = onSnapshot(collection(db, getColPath('mapel')), (snapshot) => {
-                    window.appState.data.mapel = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (Mapel):", error));
-
-                const unsubFinanceConfig = onSnapshot(doc(db, getColPath('config'), 'finance'), (docSnap) => {
-                    if (docSnap.exists()) window.appState.data.financeConfig = docSnap.data();
-                    else window.appState.data.financeConfig = { amountGanjil: 0, amountGenap: 0 };
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (FinanceConfig):", error));
-
-                const unsubTransactions = onSnapshot(collection(db, getColPath('transactions')), (snapshot) => {
-                    window.appState.data.transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.transactions);
-                    window.saveAppStateDataToCache();
-                }, (error) => console.warn("Snapshot error (Transactions):", error));
-
-                const todayStr = window.getLocalDateString();
-                const activeClassId = me?.classId || window.appState.currentUser?.classId || 'unknown';
-                const docKey = `${todayStr}_${activeClassId}`;
-                const unsubTodayAttendance = onSnapshot(doc(db, getColPath('attendance'), docKey), (docSnap) => {
-                    if (docSnap.exists() && docSnap.data().records) {
-                        window.appState.data.attendanceRecords[docKey] = docSnap.data().records;
-                    } else {
-                        window.appState.data.attendanceRecords[docKey] = {};
+            const unsubStudents = onSnapshot(collection(db, getColPath('students')), (snapshot) => {
+                window.appState.data.students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.ensureDefaultAcademicYear(window.appState.data.students);
+                if (window.appState.role === 'student' && window.appState.currentUser) {
+                    const updatedMe = window.appState.data.students.find(s => 
+                        s.id === window.appState.currentUser.id || 
+                        (s.nisn && window.appState.currentUser.nisn && String(s.nisn).trim() === String(window.appState.currentUser.nisn).trim())
+                    );
+                    if (updatedMe) {
+                        window.appState.currentUser = { ...window.appState.currentUser, ...updatedMe };
+                        try { localStorage.setItem('ds_session_user', JSON.stringify(window.appState.currentUser)); } catch (e) {}
                     }
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Student Attendance):", error));
+                }
+                window.harmonizeAllRoleData();
+                if (document.getElementById('table-students')) renderStudentsTable();
+                if (document.getElementById('list-classes')) window.renderClassesTable();
+                if (document.getElementById('detail-rombel-name') && window.appState.currentRombelId) window.renderRombelDetail(window.appState.currentRombelId);
+                window.saveAppStateDataToCache();
+                window.updateDashboardStatsDebounced();
+            }, (error) => console.warn("Snapshot error (Students Universal):", error));
 
-                const unsubPenanganan = onSnapshot(collection(db, getColPath('penanganan')), (snapshot) => {
-                    window.appState.data.penanganan = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    window.ensureDefaultAcademicYear(window.appState.data.penanganan);
-                    window.saveAppStateDataToCache();
-                    window.updateDashboardStatsDebounced();
-                }, (error) => console.warn("Snapshot error (Student Penanganan):", error));
-
-                window.appState.unsubscribers.push(unsubStudents, unsubStaff, unsubSchedules, unsubMapel, unsubFinanceConfig, unsubTransactions, unsubTodayAttendance, unsubPenanganan);
-            }
-
-            // Langganan data kelas/rombel secara real-time untuk SEMUA role (Admin, Staf, Siswa/Wali)
             const unsubClasses = onSnapshot(collection(db, getColPath('classes')), (snapshot) => {
                 window.appState.data.classes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 window.ensureDefaultAcademicYear(window.appState.data.classes);
+                window.harmonizeAllRoleData();
                 if (document.getElementById('list-classes')) window.renderClassesTable();
                 if (document.getElementById('detail-rombel-name') && window.appState.currentRombelId) window.renderRombelDetail(window.appState.currentRombelId);
                 if (document.getElementById('table-schedules')) window.renderSchedulesTable();
-                if (document.getElementById('table-rapor')) window.renderRaporTable();
                 if (document.getElementById('attendance-class')) window.updateAttendanceClassOptions();
                 if (document.getElementById('personality-class')) window.updatePersonalityClassOptions();
                 if (document.getElementById('filter-students-class')) window.renderStudentsTable();
                 if (document.getElementById('holiday-class-checkboxes-container')) window.populateHolidayClassOptions();
                 window.saveAppStateDataToCache();
                 window.updateDashboardStatsDebounced();
-            }, (error) => console.warn("Snapshot error (Classes Global):", error));
+            }, (error) => console.warn("Snapshot error (Classes Universal):", error));
 
-            // Langganan data hari libur sekolah secara real-time untuk SEMUA role
+            const unsubSchedules = onSnapshot(collection(db, getColPath('schedules')), (snapshot) => {
+                window.appState.data.schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.ensureDefaultAcademicYear(window.appState.data.schedules);
+                window.harmonizeAllRoleData();
+                if (document.getElementById('table-schedules')) window.renderSchedulesTable();
+                if (document.getElementById('attendance-class')) window.updateAttendanceClassOptions();
+                if (document.getElementById('personality-class')) window.updatePersonalityClassOptions();
+                window.saveAppStateDataToCache();
+                window.updateDashboardStatsDebounced();
+            }, (error) => console.warn("Snapshot error (Schedules Universal):", error));
+
+            const unsubMapel = onSnapshot(collection(db, getColPath('mapel')), (snapshot) => {
+                window.appState.data.mapel = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.harmonizeAllRoleData();
+                if (window.appState.currentCurriculumTab === 'mapel' && document.getElementById('table-curriculum')) window.renderCurriculum();
+                if (document.getElementById('table-schedules')) window.renderSchedulesTable();
+                window.saveAppStateDataToCache();
+            }, (error) => console.warn("Snapshot error (Mapel Universal):", error));
+
+            const unsubEkskul = onSnapshot(collection(db, getColPath('ekskul')), (snapshot) => {
+                window.appState.data.ekskul = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.harmonizeAllRoleData();
+                if (window.appState.currentCurriculumTab === 'ekskul' && document.getElementById('table-curriculum')) window.renderCurriculum();
+                window.saveAppStateDataToCache();
+            }, (error) => console.warn("Snapshot error (Ekskul Universal):", error));
+
+            const unsubAlumni = onSnapshot(collection(db, getColPath('alumni')), (snapshot) => {
+                window.appState.data.alumni = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (document.getElementById('table-alumni')) window.renderAlumniTable();
+                window.saveAppStateDataToCache();
+            }, (error) => console.warn("Snapshot error (Alumni):", error));
+
+            const unsubPenanganan = onSnapshot(collection(db, getColPath('penanganan')), (snapshot) => {
+                window.appState.data.penanganan = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.ensureDefaultAcademicYear(window.appState.data.penanganan);
+                if (document.getElementById('table-penanganan')) window.renderPenangananTable();
+                window.saveAppStateDataToCache();
+                window.updateDashboardStatsDebounced();
+            }, (error) => console.warn("Snapshot error (Penanganan Universal):", error));
+
+            const unsubFinanceConfig = onSnapshot(doc(db, getColPath('config'), 'finance'), (docSnap) => {
+                if (docSnap.exists()) window.appState.data.financeConfig = docSnap.data();
+                else window.appState.data.financeConfig = { amountGanjil: 0, amountGenap: 0 };
+                if (document.getElementById('table-finance-rekap')) window.loadFinanceData();
+                window.saveAppStateDataToCache();
+            }, (error) => console.warn("Snapshot error (FinanceConfig Universal):", error));
+
+            const unsubTransactions = onSnapshot(collection(db, getColPath('transactions')), (snapshot) => {
+                window.appState.data.transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.ensureDefaultAcademicYear(window.appState.data.transactions);
+                if (document.getElementById('table-finance-rekap')) window.loadFinanceData();
+                window.saveAppStateDataToCache();
+            }, (error) => console.warn("Snapshot error (Transactions Universal):", error));
+
+            const unsubPerangkat = onSnapshot(collection(db, getColPath('perangkat')), (snapshot) => {
+                window.appState.data.perangkat = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (document.getElementById('list-perangkat')) window.renderPerangkatCards();
+                window.saveAppStateDataToCache();
+            }, (error) => console.warn("Snapshot error (Perangkat):", error));
+
+            const unsubTimeSlots = onSnapshot(doc(db, getColPath('config'), 'time_slots'), (docSnap) => {
+                if (docSnap.exists() && Array.isArray(docSnap.data().slots)) {
+                    window.appState.data.timeSlots = docSnap.data().slots;
+                } else if (window.appState.data.timeSlots.length === 0) {
+                    window.appState.data.timeSlots = window.getDefaultTimeSlotsList();
+                }
+                window.populateTimePresetDropdown();
+                window.saveAppStateDataToCache();
+            }, (error) => console.warn("Snapshot error (TimeSlots):", error));
+
             const unsubHolidays = onSnapshot(doc(db, getColPath('config'), 'holidays'), (docSnap) => {
                 if (docSnap.exists() && Array.isArray(docSnap.data().items)) {
                     window.appState.data.holidays = docSnap.data().items;
@@ -5660,16 +5684,50 @@
                 if (document.getElementById('table-master-holidays')) window.renderMasterHolidaysList();
                 window.saveAppStateDataToCache();
                 window.updateDashboardStatsDebounced();
-            }, (error) => console.warn("Snapshot error (Holidays Global):", error));
+            }, (error) => console.warn("Snapshot error (Holidays Universal):", error));
 
-            // Pengumuman bisa diakses dan didengarkan secara real-time
             const unsubAnnouncements = onSnapshot(collection(db, getColPath('announcements')), (snapshot) => {
                 window.appState.data.announcements = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 if (document.getElementById('list-announcements')) window.renderAnnouncements();
                 window.saveAppStateDataToCache();
             }, (error) => console.warn("Snapshot error (Pengumuman):", error));
 
-            window.appState.unsubscribers.push(unsubProfile, unsubClasses, unsubHolidays, unsubAnnouncements);
+            // Langganan real-time absensi staf hari ini
+            const todayStaffStr = window.getLocalDateString();
+            const staffAttDocKey = `${todayStaffStr}_staff`;
+            const unsubTodayStaffAtt = onSnapshot(doc(db, getColPath('attendance'), staffAttDocKey), (docSnap) => {
+                if (docSnap.exists() && docSnap.data().records) {
+                    window.appState.data.attendanceRecords[staffAttDocKey] = docSnap.data().records;
+                } else {
+                    window.appState.data.attendanceRecords[staffAttDocKey] = {};
+                }
+                window.saveAppStateDataToCache();
+                window.updateDashboardStatsDebounced();
+            }, (error) => console.warn("Snapshot error (Staff Attendance Today):", error));
+
+            // Jika login sebagai siswa, pasang langganan presensi rombelnya secara real-time
+            if (window.appState.role === 'student' && window.appState.currentUser?.classId) {
+                const todayStr = window.getLocalDateString();
+                const docKey = `${todayStr}_${window.appState.currentUser.classId}`;
+                const unsubTodayStudentAtt = onSnapshot(doc(db, getColPath('attendance'), docKey), (docSnap) => {
+                    if (docSnap.exists() && docSnap.data().records) {
+                        window.appState.data.attendanceRecords[docKey] = docSnap.data().records;
+                    } else {
+                        window.appState.data.attendanceRecords[docKey] = {};
+                    }
+                    window.saveAppStateDataToCache();
+                    window.updateDashboardStatsDebounced();
+                }, (error) => console.warn("Snapshot error (Student Attendance Today):", error));
+                window.appState.unsubscribers.push(unsubTodayStudentAtt);
+            }
+
+            window.appState.unsubscribers.push(
+                unsubProfile, unsubStaff, unsubStudents, unsubClasses, 
+                unsubSchedules, unsubMapel, unsubEkskul, unsubAlumni, 
+                unsubPenanganan, unsubFinanceConfig, unsubTransactions, 
+                unsubPerangkat, unsubTimeSlots, unsubHolidays, 
+                unsubAnnouncements, unsubTodayStaffAtt
+            );
         }
 
         window.hasSchedulePassed = (sch, now = new Date()) => {
@@ -6020,7 +6078,18 @@
 
                     const docKey = `${todayStr}_staff`;
                     const todayRecs = window.appState.data.attendanceRecords[docKey] || {};
-                    const myRecs = todayRecs[me.id] || {};
+                    // Sinkronisasi pembacaan identitas guru: periksa me.id dan me.session_number
+                    const myRecs = {
+                        ...(todayRecs[me.session_number] || {}),
+                        ...(todayRecs[me.id] || {})
+                    };
+
+                    // Deteksi apakah guru sudah berstatus Hadir atau absen mandiri di hari ini
+                    const hasSelfie = Boolean(myRecs['_selfiePhoto']);
+                    const hasDailyHadir = String(myRecs['daily'] || '').toLowerCase().includes('hadir');
+                    const hasAnyHadirSlot = Object.keys(myRecs).some(k => !k.startsWith('_') && String(myRecs[k] || '').toLowerCase().includes('hadir'));
+                    const isTeacherPresentToday = hasSelfie || hasDailyHadir || hasAnyHadirSlot;
+
                     const teachingSchedules = todaySchedules.filter(s => s.category !== 'istirahat');
 
                     let staffAttendanceHtml = '';
@@ -6045,7 +6114,17 @@
                         staffAttendanceHtml = `
                             <div class="max-h-[260px] overflow-y-auto space-y-2 pr-1">
                                 ${teachingSchedules.map(sch => {
-                                    const rawStatus = myRecs[sch.id];
+                                    let rawStatus = myRecs[sch.id];
+                                    
+                                    // Jika belum tercatat di slot spesifik, namun guru sudah absen hadir mandiri / harian
+                                    if (!rawStatus || rawStatus === 'Belum Absen' || rawStatus === 'BA') {
+                                        if (isTeacherPresentToday) {
+                                            rawStatus = 'Hadir';
+                                        } else if (myRecs['daily']) {
+                                            rawStatus = myRecs['daily'];
+                                        }
+                                    }
+
                                     let statusText = 'Belum Absen';
                                     let badgeClass = 'bg-slate-50 text-slate-600 border border-slate-300';
                                     let isHadir = false;
@@ -6068,6 +6147,9 @@
                                         } else if (s.includes('belum')) {
                                             statusText = 'Belum Absen';
                                             badgeClass = 'bg-slate-50 text-slate-600 border border-slate-300';
+                                        } else {
+                                            statusText = rawStatus;
+                                            badgeClass = 'bg-slate-100 text-slate-700 border border-slate-200';
                                         }
                                     }
 
@@ -11754,11 +11836,16 @@
                 s.day === dayName && s.category !== 'istirahat'
             ).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
 
-            // Filter HANYA staf yang memiliki jadwal mengajar pada hari tersebut dan sesuai tahun ajaran aktif
+            // Filter staf yang memiliki jadwal mengajar pada hari tersebut atau sudah memiliki rekaman presensi
             const activeStaffList = window.filterByActiveAcademicYear(window.appState.data.staff || []);
-            window.activeStaffForDay = activeStaffList.filter(st => 
-                window.currentStaffDailySchedules.some(sch => sch.teacherId === st.id)
-            );
+            const docKey = `${selectedDate}_staff`;
+            const currentAttendanceSnapshot = window.appState.data.attendanceRecords[docKey] || {};
+
+            window.activeStaffForDay = activeStaffList.filter(st => {
+                const hasSchedule = window.currentStaffDailySchedules.some(sch => window.isTeacherMatchingSchedule(st, sch));
+                const hasExistingRecord = Boolean(currentAttendanceSnapshot[st.id]);
+                return hasSchedule || hasExistingRecord;
+            });
 
             // Update badge info slot harian
             const periodCountLabel = document.getElementById('staff-attendance-period-count');
@@ -11767,23 +11854,41 @@
                 periodCountLabel.textContent = `${uniqueTimes.size} Slot Jam Aktif`;
             }
 
-            const docKey = `${selectedDate}_staff`;
             window.currentStaffAttendanceState = {};
 
-            if (window.appState.data.attendanceRecords[docKey]) {
-                window.currentStaffAttendanceState = JSON.parse(JSON.stringify(window.appState.data.attendanceRecords[docKey]));
-            } else {
-                try {
-                    const snap = await getDoc(doc(db, getColPath('attendance'), docKey));
-                    if (snap.exists() && snap.data().records) {
-                        window.currentStaffAttendanceState = snap.data().records;
-                        window.appState.data.attendanceRecords[docKey] = window.currentStaffAttendanceState;
-                    }
-                } catch (err) {
-                    console.warn("Offline fallback for staff attendance:", err);
-                }
+            // Lepas listener snapshot aktif staf sebelumnya jika tanggal diganti
+            if (window._unsubStaffAttendanceDate) {
+                try { window._unsubStaffAttendanceDate(); } catch (e) {}
+                window._unsubStaffAttendanceDate = null;
             }
-            window.renderStaffAttendanceTable();
+
+            // Pasang pendengar snapshot real-time untuk tanggal yang sedang dibuka oleh Admin/Pengawas
+            window._unsubStaffAttendanceDate = onSnapshot(doc(db, getColPath('attendance'), docKey), (docSnap) => {
+                if (docSnap.exists() && docSnap.data().records) {
+                    window.currentStaffAttendanceState = docSnap.data().records;
+                    window.appState.data.attendanceRecords[docKey] = window.currentStaffAttendanceState;
+                } else {
+                    window.currentStaffAttendanceState = {};
+                    window.appState.data.attendanceRecords[docKey] = {};
+                }
+
+                // Perbarui activeStaffForDay agar guru yang baru saja absen mandiri langsung masuk ke daftar
+                const latestRecords = window.currentStaffAttendanceState;
+                window.activeStaffForDay = activeStaffList.filter(st => {
+                    const hasSchedule = window.currentStaffDailySchedules.some(sch => window.isTeacherMatchingSchedule(st, sch));
+                    const hasExistingRecord = Boolean(latestRecords[st.id]);
+                    return hasSchedule || hasExistingRecord;
+                });
+
+                window.renderStaffAttendanceTable();
+                window.saveAppStateDataToCache();
+            }, (err) => {
+                console.warn("Real-time listener staff attendance note:", err);
+                if (window.appState.data.attendanceRecords[docKey]) {
+                    window.currentStaffAttendanceState = JSON.parse(JSON.stringify(window.appState.data.attendanceRecords[docKey]));
+                    window.renderStaffAttendanceTable();
+                }
+            });
         };
 
         window.renderStaffAttendanceTable = () => {
@@ -11810,7 +11915,7 @@
                         </div>
                         <div class="min-w-0">
                             <div class="font-bold text-sm text-purple-950 flex items-center gap-2 flex-wrap">
-                                <span>Hari Libur Sekolah</span>
+                                <span>Hari Ini Libur Sekolah</span>
                                 <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
                             </div>
                             <div class="text-xs text-purple-700 mt-0.5">Presensi staf & guru dinonaktifkan pada hari libur.</div>
@@ -11860,16 +11965,47 @@
             emptyContainer?.classList.add('hidden');
 
             staffList.forEach((st, idx) => {
-                if (!window.currentStaffAttendanceState[st.id] || typeof window.currentStaffAttendanceState[st.id] !== 'object') {
-                    window.currentStaffAttendanceState[st.id] = {};
+                // Periksa rekaman presensi baik berdasarkan ID staf maupun nomor sesi guru
+                let stRecords = window.currentStaffAttendanceState[st.id];
+                if (!stRecords && st.session_number && window.currentStaffAttendanceState[st.session_number]) {
+                    stRecords = window.currentStaffAttendanceState[st.session_number];
                 }
-                const stRecords = window.currentStaffAttendanceState[st.id];
+                if (!stRecords || typeof stRecords !== 'object') {
+                    stRecords = {};
+                    window.currentStaffAttendanceState[st.id] = stRecords;
+                }
                 
-                const mySchedules = window.currentStaffDailySchedules.filter(sch => sch.teacherId === st.id);
+                // Gunakan helper pencocokan fleksibel agar jadwal guru terbaca akurat
+                let mySchedules = window.currentStaffDailySchedules.filter(sch => window.isTeacherMatchingSchedule(st, sch));
+
+                // Deteksi apakah guru telah melakukan absen mandiri (memiliki swafoto, status daily Hadir, atau ada slot Hadir)
+                const hasSelfie = Boolean(stRecords['_selfiePhoto']);
+                const hasDailyHadir = String(stRecords['daily'] || '').toLowerCase().includes('hadir');
+                const hasAnySlotHadir = Object.keys(stRecords).some(k => !k.startsWith('_') && String(stRecords[k]).toLowerCase().includes('hadir'));
+                const isTeacherAlreadyPresent = hasSelfie || hasDailyHadir || hasAnySlotHadir;
+
+                // Jika guru tidak punya jadwal spesifik hari itu namun sudah absen mandiri
+                if (mySchedules.length === 0 && isTeacherAlreadyPresent) {
+                    mySchedules = [{
+                        id: 'daily',
+                        activityName: 'Absen Mandiri Harian',
+                        time: stRecords['_selfieTime'] ? `${stRecords['_selfieTime']} WIB` : 'Harian',
+                        className: 'Mandiri'
+                    }];
+                }
 
                 let hCount = 0, sCount = 0, iCount = 0, aCount = 0;
                 mySchedules.forEach(sch => {
-                    if (!stRecords[sch.id]) stRecords[sch.id] = 'Belum Absen';
+                    const rawVal = stRecords[sch.id];
+                    // Jika belum diabsen atau status masih Belum Absen padahal guru sudah absen mandiri hadir
+                    if (!rawVal || rawVal === 'Belum Absen' || rawVal === 'BA') {
+                        if (isTeacherAlreadyPresent) {
+                            stRecords[sch.id] = 'Hadir';
+                        } else {
+                            stRecords[sch.id] = 'Belum Absen';
+                        }
+                    }
+
                     const cur = String(stRecords[sch.id]).toLowerCase();
                     if (cur.includes('hadir') || cur === 'h') hCount++;
                     else if (cur.includes('sakit') || cur === 's') sCount++;
@@ -11901,7 +12037,7 @@
                         </div>
                         <div class="space-y-2">
                             ${mySchedules.map(sch => {
-                                const curStatus = stRecords[sch.id] || 'Belum Absen';
+                                const curStatus = stRecords[sch.id] || (isTeacherAlreadyPresent ? 'Hadir' : 'Belum Absen');
                                 const isHadir = String(curStatus).toLowerCase().includes('hadir') || curStatus === 'H';
                                 const selfiePhoto = stRecords[`_selfiePhoto_${sch.id}`] || (isHadir ? stRecords['_selfiePhoto'] : null);
                                 const selfieTime = stRecords[`_selfieTime_${sch.id}`] || stRecords['_selfieTime'] || '';
@@ -14345,14 +14481,147 @@
             }, 10);
         };
 
+        // ==========================================
+        // FITUR MANAJEMEN KURIKULUM (MAPEL & EKSKUL)
+        // ==========================================
+        window.switchCurriculumTab = (tab) => {
+            window.appState.currentCurriculumTab = tab;
+            const tabMapel = document.getElementById('tab-mapel');
+            const tabEkskul = document.getElementById('tab-ekskul');
+            
+            if (tab === 'mapel') {
+                if (tabMapel) {
+                    tabMapel.className = "px-4 py-2 border-b-2 font-medium text-sm transition-colors border-blue-600 text-blue-600 cursor-pointer";
+                }
+                if (tabEkskul) {
+                    tabEkskul.className = "px-4 py-2 border-b-2 font-medium text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 cursor-pointer";
+                }
+            } else {
+                if (tabEkskul) {
+                    tabEkskul.className = "px-4 py-2 border-b-2 font-medium text-sm transition-colors border-blue-600 text-blue-600 cursor-pointer";
+                }
+                if (tabMapel) {
+                    tabMapel.className = "px-4 py-2 border-b-2 font-medium text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 cursor-pointer";
+                }
+            }
+            window.renderCurriculum();
+        };
+
+        window.renderCurriculum = () => {
+            const currentTab = window.appState.currentCurriculumTab || 'mapel';
+            const thead = document.getElementById('thead-curriculum');
+            const tbody = document.getElementById('table-curriculum');
+            const mobileList = document.getElementById('list-curriculum-mobile');
+            const emptyDesktop = document.getElementById('empty-curriculum-desktop');
+            const emptyMobile = document.getElementById('empty-curriculum-mobile');
+
+            if (!tbody || !mobileList) return;
+
+            const isMapel = currentTab === 'mapel';
+            const items = isMapel ? (window.appState.data.mapel || []) : (window.appState.data.ekskul || []);
+
+            // Render Header Desktop
+            if (thead) {
+                thead.innerHTML = `
+                    <th class="p-4 font-semibold w-12 text-center">No</th>
+                    <th class="p-4 font-semibold w-36">${isMapel ? 'Kode Mapel' : 'Kode Ekskul'}</th>
+                    <th class="p-4 font-semibold">${isMapel ? 'Nama Mata Pelajaran' : 'Nama Ekstrakurikuler'}</th>
+                    <th class="p-4 font-semibold text-right w-28">Aksi</th>
+                `;
+            }
+
+            tbody.innerHTML = '';
+            mobileList.innerHTML = '';
+
+            if (items.length === 0) {
+                if (emptyDesktop) emptyDesktop.classList.remove('hidden');
+                if (emptyMobile) emptyMobile.classList.remove('hidden');
+            } else {
+                if (emptyDesktop) emptyDesktop.classList.add('hidden');
+                if (emptyMobile) emptyMobile.classList.add('hidden');
+
+                items.forEach((item, idx) => {
+                    // Desktop Row
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-4 border-b border-gray-50 text-center text-gray-400 font-mono text-xs">${idx + 1}</td>
+                            <td class="p-4 border-b border-gray-50 font-mono text-sm font-semibold text-blue-600">${item.code || '-'}</td>
+                            <td class="p-4 border-b border-gray-50 font-medium text-gray-800 text-sm">${item.name || '-'}</td>
+                            <td class="p-4 border-b border-gray-50 text-right">
+                                <button onclick="window.openModalCurriculum('${item.id}')" class="text-blue-500 hover:text-blue-700 mx-1 p-1" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button onclick="deleteData('${currentTab}', '${item.id}')" class="text-red-500 hover:text-red-700 mx-1 p-1" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+
+                    // Mobile Card
+                    mobileList.innerHTML += `
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 border border-blue-100">${idx + 1}</span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-gray-800 text-sm truncate">${item.name || '-'}</div>
+                                    <div class="text-xs text-gray-500 font-mono mt-0.5">${item.code || '-'}</div>
+                                </div>
+                            </div>
+                            <div class="flex gap-1 shrink-0">
+                                <button onclick="window.openModalCurriculum('${item.id}')" class="text-blue-500 bg-blue-50 hover:bg-blue-100 w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95"><i class="fa-solid fa-pen text-xs"></i></button>
+                                <button onclick="deleteData('${currentTab}', '${item.id}')" class="text-red-500 bg-red-50 hover:bg-red-100 w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95"><i class="fa-solid fa-trash text-xs"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        };
+
+        window.openModalCurriculum = (id = null) => {
+            const currentTab = window.appState.currentCurriculumTab || 'mapel';
+            const isMapel = currentTab === 'mapel';
+            const modal = document.getElementById('curriculum-modal');
+            const content = document.getElementById('curriculum-modal-content');
+            const form = document.getElementById('curriculum-form');
+            if (!modal || !form) return;
+            form.reset();
+
+            document.getElementById('c-modal-type').value = currentTab;
+            document.getElementById('c-modal-id').value = id || '';
+            document.getElementById('c-modal-title').textContent = id 
+                ? (isMapel ? 'Edit Mata Pelajaran' : 'Edit Ekstrakurikuler') 
+                : (isMapel ? 'Tambah Mata Pelajaran' : 'Tambah Ekstrakurikuler');
+
+            document.getElementById('c-modal-label-1').textContent = isMapel ? 'Kode Mata Pelajaran' : 'Kode Ekstrakurikuler';
+            document.getElementById('c-modal-label-2').textContent = isMapel ? 'Nama Mata Pelajaran' : 'Nama Ekstrakurikuler';
+            document.getElementById('c-modal-input-1').placeholder = isMapel ? 'Contoh: MP01' : 'Contoh: EK01';
+            document.getElementById('c-modal-input-2').placeholder = isMapel ? 'Contoh: Matematika' : 'Contoh: Pramuka';
+
+            if (id) {
+                const list = isMapel ? (window.appState.data.mapel || []) : (window.appState.data.ekskul || []);
+                const item = list.find(x => x.id === id);
+                if (item) {
+                    document.getElementById('c-modal-input-1').value = item.code || '';
+                    document.getElementById('c-modal-input-2').value = item.name || '';
+                }
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                if (content) {
+                    content.classList.remove('translate-y-full', 'md:scale-95');
+                    content.classList.add('translate-y-0', 'md:scale-100');
+                }
+            }, 10);
+        };
+
         window.closeModalCurriculum = () => {
             const modal = document.getElementById('curriculum-modal');
             const content = document.getElementById('curriculum-modal-content');
-            
+            if (!modal) return;
             modal.classList.add('opacity-0');
-            content.classList.remove('translate-y-0', 'md:scale-100');
-            content.classList.add('translate-y-full', 'md:scale-95');
-            
+            if (content) {
+                content.classList.remove('translate-y-0', 'md:scale-100');
+                content.classList.add('translate-y-full', 'md:scale-95');
+            }
             setTimeout(() => modal.classList.add('hidden'), 300);
         };
 
