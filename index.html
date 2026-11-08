@@ -4057,9 +4057,139 @@
         };
 
         // ==========================================
+        // DEDUPLIKASI OTOMATIS DATA DI SELURUH APLIKASI
+        // Menghilangkan duplikasi pada Staf, Siswa, Kelas, Jadwal, Mapel, Ekskul, dan Libur
+        // ==========================================
+        window.deduplicateAllData = () => {
+            const data = window.appState.data;
+            if (!data) return;
+
+            // 1. Deduplikasi Staf (Kunci: ID Firestore atau session_number unik)
+            if (Array.isArray(data.staff) && data.staff.length > 0) {
+                const uniqueMap = new Map();
+                data.staff.forEach(item => {
+                    if (!item) return;
+                    // Utamakan ID dokumen Firestore agar setiap entri staf yang valid tidak hilang
+                    const idKey = item.id ? String(item.id).trim() : '';
+                    const sess = item.session_number ? String(item.session_number).trim().toLowerCase() : '';
+                    const key = idKey || (sess ? `sess_${sess}` : `stf_${Math.random()}`);
+                    if (!uniqueMap.has(key)) {
+                        uniqueMap.set(key, item);
+                    } else {
+                        // Utamakan data yang memiliki izin atau foto
+                        const exist = uniqueMap.get(key);
+                        if (!exist.photo && item.photo) exist.photo = item.photo;
+                        if (!exist.allowFlexibleAttendance && item.allowFlexibleAttendance) exist.allowFlexibleAttendance = true;
+                    }
+                });
+                data.staff = Array.from(uniqueMap.values());
+            }
+
+            // 2. Deduplikasi Siswa (Kunci: NISN atau NIS atau Nama)
+            if (Array.isArray(data.students) && data.students.length > 0) {
+                const uniqueMap = new Map();
+                data.students.forEach(item => {
+                    if (!item) return;
+                    const nisn = item.nisn ? String(item.nisn).trim().toLowerCase() : '';
+                    const nis = item.nis ? String(item.nis).trim().toLowerCase() : '';
+                    const name = item.name ? String(item.name).trim().toLowerCase() : '';
+                    const key = nisn || (nis ? `nis_${nis}` : '') || name || String(item.id);
+                    if (!uniqueMap.has(key)) {
+                        uniqueMap.set(key, item);
+                    } else {
+                        const exist = uniqueMap.get(key);
+                        if (!exist.classId && item.classId) exist.classId = item.classId;
+                        if (!exist.photo && item.photo) exist.photo = item.photo;
+                    }
+                });
+                data.students = Array.from(uniqueMap.values());
+            }
+
+            // 3. Deduplikasi Kelas / Rombel (Kunci: nama kelas + tingkat)
+            if (Array.isArray(data.classes) && data.classes.length > 0) {
+                const uniqueMap = new Map();
+                data.classes.forEach(item => {
+                    if (!item) return;
+                    const name = item.name ? String(item.name).trim().toLowerCase().replace(/\s+/g, '') : '';
+                    const level = item.level ? String(item.level).trim().toUpperCase() : '';
+                    const key = (name && level) ? `${level}_${name}` : (name || String(item.id));
+                    if (!uniqueMap.has(key)) {
+                        uniqueMap.set(key, item);
+                    } else {
+                        const exist = uniqueMap.get(key);
+                        if (!exist.homeroomTeacherName && item.homeroomTeacherName) {
+                            exist.homeroomTeacherName = item.homeroomTeacherName;
+                            exist.homeroomTeacherId = item.homeroomTeacherId;
+                        }
+                    }
+                });
+                data.classes = Array.from(uniqueMap.values());
+            }
+
+            // 4. Deduplikasi Jadwal Pelajaran (Kunci: hari + jam/waktu + rombel + mapel)
+            if (Array.isArray(data.schedules) && data.schedules.length > 0) {
+                const uniqueMap = new Map();
+                data.schedules.forEach(item => {
+                    if (!item) return;
+                    const day = item.day ? String(item.day).trim().toLowerCase() : '';
+                    const time = item.time ? String(item.time).trim().toLowerCase().replace(/\s+/g, '') : '';
+                    const classId = item.classId ? String(item.classId).trim().toLowerCase() : '';
+                    const actName = (item.activityName || item.mapelName) ? String(item.activityName || item.mapelName).trim().toLowerCase() : '';
+                    const key = `${day}_${time}_${classId}_${actName}`;
+                    if (!uniqueMap.has(key)) {
+                        uniqueMap.set(key, item);
+                    }
+                });
+                data.schedules = Array.from(uniqueMap.values());
+            }
+
+            // 5. Deduplikasi Kurikulum Mapel (Kunci: kode atau nama)
+            if (Array.isArray(data.mapel) && data.mapel.length > 0) {
+                const uniqueMap = new Map();
+                data.mapel.forEach(item => {
+                    if (!item) return;
+                    const code = item.code ? String(item.code).trim().toLowerCase() : '';
+                    const name = item.name ? String(item.name).trim().toLowerCase() : '';
+                    const key = code || name || String(item.id);
+                    if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+                });
+                data.mapel = Array.from(uniqueMap.values());
+            }
+
+            // 6. Deduplikasi Kurikulum Ekskul (Kunci: kode atau nama)
+            if (Array.isArray(data.ekskul) && data.ekskul.length > 0) {
+                const uniqueMap = new Map();
+                data.ekskul.forEach(item => {
+                    if (!item) return;
+                    const code = item.code ? String(item.code).trim().toLowerCase() : '';
+                    const name = item.name ? String(item.name).trim().toLowerCase() : '';
+                    const key = code || name || String(item.id);
+                    if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+                });
+                data.ekskul = Array.from(uniqueMap.values());
+            }
+
+            // 7. Deduplikasi Hari Libur (Kunci: rentang tanggal + keterangan)
+            if (Array.isArray(data.holidays) && data.holidays.length > 0) {
+                const uniqueMap = new Map();
+                data.holidays.forEach(item => {
+                    if (!item) return;
+                    const start = item.startDate ? String(item.startDate).trim() : '';
+                    const end = item.endDate ? String(item.endDate).trim() : '';
+                    const desc = item.description ? String(item.description).trim().toLowerCase() : '';
+                    const key = `${start}_${end}_${desc}`;
+                    if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+                });
+                data.holidays = Array.from(uniqueMap.values());
+            }
+        };
+
+        // ==========================================
         // PENYELARASAN & HARMONISASI DATA SEMUA ROLE
         // ==========================================
         window.harmonizeAllRoleData = () => {
+            window.deduplicateAllData();
+
             const classes = window.appState.data.classes || [];
             const students = window.appState.data.students || [];
             const schedules = window.appState.data.schedules || [];
@@ -4214,6 +4344,10 @@
             items.forEach(item => {
                 if (item && (!item.academicYear || !String(item.academicYear).trim())) {
                     item.academicYear = '2026/2027';
+                    // Jika item adalah staf dan memiliki ID dokumen Firestore, perbarui langsung ke database
+                    if (item.session_number !== undefined && item.id && auth.currentUser) {
+                        updateDoc(doc(db, getColPath('staff'), item.id), { academicYear: '2026/2027' }).catch(() => {});
+                    }
                 }
             });
             return items;
@@ -4737,12 +4871,16 @@
                 }
 
                 // Muat data siswa, staf, jadwal, serta kurikulum (mapel & ekskul) sejak inisialisasi awal
-                const [studentsSnap, staffSnap, schedulesSnap, mapelSnap, ekskulSnap] = await Promise.all([
+                const [studentsSnap, staffSnap, schedulesSnap, mapelSnap, ekskulSnap, alumniSnap, penangananSnap, transSnap, annSnap] = await Promise.all([
                     getDocs(collection(db, getColPath('students'))).catch(() => ({ empty: true, docs: [] })),
                     getDocs(collection(db, getColPath('staff'))).catch(() => ({ empty: true, docs: [] })),
                     getDocs(collection(db, getColPath('schedules'))).catch(() => ({ empty: true, docs: [] })),
                     getDocs(collection(db, getColPath('mapel'))).catch(() => ({ empty: true, docs: [] })),
-                    getDocs(collection(db, getColPath('ekskul'))).catch(() => ({ empty: true, docs: [] }))
+                    getDocs(collection(db, getColPath('ekskul'))).catch(() => ({ empty: true, docs: [] })),
+                    getDocs(collection(db, getColPath('alumni'))).catch(() => ({ empty: true, docs: [] })),
+                    getDocs(collection(db, getColPath('penanganan'))).catch(() => ({ empty: true, docs: [] })),
+                    getDocs(collection(db, getColPath('transactions'))).catch(() => ({ empty: true, docs: [] })),
+                    getDocs(collection(db, getColPath('announcements'))).catch(() => ({ empty: true, docs: [] }))
                 ]);
 
                 if (!studentsSnap.empty) {
@@ -4750,7 +4888,17 @@
                     window.ensureDefaultAcademicYear(window.appState.data.students);
                 }
                 if (!staffSnap.empty) {
-                    window.appState.data.staff = staffSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.appState.data.staff = staffSnap.docs.map(d => {
+                        const data = d.data();
+                        const academicYear = (data.academicYear && String(data.academicYear).trim()) ? String(data.academicYear).trim() : '2026/2027';
+                        // Jika di Firestore belum ada tahun ajarannya, perbarui ke database dengan 2026/2027
+                        if (!data.academicYear || !String(data.academicYear).trim()) {
+                            if (auth.currentUser) {
+                                updateDoc(doc(db, getColPath('staff'), d.id), { academicYear: '2026/2027' }).catch(() => {});
+                            }
+                        }
+                        return { id: d.id, ...data, academicYear };
+                    });
                     window.ensureDefaultAcademicYear(window.appState.data.staff);
                 }
                 if (!schedulesSnap.empty) {
@@ -4763,6 +4911,21 @@
                 if (!ekskulSnap.empty) {
                     window.appState.data.ekskul = ekskulSnap.docs.map(d => ({ id: d.id, ...d.data() }));
                 }
+                if (!alumniSnap.empty) {
+                    window.appState.data.alumni = alumniSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                }
+                if (!penangananSnap.empty) {
+                    window.appState.data.penanganan = penangananSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.penanganan);
+                }
+                if (!transSnap.empty) {
+                    window.appState.data.transactions = transSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.ensureDefaultAcademicYear(window.appState.data.transactions);
+                }
+                if (!annSnap.empty) {
+                    window.appState.data.announcements = annSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                }
+                window.harmonizeAllRoleData();
                 saveAppStateDataToCache();
 
                 // Muat data hari libur sejak inisialisasi awal agar siap untuk semua role
@@ -4867,6 +5030,9 @@
                                 window.appState.data[key] = cached[key];
                             }
                         });
+                        // Jalankan deduplikasi seketika setelah cache dimuat
+                        window.deduplicateAllData();
+
                         // Pastikan data dalam cache yang belum ber-TA diberi 2026/2027
                         ['classes', 'students', 'staff', 'schedules', 'penanganan', 'transactions'].forEach(k => {
                             if (Array.isArray(window.appState.data[k])) {
@@ -5548,8 +5714,18 @@
             // Memastikan data staf, siswa, rombel, jadwal, mapel, ekskul, dan keuangan 100% SAMA di semua login
             // ==========================================
             const unsubStaff = onSnapshot(collection(db, getColPath('staff')), (snapshot) => {
-                window.appState.data.staff = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.appState.data.staff = snapshot.docs.map(d => {
+                    const data = d.data();
+                    const academicYear = (data.academicYear && String(data.academicYear).trim()) ? String(data.academicYear).trim() : '2026/2027';
+                    if (!data.academicYear || !String(data.academicYear).trim()) {
+                        if (auth.currentUser) {
+                            updateDoc(doc(db, getColPath('staff'), d.id), { academicYear: '2026/2027' }).catch(() => {});
+                        }
+                    }
+                    return { id: d.id, ...data, academicYear };
+                });
                 window.ensureDefaultAcademicYear(window.appState.data.staff);
+                window.deduplicateAllData();
                 if (window.appState.role === 'staff' && window.appState.currentUser) {
                     const updatedMe = window.appState.data.staff.find(s => 
                         s.id === window.appState.currentUser.id || 
@@ -5572,6 +5748,7 @@
             const unsubStudents = onSnapshot(collection(db, getColPath('students')), (snapshot) => {
                 window.appState.data.students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 window.ensureDefaultAcademicYear(window.appState.data.students);
+                window.deduplicateAllData();
                 if (window.appState.role === 'student' && window.appState.currentUser) {
                     const updatedMe = window.appState.data.students.find(s => 
                         s.id === window.appState.currentUser.id || 
@@ -5593,6 +5770,7 @@
             const unsubClasses = onSnapshot(collection(db, getColPath('classes')), (snapshot) => {
                 window.appState.data.classes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 window.ensureDefaultAcademicYear(window.appState.data.classes);
+                window.deduplicateAllData();
                 window.harmonizeAllRoleData();
                 if (document.getElementById('list-classes')) window.renderClassesTable();
                 if (document.getElementById('detail-rombel-name') && window.appState.currentRombelId) window.renderRombelDetail(window.appState.currentRombelId);
@@ -5608,6 +5786,7 @@
             const unsubSchedules = onSnapshot(collection(db, getColPath('schedules')), (snapshot) => {
                 window.appState.data.schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 window.ensureDefaultAcademicYear(window.appState.data.schedules);
+                window.deduplicateAllData();
                 window.harmonizeAllRoleData();
                 if (document.getElementById('table-schedules')) window.renderSchedulesTable();
                 if (document.getElementById('attendance-class')) window.updateAttendanceClassOptions();
@@ -5618,6 +5797,7 @@
 
             const unsubMapel = onSnapshot(collection(db, getColPath('mapel')), (snapshot) => {
                 window.appState.data.mapel = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.deduplicateAllData();
                 window.harmonizeAllRoleData();
                 if (window.appState.currentCurriculumTab === 'mapel' && document.getElementById('table-curriculum')) window.renderCurriculum();
                 if (document.getElementById('table-schedules')) window.renderSchedulesTable();
@@ -5626,6 +5806,7 @@
 
             const unsubEkskul = onSnapshot(collection(db, getColPath('ekskul')), (snapshot) => {
                 window.appState.data.ekskul = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.deduplicateAllData();
                 window.harmonizeAllRoleData();
                 if (window.appState.currentCurriculumTab === 'ekskul' && document.getElementById('table-curriculum')) window.renderCurriculum();
                 window.saveAppStateDataToCache();
@@ -5681,6 +5862,7 @@
                 } else {
                     window.appState.data.holidays = [];
                 }
+                window.deduplicateAllData();
                 if (document.getElementById('table-master-holidays')) window.renderMasterHolidaysList();
                 window.saveAppStateDataToCache();
                 window.updateDashboardStatsDebounced();
@@ -5790,21 +5972,29 @@
 
                     let adminHolidayBanner = '';
                     if (hol.isHoliday) {
+                        const holidayItems = window.appState.data.holidays || [];
+                        const matchedHol = holidayItems.find(h => todayStr >= h.startDate && todayStr <= h.endDate);
+                        const isSpecificClass = matchedHol && matchedHol.classIds && !matchedHol.classIds.includes('all') && Array.isArray(matchedHol.classNames) && matchedHol.classNames.length > 0;
+                        const targetLabel = isSpecificClass ? matchedHol.classNames.join(', ') : 'Semua Kelas';
+
                         adminHolidayBanner = `
-                            <div class="col-span-3 bg-purple-50 border border-purple-200 text-purple-950 p-4 rounded-xl flex items-center justify-between gap-3 shadow-2xs mb-1">
+                            <div class="col-span-3 ${isSpecificClass ? 'bg-blue-50 border-blue-200 text-blue-950' : 'bg-purple-50 border-purple-200 text-purple-950'} border p-4 rounded-xl flex items-center justify-between gap-3 shadow-2xs mb-1">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+                                    <div class="w-10 h-10 rounded-xl ${isSpecificClass ? 'bg-blue-600' : 'bg-purple-600'} text-white flex items-center justify-center text-lg shadow-xs shrink-0">
                                         <i class="fa-solid fa-umbrella-beach"></i>
                                     </div>
                                     <div>
-                                        <div class="font-bold text-sm text-purple-950 flex items-center gap-2">
-                                            <span>Hari Ini Libur Sekolah</span>
-                                            <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
+                                        <div class="font-bold text-sm ${isSpecificClass ? 'text-blue-950' : 'text-purple-950'} flex items-center gap-2 flex-wrap">
+                                            <span>${isSpecificClass ? 'Libur Terbatas Rombel Tertentu' : 'Hari Ini Libur Sekolah'}</span>
+                                            <span class="${isSpecificClass ? 'bg-blue-600' : 'bg-purple-600'} text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
+                                            ${isSpecificClass ? `<span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-200">Khusus: ${targetLabel}</span>` : ''}
                                         </div>
-                                        <div class="text-xs text-purple-700 mt-0.5">Semua kegiatan presensi dan pembelajaran dinonaktifkan secara otomatis.</div>
+                                        <div class="text-xs ${isSpecificClass ? 'text-blue-700' : 'text-purple-700'} mt-0.5">
+                                            ${isSpecificClass ? `Hanya kelas (${targetLabel}) yang diliburkan. Rombel lainnya tetap aktif beroperasi.` : 'Semua kegiatan presensi dan pembelajaran umum dinonaktifkan secara otomatis.'}
+                                        </div>
                                     </div>
                                 </div>
-                                <button type="button" onclick="navigate('master')" class="text-xs bg-white hover:bg-purple-100 text-purple-700 font-bold px-3 py-1.5 rounded-lg border border-purple-200 transition active:scale-95 shrink-0 cursor-pointer">
+                                <button type="button" onclick="navigate('master')" class="text-xs bg-white hover:bg-slate-50 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition active:scale-95 shrink-0 cursor-pointer">
                                     Master Libur
                                 </button>
                             </div>
@@ -5977,8 +6167,13 @@
                     );
                     const todaySchedules = mySchedules.filter(s => norm(s.day) === norm(todayName)).sort((a, b) => (a.startTime||'').localeCompare(b.startTime||''));
 
+                    // Periksa apakah seluruh jam mengajar guru hari ini berada di kelas yang libur
+                    const activeTeachingSchedules = todaySchedules.filter(s => s.category !== 'istirahat');
+                    const areAllTeacherClassesHoliday = activeTeachingSchedules.length > 0 && activeTeachingSchedules.every(s => window.isCustomHoliday(todayStr, s.classId));
+                    const isStaffHolidayOverall = hol.isHoliday && (hol.reason === "Libur Jum'at" || areAllTeacherClassesHoliday);
+
                     let staffHolidayBanner = '';
-                    if (hol.isHoliday) {
+                    if (isStaffHolidayOverall) {
                         staffHolidayBanner = `
                             <div class="bg-purple-50 border border-purple-200 text-purple-950 p-4 rounded-2xl flex items-center gap-3 shadow-2xs mb-4">
                                 <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
@@ -5986,10 +6181,10 @@
                                 </div>
                                 <div class="min-w-0">
                                     <div class="font-bold text-sm text-purple-950 flex items-center gap-2 flex-wrap">
-                                        <span>Hari Ini Libur Sekolah</span>
+                                        <span>Hari Ini Libur</span>
                                         <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
                                     </div>
-                                    <div class="text-xs text-purple-700 mt-0.5">Kegiatan belajar mengajar dan presensi staf ditiadakan pada hari libur.</div>
+                                    <div class="text-xs text-purple-700 mt-0.5">Semua jam mengajar Anda hari ini berada pada kelas yang diliburkan.</div>
                                 </div>
                             </div>
                         `;
@@ -6009,16 +6204,16 @@
                                             <span class="inline-flex items-center gap-1 bg-white/20 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-xs">
                                                 <i class="fa-solid fa-briefcase text-[10px]"></i> ${me.position || 'Staf / Guru'}
                                             </span>
-                                            ${hol.isHoliday ? '<span class="inline-flex items-center gap-1 bg-purple-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-xs"><i class="fa-solid fa-umbrella-beach text-[9px]"></i> Libur</span>' : ''}
+                                            ${isStaffHolidayOverall ? '<span class="inline-flex items-center gap-1 bg-purple-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-xs"><i class="fa-solid fa-umbrella-beach text-[9px]"></i> Libur</span>' : ''}
                                         </div>
                                         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-4 text-cyan-100 text-xs sm:text-sm font-medium">
                                             <span class="font-mono"><i class="fa-solid fa-id-badge mr-1.5 opacity-80"></i>Sesi: <strong class="text-white">${me.session_number || '-'}</strong></span>
                                         </div>
                                     </div>
                                 </div>
-                                <button type="button" onclick="window.openStaffSelfieModal()" class="px-4 py-2.5 ${hol.isHoliday ? 'bg-purple-600 hover:bg-purple-700' : 'bg-emerald-500 hover:bg-emerald-600'} text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-md shadow-emerald-500/20 active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer">
+                                <button type="button" onclick="window.openStaffSelfieModal()" class="px-4 py-2.5 ${isStaffHolidayOverall ? 'bg-purple-600 hover:bg-purple-700' : 'bg-emerald-500 hover:bg-emerald-600'} text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-md shadow-emerald-500/20 active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer">
                                     <i class="fa-solid fa-camera text-base"></i>
-                                    <span>${hol.isHoliday ? 'Libur Sekolah' : 'Absen Mandiri'}</span>
+                                    <span>${isStaffHolidayOverall ? 'Libur Sekolah' : 'Absen Mandiri'}</span>
                                 </button>
                             </div>
                         </div>
@@ -6051,7 +6246,7 @@
                     `;
 
                     let scheduleHtml = '';
-                    if (hol.isHoliday) {
+                    if (isStaffHolidayOverall) {
                         scheduleHtml = `
                             <div class="text-sm bg-purple-50 text-purple-700 p-5 rounded-xl text-center border border-purple-200 flex flex-col items-center justify-center my-auto">
                                 <i class="fa-solid fa-umbrella-beach text-3xl text-purple-600 mb-2"></i>
@@ -6062,17 +6257,23 @@
                     } else if (todaySchedules.length === 0) {
                         scheduleHtml = `<div class="text-sm text-gray-500 bg-gray-50 p-4 rounded-xl text-center border border-gray-100">Tidak ada jadwal mengajar hari ini.</div>`;
                     } else {
-                        scheduleHtml = todaySchedules.slice(0, 3).map(sch => `
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100 mb-2 last:mb-0 hover:bg-blue-50/50 transition">
-                                <div class="min-w-0 flex-1 pr-2">
-                                    <div class="font-bold text-gray-800 text-sm truncate">${sch.activityName || sch.mapelName || '-'}</div>
-                                    <div class="text-[11px] text-blue-600 mt-0.5 truncate"><i class="fa-solid fa-users text-[9px] mr-1"></i>${sch.className || 'Umum'}</div>
+                        scheduleHtml = todaySchedules.slice(0, 3).map(sch => {
+                            const isSlotClassHoliday = window.isCustomHoliday(todayStr, sch.classId);
+                            return `
+                                <div class="flex items-center justify-between p-3 ${isSlotClassHoliday ? 'bg-purple-50/70 border-purple-100' : 'bg-gray-50 border-gray-100'} rounded-xl border mb-2 last:mb-0 hover:bg-blue-50/50 transition">
+                                    <div class="min-w-0 flex-1 pr-2">
+                                        <div class="font-bold text-gray-800 text-sm truncate flex items-center gap-1.5">
+                                            <span class="truncate">${sch.activityName || sch.mapelName || '-'}</span>
+                                            ${isSlotClassHoliday ? '<span class="text-[9px] bg-purple-200 text-purple-800 font-bold px-1.5 py-0.5 rounded">Libur Kelas</span>' : ''}
+                                        </div>
+                                        <div class="text-[11px] text-blue-600 mt-0.5 truncate"><i class="fa-solid fa-users text-[9px] mr-1"></i>${sch.className || 'Umum'}</div>
+                                    </div>
+                                    <div class="text-xs font-mono text-gray-600 bg-white px-2 py-1 rounded shadow-sm border border-gray-200 shrink-0">
+                                        ${sch.time}
+                                    </div>
                                 </div>
-                                <div class="text-xs font-mono text-gray-600 bg-white px-2 py-1 rounded shadow-sm border border-gray-200 shrink-0">
-                                    ${sch.time}
-                                </div>
-                            </div>
-                        `).join('');
+                            `;
+                        }).join('');
                         if(todaySchedules.length > 3) scheduleHtml += `<div class="text-xs text-center text-gray-500 mt-2 font-medium">+ ${todaySchedules.length - 3} jadwal lainnya</div>`;
                     }
 
@@ -6093,7 +6294,7 @@
                     const teachingSchedules = todaySchedules.filter(s => s.category !== 'istirahat');
 
                     let staffAttendanceHtml = '';
-                    if (hol.isHoliday) {
+                    if (isStaffHolidayOverall) {
                         staffAttendanceHtml = `
                             <div class="text-sm bg-purple-50 text-purple-700 p-5 rounded-xl text-center border border-purple-200 flex flex-col items-center justify-center my-auto">
                                 <i class="fa-solid fa-umbrella-beach text-3xl text-purple-600 mb-2"></i>
@@ -6114,6 +6315,28 @@
                         staffAttendanceHtml = `
                             <div class="max-h-[260px] overflow-y-auto space-y-2 pr-1">
                                 ${teachingSchedules.map(sch => {
+                                    const isClassHoliday = window.isCustomHoliday(todayStr, sch.classId);
+
+                                    if (isClassHoliday) {
+                                        return `
+                                            <div class="flex items-center justify-between p-2.5 bg-purple-50/70 rounded-xl border border-purple-100">
+                                                <div class="min-w-0 flex-1 pr-2">
+                                                    <div class="font-bold text-purple-950 text-xs sm:text-sm truncate">
+                                                        ${sch.activityName || sch.mapelName || '-'}
+                                                    </div>
+                                                    <div class="text-[10px] text-purple-700 mt-0.5 truncate flex items-center gap-1.5">
+                                                        <span class="font-mono"><i class="fa-regular fa-clock mr-1"></i>${sch.time}</span>
+                                                        <span>&bull;</span>
+                                                        <span class="truncate"><i class="fa-solid fa-users text-[9px] mr-1"></i>${sch.className || 'Umum'}</span>
+                                                    </div>
+                                                </div>
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-2xs">
+                                                    Libur Kelas
+                                                </span>
+                                            </div>
+                                        `;
+                                    }
+
                                     let rawStatus = myRecs[sch.id];
                                     
                                     // Jika belum tercatat di slot spesifik, namun guru sudah absen hadir mandiri / harian
@@ -8975,65 +9198,6 @@
             }
         };
 
-        window.saveHolidayBatch = async (e) => {
-            e.preventDefault();
-            if (!auth.currentUser) return;
-
-            const startStr = document.getElementById('holiday-start-date')?.value;
-            const endStr = document.getElementById('holiday-end-date')?.value;
-            const desc = document.getElementById('holiday-desc')?.value.trim();
-
-            if (!startStr || !endStr || !desc) {
-                return UI.showToast("Lengkapi tanggal dan keterangan libur", "error");
-            }
-
-            if (endStr < startStr) {
-                return UI.showToast("Tanggal selesai tidak boleh lebih awal dari tanggal mulai", "error");
-            }
-
-            const btn = document.getElementById('btn-save-holiday');
-            const orig = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-                btn.disabled = true;
-            }
-
-            const startD = new Date(startStr + 'T00:00:00');
-            const endD = new Date(endStr + 'T00:00:00');
-            const diffDays = Math.round((endD - startD) / (1000 * 60 * 60 * 24)) + 1;
-
-            const newHoliday = {
-                id: 'hol_' + Date.now(),
-                startDate: startStr,
-                endDate: endStr,
-                description: desc,
-                durationDays: diffDays,
-                createdAt: Date.now()
-            };
-
-            const holidays = [...(window.appState.data.holidays || [])];
-            holidays.unshift(newHoliday);
-
-            try {
-                await setDoc(doc(db, getColPath('config'), 'holidays'), {
-                    items: holidays,
-                    updatedAt: Date.now()
-                });
-                window.appState.data.holidays = holidays;
-                document.getElementById('holiday-desc').value = '';
-                UI.showToast("Hari libur berhasil ditetapkan");
-                window.renderMasterHolidaysList();
-            } catch (err) {
-                console.error("Save holiday error:", err);
-                UI.showToast("Gagal menyimpan hari libur", "error");
-            } finally {
-                if (btn) {
-                    btn.innerHTML = orig;
-                    btn.disabled = false;
-                }
-            }
-        };
-
         // Helper universal untuk mencocokkan guru dengan jadwal
         window.isTeacherMatchingSchedule = (teacher, sch) => {
             if (!teacher || !sch) return false;
@@ -9276,6 +9440,61 @@
             }
         };
 
+        // Helper universal untuk mengecek apakah target kelas cocok dengan entri libur
+        window.isClassMatchingHoliday = (h, targetClassId) => {
+            if (!h) return false;
+            // Libur untuk semua kelas
+            if (!h.classIds || h.classIds.length === 0 || h.classIds.includes('all')) {
+                return true;
+            }
+            if (!targetClassId) return false;
+
+            const cleanStr = (s) => String(s || '').replace(/[()]/g, '').replace(/\s+/g, '').toLowerCase().trim();
+            const rawTarget = String(targetClassId).trim();
+            const normTarget = cleanStr(targetClassId);
+
+            // Cari data kelas di daftar rombel untuk mencocokkan ID dan Nama
+            const classes = window.appState.data.classes || [];
+            const foundClass = classes.find(c => 
+                c.id === rawTarget || 
+                cleanStr(c.id) === normTarget || 
+                cleanStr(c.name) === normTarget ||
+                cleanStr(`${c.name}${c.level || ''}`) === normTarget
+            );
+
+            const checkSet = new Set();
+            checkSet.add(rawTarget);
+            checkSet.add(normTarget);
+            if (foundClass) {
+                checkSet.add(foundClass.id);
+                checkSet.add(cleanStr(foundClass.id));
+                checkSet.add(cleanStr(foundClass.name));
+                if (foundClass.level) {
+                    checkSet.add(cleanStr(`${foundClass.name}${foundClass.level}`));
+                }
+            }
+
+            // Bandingkan dengan h.classIds
+            if (Array.isArray(h.classIds)) {
+                for (const cid of h.classIds) {
+                    if (checkSet.has(cid) || checkSet.has(cleanStr(cid))) {
+                        return true;
+                    }
+                }
+            }
+
+            // Bandingkan dengan h.classNames
+            if (Array.isArray(h.classNames)) {
+                for (const cname of h.classNames) {
+                    if (checkSet.has(cname) || checkSet.has(cleanStr(cname))) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        };
+
         // Helper untuk memeriksa apakah tanggal tertentu diliburkan oleh Admin
         window.isCustomHoliday = (dateStr, targetClassId = null) => {
             if (!dateStr) return false;
@@ -9284,20 +9503,15 @@
                 const inRange = dateStr >= h.startDate && dateStr <= h.endDate;
                 if (!inRange) return false;
 
-                // Jika targetClassId tidak diberikan, perlakukan sebagai libur umum
-                if (!targetClassId) return true;
+                const isAllClasses = !h.classIds || h.classIds.length === 0 || h.classIds.includes('all');
 
-                // Cek apakah libur untuk semua kelas atau rombel tertentu
-                if (!h.classIds || h.classIds.includes('all')) return true;
+                // Jika pengecekan dilakukan tanpa targetClassId (misal pengecekan global),
+                // HANYA anggap libur bila libur tersebut memang untuk SEMUA KELAS.
+                if (!targetClassId) {
+                    return isAllClasses;
+                }
 
-                const targetStr = String(targetClassId).trim().toLowerCase();
-                const foundClass = (window.appState.data.classes || []).find(c => c.id === targetClassId);
-                const targetName = foundClass ? String(foundClass.name).trim().toLowerCase() : '';
-
-                return h.classIds.some(cid => {
-                    const cStr = String(cid).trim().toLowerCase();
-                    return cStr === targetStr || (targetName && cStr === targetName);
-                });
+                return window.isClassMatchingHoliday(h, targetClassId);
             });
         };
 
@@ -9313,17 +9527,14 @@
             const matched = holidays.find(h => {
                 const inRange = dateStr >= h.startDate && dateStr <= h.endDate;
                 if (!inRange) return false;
-                if (!targetClassId) return true;
-                if (!h.classIds || h.classIds.includes('all')) return true;
 
-                const targetStr = String(targetClassId).trim().toLowerCase();
-                const foundClass = (window.appState.data.classes || []).find(c => c.id === targetClassId);
-                const targetName = foundClass ? String(foundClass.name).trim().toLowerCase() : '';
+                const isAllClasses = !h.classIds || h.classIds.length === 0 || h.classIds.includes('all');
 
-                return h.classIds.some(cid => {
-                    const cStr = String(cid).trim().toLowerCase();
-                    return cStr === targetStr || (targetName && cStr === targetName);
-                });
+                if (!targetClassId) {
+                    return isAllClasses;
+                }
+
+                return window.isClassMatchingHoliday(h, targetClassId);
             });
 
             if (matched) {
@@ -9358,7 +9569,7 @@
 
             container.innerHTML = classes.map(c => `
                 <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer transition">
-                    <input type="checkbox" value="${c.id}" data-name="${c.name} (${c.level})" onchange="window.onIndividualHolidayClassChange()" class="holiday-class-cb w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                    <input type="checkbox" value="${c.id}" data-name="${c.name}" data-level="${c.level || ''}" onchange="window.onIndividualHolidayClassChange()" class="holiday-class-cb w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
                     <span class="text-xs text-gray-700 font-medium">${c.name} <span class="text-gray-400 font-normal">(${c.level})</span></span>
                 </label>
             `).join('');
@@ -9440,7 +9651,7 @@
             }
         };
 
-        // Modifikasi saveHolidayBatch untuk menyimpan rombel yang dipilih
+        // Simpan hari libur batch dengan data classIds dan classNames yang valid
         window.saveHolidayBatch = async (e) => {
             e.preventDefault();
             if (!auth.currentUser) return;
@@ -9457,7 +9668,7 @@
                 return UI.showToast("Tanggal selesai tidak boleh lebih awal dari tanggal mulai", "error");
             }
 
-            // Ambil pilihan kelas
+            // Ambil pilihan kelas dari checkbox
             const allCb = document.getElementById('holiday-all-classes-cb');
             const isAllClasses = allCb ? allCb.checked : true;
             let classIds = ['all'];
@@ -9511,6 +9722,7 @@
 
                 UI.showToast("Hari libur berhasil ditetapkan");
                 window.renderMasterHolidaysList();
+                window.updateDashboardStatsDebounced();
             } catch (err) {
                 console.error("Save holiday error:", err);
                 UI.showToast("Gagal menyimpan hari libur", "error");
@@ -11904,8 +12116,14 @@
             const selectedDateVal = dateInput?.value || '';
             const hol = window.checkIsDateHoliday(selectedDateVal);
 
-            // TAMPILAN STATUS HARI LIBUR PADA ABSENSI STAF
-            if (hol.isHoliday) {
+            // Periksa apakah ini libur Jum'at atau libur umum semua kelas
+            const holidayItems = window.appState.data.holidays || [];
+            const matchedHol = holidayItems.find(h => selectedDateVal >= h.startDate && selectedDateVal <= h.endDate);
+            const isAllClassHoliday = !matchedHol || !matchedHol.classIds || matchedHol.classIds.includes('all');
+            const isGeneralHoliday = hol.isHoliday && (hol.reason === "Libur Jum'at" || isAllClassHoliday);
+
+            // TAMPILAN STATUS HARI LIBUR UMUM PADA ABSENSI STAF
+            if (isGeneralHoliday) {
                 emptyContainer?.classList.add('hidden');
 
                 let html = `
@@ -11996,6 +12214,11 @@
 
                 let hCount = 0, sCount = 0, iCount = 0, aCount = 0;
                 mySchedules.forEach(sch => {
+                    const isSlotClassHoliday = window.isCustomHoliday(selectedDateVal, sch.classId);
+                    if (isSlotClassHoliday) {
+                        return; // Jangan hitung slot yang kelasnya diliburkan ke status kehadiran
+                    }
+
                     const rawVal = stRecords[sch.id];
                     // Jika belum diabsen atau status masih Belum Absen padahal guru sudah absen mandiri hadir
                     if (!rawVal || rawVal === 'Belum Absen' || rawVal === 'BA') {
@@ -12037,6 +12260,27 @@
                         </div>
                         <div class="space-y-2">
                             ${mySchedules.map(sch => {
+                                const isSlotClassHoliday = window.isCustomHoliday(selectedDateVal, sch.classId);
+
+                                if (isSlotClassHoliday) {
+                                    return `
+                                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/70 border border-purple-100 gap-2">
+                                            <div class="min-w-0 flex-1">
+                                                <div class="text-xs font-bold text-purple-950 truncate" title="${sch.activityName || sch.mapelName || '-'}">
+                                                    ${sch.activityName || sch.mapelName || '-'}
+                                                </div>
+                                                <div class="text-[10px] text-purple-700 mt-0.5 flex items-center flex-wrap gap-x-2">
+                                                    <span class="font-medium"><i class="fa-solid fa-users text-[9px] mr-1"></i>${sch.className || 'Umum'}</span>
+                                                    <span class="font-mono"><i class="fa-regular fa-clock text-[9px] mr-1"></i>${sch.time}</span>
+                                                </div>
+                                            </div>
+                                            <div class="shrink-0 flex items-center">
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-2xs">Libur Kelas</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }
+
                                 const curStatus = stRecords[sch.id] || (isTeacherAlreadyPresent ? 'Hadir' : 'Belum Absen');
                                 const isHadir = String(curStatus).toLowerCase().includes('hadir') || curStatus === 'H';
                                 const selfiePhoto = stRecords[`_selfiePhoto_${sch.id}`] || (isHadir ? stRecords['_selfiePhoto'] : null);
@@ -12846,15 +13090,46 @@
             const searchInput = document.getElementById('search-staff');
             if (!tbody || !mobileContainer) return;
 
-            // Saring data staf berdasarkan tahun ajaran aktif
-            let staff = [...window.filterByActiveAcademicYear(window.appState.data.staff || [])];
+            // Pastikan semua data staf yang belum memiliki tahun ajaran langsung disetel ke 2026/2027
+            let allStaffData = window.appState.data.staff || [];
+            allStaffData.forEach(s => {
+                if (!s.academicYear || !String(s.academicYear).trim()) {
+                    s.academicYear = '2026/2027';
+                    if (s.id && auth.currentUser) {
+                        updateDoc(doc(db, getColPath('staff'), s.id), { academicYear: '2026/2027' }).catch(() => {});
+                    }
+                }
+            });
+
+            // Tampilkan staf dengan fallback aman: jika penyaringan tahun ajaran kosong, gunakan seluruh data staf
+            let staff = [...window.filterByActiveAcademicYear(allStaffData)];
+            if (staff.length === 0 && allStaffData.length > 0) {
+                staff = [...allStaffData];
+            }
+
+            // Jika masih kosong di memori, lakukan fetch langsung dari Firestore sebagai pengaman
+            if (staff.length === 0 && auth.currentUser) {
+                getDocs(collection(db, getColPath('staff'))).then(snapshot => {
+                    if (!snapshot.empty) {
+                        window.appState.data.staff = snapshot.docs.map(d => {
+                            const data = d.data();
+                            const academicYear = (data.academicYear && String(data.academicYear).trim()) ? String(data.academicYear).trim() : '2026/2027';
+                            return { id: d.id, ...data, academicYear };
+                        });
+                        window.ensureDefaultAcademicYear(window.appState.data.staff);
+                        window.renderStaffTable();
+                    }
+                }).catch(() => {});
+            }
             
             const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
             if (query) {
                 staff = staff.filter(s => 
                     (s.name && String(s.name).toLowerCase().includes(query)) || 
                     (s.session_number && String(s.session_number).toLowerCase().includes(query)) ||
-                    (s.nuptk && String(s.nuptk).toLowerCase().includes(query))
+                    (s.nip && String(s.nip).toLowerCase().includes(query)) ||
+                    (s.nuptk && String(s.nuptk).toLowerCase().includes(query)) ||
+                    (s.position && String(s.position).toLowerCase().includes(query))
                 );
             }
 
@@ -12862,11 +13137,11 @@
             mobileContainer.innerHTML = '';
             
             if (staff.length === 0) {
-                emptyDesktop.classList.remove('hidden');
-                emptyMobile.classList.remove('hidden');
+                if (emptyDesktop) emptyDesktop.classList.remove('hidden');
+                if (emptyMobile) emptyMobile.classList.remove('hidden');
             } else {
-                emptyDesktop.classList.add('hidden');
-                emptyMobile.classList.add('hidden');
+                if (emptyDesktop) emptyDesktop.classList.add('hidden');
+                if (emptyMobile) emptyMobile.classList.add('hidden');
                 staff.forEach(s => {
                     const avatarUrl = s.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=random`;
                     // Desktop Row
@@ -12875,15 +13150,15 @@
                             <td class="p-4 border-b border-gray-50">
                                 <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover shadow-sm border border-gray-200">
                             </td>
-                            <td class="p-4 border-b border-gray-50 font-mono text-sm">${s.session_number}</td>
+                            <td class="p-4 border-b border-gray-50 font-mono text-sm">${s.session_number || '-'}</td>
                             <td class="p-4 border-b border-gray-50">
                                 <div class="font-mono text-sm text-gray-700">${s.nip || '-'}</div>
                                 <div class="font-mono text-[10px] text-gray-400 mt-0.5">NUPTK: ${s.nuptk || '-'}</div>
                             </td>
-                            <td class="p-4 border-b border-gray-50 font-medium text-gray-800">${s.name}</td>
+                            <td class="p-4 border-b border-gray-50 font-medium text-gray-800">${s.name || '-'}</td>
                             <td class="p-4 border-b border-gray-50 text-gray-600">${s.position || '-'}</td>
                             <td class="p-4 border-b border-gray-50">
-                                <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs font-mono select-all">${s.password}</span>
+                                <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs font-mono select-all">${s.password || '-'}</span>
                             </td>
                             <td class="p-4 border-b border-gray-50 text-right">
                                 <button onclick="window.showStaffBarcodeModal('${s.id}')" class="text-indigo-500 hover:text-indigo-700 mx-1 p-1" title="Kartu Barcode"><i class="fa-solid fa-barcode"></i></button>
@@ -12902,8 +13177,8 @@
                                         <img src="${avatarUrl}" class="w-full h-full object-cover">
                                     </div>
                                     <div class="min-w-0">
-                                        <div class="font-bold text-gray-800 text-sm truncate">${s.name}</div>
-                                        <div class="text-xs text-gray-500 mt-0.5 truncate">Sesi: ${s.session_number} &bull; ${s.position || '-'}</div>
+                                        <div class="font-bold text-gray-800 text-sm truncate">${s.name || '-'}</div>
+                                        <div class="text-xs text-gray-500 mt-0.5 truncate">Sesi: ${s.session_number || '-'} &bull; ${s.position || '-'}</div>
                                         <div class="text-[10px] text-gray-400 mt-0.5 font-mono truncate">NIP: ${s.nip || '-'} &bull; NUPTK: ${s.nuptk || '-'}</div>
                                     </div>
                                 </div>
@@ -12915,7 +13190,7 @@
                             </div>
                             <div class="bg-gray-50 p-2.5 rounded-lg text-sm flex justify-between items-center border border-gray-100">
                                 <span class="text-gray-500 text-xs">Password Login:</span>
-                                <span class="font-mono font-medium text-gray-700 bg-white px-2 py-0.5 rounded shadow-sm text-xs select-all">${s.password}</span>
+                                <span class="font-mono font-medium text-gray-700 bg-white px-2 py-0.5 rounded shadow-sm text-xs select-all">${s.password || '-'}</span>
                             </div>
                         </div>
                     `;
@@ -12944,16 +13219,15 @@
                 });
 
                 classFilter.innerHTML = `
+                    <option value="">Semua Siswa</option>
                     ${classes.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('')}
                     <option value="none">Tanpa Kelas (Belum Ada Rombel)</option>
                 `;
 
-                if (currentFilterVal && (currentFilterVal === 'none' || classes.some(c => c.id === currentFilterVal))) {
+                if (currentFilterVal !== undefined && (currentFilterVal === '' || currentFilterVal === 'none' || classes.some(c => c.id === currentFilterVal))) {
                     classFilter.value = currentFilterVal;
-                } else if (classes.length > 0) {
-                    classFilter.value = classes[0].id;
                 } else {
-                    classFilter.value = 'none';
+                    classFilter.value = '';
                 }
             }
 
@@ -12961,11 +13235,11 @@
             let students = [...window.filterByActiveAcademicYear(window.appState.data.students || [])];
             const filterClassVal = classFilter ? classFilter.value : '';
 
-            // Filter wajib berdasarkan rombel/kelas terpilih atau tanpa kelas
+            // Filter berdasarkan rombel/kelas terpilih jika ada pilihan spesifik
             if (filterClassVal === 'none') {
                 students = students.filter(s => !s.classId);
             } else if (filterClassVal) {
-                students = students.filter(s => s.classId === filterClassVal);
+                students = students.filter(s => s.classId === filterClassVal || s.className === filterClassVal);
             }
 
             // Logika filter pencarian Siswa (Nama / NIS / NISN)
@@ -12989,10 +13263,12 @@
                 emptyMobile.classList.add('hidden');
                 students.forEach((s, idx) => {
                     const avatarUrl = s.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=random`;
-                    const rombelObj = (window.appState.data.classes || []).find(c => c.id === s.classId);
+                    const rombelObj = (window.appState.data.classes || []).find(c => c.id === s.classId || c.name === s.classId);
                     const classBadge = rombelObj 
                         ? `<span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full text-xs font-semibold border border-blue-200">${rombelObj.name} (${rombelObj.level})</span>`
-                        : `<span class="bg-gray-100 text-gray-500 px-2.5 py-1 rounded-full text-xs font-medium border border-gray-200">Tanpa Kelas</span>`;
+                        : (s.className 
+                            ? `<span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full text-xs font-semibold border border-blue-200">${s.className}</span>`
+                            : `<span class="bg-gray-100 text-gray-500 px-2.5 py-1 rounded-full text-xs font-medium border border-gray-200">Tanpa Kelas</span>`);
 
                     // Desktop Row
                     tbody.innerHTML += `
@@ -13002,11 +13278,11 @@
                                 <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover shadow-sm border border-gray-200">
                             </td>
                             <td class="p-4 border-b border-gray-50 font-mono text-sm font-semibold text-gray-700">${s.nis || '-'}</td>
-                            <td class="p-4 border-b border-gray-50 font-mono text-sm text-blue-600">${s.nisn}</td>
-                            <td class="p-4 border-b border-gray-50 font-medium text-gray-800">${s.name}</td>
+                            <td class="p-4 border-b border-gray-50 font-mono text-sm text-blue-600">${s.nisn || '-'}</td>
+                            <td class="p-4 border-b border-gray-50 font-medium text-gray-800">${s.name || '-'}</td>
                             <td class="p-4 border-b border-gray-50">${classBadge}</td>
                             <td class="p-4 border-b border-gray-50">
-                                <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs font-mono select-all">${s.password}</span>
+                                <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs font-mono select-all">${s.password || '-'}</span>
                             </td>
                             <td class="p-4 border-b border-gray-50 text-right">
                                 <button onclick="window.showStudentBarcodeModal('${s.id}')" class="text-indigo-500 hover:text-indigo-700 mx-1 p-1" title="Kartu Barcode"><i class="fa-solid fa-barcode"></i></button>
@@ -13026,8 +13302,8 @@
                                         <img src="${avatarUrl}" class="w-full h-full object-cover">
                                     </div>
                                     <div>
-                                        <div class="font-bold text-gray-800 text-sm">${s.name}</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">NIS: <span class="font-mono font-semibold text-gray-700">${s.nis || '-'}</span> &bull; NISN: <span class="font-mono text-blue-600">${s.nisn}</span></div>
+                                        <div class="font-bold text-gray-800 text-sm">${s.name || '-'}</div>
+                                        <div class="text-xs text-gray-500 mt-0.5">NIS: <span class="font-mono font-semibold text-gray-700">${s.nis || '-'}</span> &bull; NISN: <span class="font-mono text-blue-600">${s.nisn || '-'}</span></div>
                                         <div class="mt-1">${classBadge}</div>
                                     </div>
                                 </div>
@@ -13039,7 +13315,7 @@
                             </div>
                             <div class="bg-gray-50 p-2.5 rounded-lg text-sm flex justify-between items-center border border-gray-100">
                                 <span class="text-gray-500 text-xs">Password Login:</span>
-                                <span class="font-mono font-medium text-gray-700 bg-white px-2 py-0.5 rounded shadow-sm text-xs select-all">${s.password}</span>
+                                <span class="font-mono font-medium text-gray-700 bg-white px-2 py-0.5 rounded shadow-sm text-xs select-all">${s.password || '-'}</span>
                             </div>
                         </div>
                     `;
