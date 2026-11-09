@@ -704,6 +704,25 @@
                             </div>
                         </div>
 
+                        <!-- Pilihan Jam / Sesi yang Diliburkan Sesuai Jadwal -->
+                        <div class="relative">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Pilih Jam / Sesi Pelajaran yang Diliburkan</label>
+                            <button type="button" id="holiday-time-dropdown-btn" onclick="window.toggleHolidayTimeDropdown(event)" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 transition flex items-center justify-between text-left cursor-pointer">
+                                <span id="holiday-time-dropdown-label" class="truncate font-medium text-gray-700">Semua Jam (Sepanjang Hari)</span>
+                                <i class="fa-solid fa-chevron-down text-xs text-gray-400 ml-2 transition-transform duration-200" id="holiday-time-dropdown-icon"></i>
+                            </button>
+                            <div id="holiday-time-dropdown-menu" onclick="event.stopPropagation()" class="hidden absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-30 p-2 space-y-1 max-h-56 overflow-y-auto">
+                                <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-indigo-50 cursor-pointer transition">
+                                    <input type="checkbox" id="holiday-all-times-cb" checked onchange="window.toggleAllHolidayTimes(this.checked)" class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                                    <span class="text-xs font-bold text-indigo-950">Semua Jam (Sepanjang Hari)</span>
+                                </label>
+                                <div class="border-t border-gray-100 my-1"></div>
+                                <div id="holiday-time-checkboxes-container" class="space-y-0.5">
+                                    <!-- Injected by JS -->
+                                </div>
+                            </div>
+                        </div>
+
                         <div>
                             <label class="block text-xs font-semibold text-gray-700 mb-1">Keterangan / Alasan Libur</label>
                             <input type="text" id="holiday-desc" required placeholder="Contoh: Libur Hari Raya Idul Fitri / Libur Awal Ramadhan / Ujian Khusus" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 transition">
@@ -736,7 +755,8 @@
                                     <th class="p-3.5 font-semibold w-36">Mulai Tanggal</th>
                                     <th class="p-3.5 font-semibold w-36">Sampai Tanggal</th>
                                     <th class="p-3.5 font-semibold">Keterangan Libur</th>
-                                    <th class="p-3.5 font-semibold w-48">Kelas yang Libur</th>
+                                    <th class="p-3.5 font-semibold w-40">Kelas yang Libur</th>
+                                    <th class="p-3.5 font-semibold w-40">Jam / Sesi Libur</th>
                                     <th class="p-3.5 text-center w-24 font-semibold">Durasi</th>
                                     <th class="p-3.5 text-right w-20 font-semibold">Aksi</th>
                                 </tr>
@@ -4090,10 +4110,13 @@
                 const uniqueMap = new Map();
                 data.students.forEach(item => {
                     if (!item) return;
+                    const idKey = item.id ? String(item.id).trim() : '';
                     const nisn = item.nisn ? String(item.nisn).trim().toLowerCase() : '';
                     const nis = item.nis ? String(item.nis).trim().toLowerCase() : '';
                     const name = item.name ? String(item.name).trim().toLowerCase() : '';
-                    const key = nisn || (nis ? `nis_${nis}` : '') || name || String(item.id);
+                    
+                    // Prioritaskan ID dokumen Firestore atau NISN unik sebagai kunci primer
+                    const key = idKey || (nisn ? `nisn_${nisn}` : '') || (nis ? `nis_${nis}` : '') || (name ? `name_${name}` : `st_${Math.random()}`);
                     if (!uniqueMap.has(key)) {
                         uniqueMap.set(key, item);
                     } else {
@@ -4778,7 +4801,7 @@
             return `${year}-${month}-${date}`;
         };
 
-        // Fungsi pemeriksa apakah jadwal pelajaran sudah selesai/terlewati (Terhoist secara aman)
+        // Fungsi pemeriksa apakah jadwal pelajaran sudah selesai/terlewati
         function hasSchedulePassed(sch, now = new Date()) {
             if (!sch) return false;
             let sTimeStr = sch.startTime || '';
@@ -5628,9 +5651,6 @@
                 if (viewId === 'rapor-digital') {
                     setTimeout(() => window.initRaporDigitalView(), 50);
                 }
-                if (viewId === 'rapor') {
-                    setTimeout(() => window.initRaporView(), 50);
-                }
                 if (viewId === 'attendance') {
                     setTimeout(() => window.initAttendanceView(), 50);
                 }
@@ -5911,42 +5931,6 @@
                 unsubAnnouncements, unsubTodayStaffAtt
             );
         }
-
-        window.hasSchedulePassed = (sch, now = new Date()) => {
-            if (!sch) return false;
-            let sTimeStr = sch.startTime || '';
-            let eTimeStr = sch.endTime || '';
-
-            if ((!sTimeStr || !eTimeStr) && sch.time) {
-                const raw = String(sch.time).replace(/–|—/g, '-');
-                const allMatches = [...raw.matchAll(/(\d{1,2})[:.](\d{1,2})/g)];
-                if (allMatches.length >= 2) {
-                    sTimeStr = sTimeStr || `${allMatches[0][1]}:${allMatches[0][2]}`;
-                    eTimeStr = eTimeStr || `${allMatches[1][1]}:${allMatches[1][2]}`;
-                } else if (allMatches.length === 1) {
-                    sTimeStr = sTimeStr || `${allMatches[0][1]}:${allMatches[0][2]}`;
-                }
-            }
-
-            const parseMin = (str) => {
-                if (!str) return null;
-                const match = String(str).trim().replace(/\./g, ':').match(/(\d{1,2})\s*:\s*(\d{1,2})/);
-                if (!match) return null;
-                const h = parseInt(match[1], 10);
-                const m = parseInt(match[2], 10);
-                return (isNaN(h) || isNaN(m)) ? null : h * 60 + m;
-            };
-
-            let endMin = parseMin(eTimeStr);
-            if (endMin === null) {
-                const startMin = parseMin(sTimeStr);
-                if (startMin !== null) endMin = startMin + 45;
-            }
-
-            if (endMin === null) return false;
-            const curMinutes = now.getHours() * 60 + now.getMinutes();
-            return curMinutes > endMin;
-        };
 
         window._dashboardDebounceTimer = null;
         window.updateDashboardStatsDebounced = () => {
@@ -9234,81 +9218,11 @@
                 window.appState.data.holidays = holidays;
                 UI.showToast("Hari libur dihapus");
                 window.renderMasterHolidaysList();
+                window.updateDashboardStatsDebounced();
             } catch (err) {
                 console.error("Delete holiday error:", err);
                 UI.showToast("Gagal menghapus hari libur", "error");
             }
-        };
-
-        window.renderMasterHolidaysList = () => {
-            const tbody = document.getElementById('table-master-holidays');
-            const mobileList = document.getElementById('list-master-holidays-mobile');
-            const emptyEl = document.getElementById('empty-master-holidays');
-            const badgeCount = document.getElementById('holiday-count-badge');
-            if (!tbody || !mobileList) return;
-
-            const holidays = [...(window.appState.data.holidays || [])];
-            holidays.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
-
-            if (badgeCount) badgeCount.textContent = `${holidays.length} Ditetapkan`;
-
-            tbody.innerHTML = '';
-            mobileList.innerHTML = '';
-
-            if (holidays.length === 0) {
-                emptyEl?.classList.remove('hidden');
-                tbody.parentElement.classList.add('hidden');
-                return;
-            }
-
-            emptyEl?.classList.add('hidden');
-            tbody.parentElement.classList.remove('hidden');
-
-            holidays.forEach((h, idx) => {
-                const sDate = new Date(h.startDate + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-                const eDate = new Date(h.endDate + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-indigo-50/20 transition">
-                        <td class="p-3.5 text-center text-gray-400 font-mono">${idx + 1}</td>
-                        <td class="p-3.5 font-bold text-gray-800">${sDate}</td>
-                        <td class="p-3.5 font-bold text-gray-800">${eDate}</td>
-                        <td class="p-3.5 text-gray-700">${h.description}</td>
-                        <td class="p-3.5 text-center">
-                            <span class="bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full text-xs font-bold border border-indigo-200">
-                                ${h.durationDays || 1} Hari
-                            </span>
-                        </td>
-                        <td class="p-3.5 text-right">
-                            <button type="button" onclick="window.deleteHoliday('${h.id}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 w-8 h-8 rounded-lg flex items-center justify-center transition active:scale-95 ml-auto cursor-pointer" title="Hapus">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-
-                mobileList.innerHTML += `
-                    <div class="p-4 bg-white flex flex-col gap-2 hover:bg-slate-50 transition">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0 flex-1">
-                                <div class="font-bold text-gray-800 text-sm leading-snug">${h.description}</div>
-                                <div class="text-xs text-indigo-600 font-medium mt-1 flex items-center gap-1.5">
-                                    <i class="fa-regular fa-calendar"></i>
-                                    <span>${sDate} ${h.startDate !== h.endDate ? `s/d ${eDate}` : ''}</span>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full text-[11px] font-bold border border-indigo-200">
-                                    ${h.durationDays || 1} Hari
-                                </span>
-                                <button type="button" onclick="window.deleteHoliday('${h.id}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 w-7 h-7 rounded-lg flex items-center justify-center transition active:scale-95 cursor-pointer">
-                                    <i class="fa-solid fa-trash-can text-xs"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
         };
 
         window.renderMasterTeachersList = () => {
@@ -9495,8 +9409,38 @@
             return false;
         };
 
+        // Helper universal untuk mengecek apakah jam/sesi jadwal cocok dengan entri libur
+        window.isScheduleTimeMatchingHoliday = (h, scheduleIdOrTime) => {
+            if (!h) return false;
+            // Jika libur berlaku untuk semua jam sepanjang hari
+            if (!h.scheduleIds || h.scheduleIds.length === 0 || h.scheduleIds.includes('all')) {
+                return true;
+            }
+            if (!scheduleIdOrTime) return true;
+
+            const cleanTime = (t) => String(t || '').replace(/\s+/g, '').replace(/[–—]/g, '-').toLowerCase().trim();
+            const rawTarget = String(scheduleIdOrTime).trim();
+            const normTarget = cleanTime(scheduleIdOrTime);
+
+            // Periksa langsung ke scheduleIds
+            if (Array.isArray(h.scheduleIds)) {
+                if (h.scheduleIds.includes(rawTarget) || h.scheduleIds.some(sid => cleanTime(sid) === normTarget)) {
+                    return true;
+                }
+            }
+
+            // Periksa ke timeLabels
+            if (Array.isArray(h.timeLabels)) {
+                if (h.timeLabels.some(tl => cleanTime(tl) === normTarget || normTarget.includes(cleanTime(tl)) || cleanTime(tl).includes(normTarget))) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
         // Helper untuk memeriksa apakah tanggal tertentu diliburkan oleh Admin
-        window.isCustomHoliday = (dateStr, targetClassId = null) => {
+        window.isCustomHoliday = (dateStr, targetClassId = null, scheduleIdOrTime = null) => {
             if (!dateStr) return false;
             const holidays = window.appState.data.holidays || [];
             return holidays.some(h => {
@@ -9506,17 +9450,25 @@
                 const isAllClasses = !h.classIds || h.classIds.length === 0 || h.classIds.includes('all');
 
                 // Jika pengecekan dilakukan tanpa targetClassId (misal pengecekan global),
-                // HANYA anggap libur bila libur tersebut memang untuk SEMUA KELAS.
+                // HANYA anggap libur bila libur tersebut memang untuk SEMUA KELAS dan SEMUA JAM.
                 if (!targetClassId) {
-                    return isAllClasses;
+                    const isAllTimes = !h.scheduleIds || h.scheduleIds.length === 0 || h.scheduleIds.includes('all');
+                    return isAllClasses && isAllTimes;
                 }
 
-                return window.isClassMatchingHoliday(h, targetClassId);
+                const matchesClass = window.isClassMatchingHoliday(h, targetClassId);
+                if (!matchesClass) return false;
+
+                if (scheduleIdOrTime) {
+                    return window.isScheduleTimeMatchingHoliday(h, scheduleIdOrTime);
+                }
+
+                return true;
             });
         };
 
         // Helper terpadu: Cek apakah suatu tanggal libur (hari Jum'at atau Master Libur)
-        window.checkIsDateHoliday = (dateStr, targetClassId = null) => {
+        window.checkIsDateHoliday = (dateStr, targetClassId = null, scheduleIdOrTime = null) => {
             if (!dateStr) return { isHoliday: false, reason: '' };
             const d = new Date(dateStr + 'T00:00:00');
             if (!isNaN(d.getTime()) && d.getDay() === 5) {
@@ -9531,10 +9483,18 @@
                 const isAllClasses = !h.classIds || h.classIds.length === 0 || h.classIds.includes('all');
 
                 if (!targetClassId) {
-                    return isAllClasses;
+                    const isAllTimes = !h.scheduleIds || h.scheduleIds.length === 0 || h.scheduleIds.includes('all');
+                    return isAllClasses && isAllTimes;
                 }
 
-                return window.isClassMatchingHoliday(h, targetClassId);
+                const matchesClass = window.isClassMatchingHoliday(h, targetClassId);
+                if (!matchesClass) return false;
+
+                if (scheduleIdOrTime) {
+                    return window.isScheduleTimeMatchingHoliday(h, scheduleIdOrTime);
+                }
+
+                return true;
             });
 
             if (matched) {
@@ -9542,6 +9502,184 @@
             }
 
             return { isHoliday: false, reason: '' };
+        };
+
+        // Mengisi pilihan jam pelajaran / sesi berdasarkan tanggal dan kelas yang dipilih pada Master Libur
+        window.populateHolidayTimeOptions = () => {
+            const container = document.getElementById('holiday-time-checkboxes-container');
+            if (!container) return;
+
+            const startDateStr = document.getElementById('holiday-start-date')?.value;
+            const endDateStr = document.getElementById('holiday-end-date')?.value || startDateStr;
+
+            if (!startDateStr) {
+                container.innerHTML = `<div class="p-2 text-xs text-gray-400 text-center">Pilih tanggal terlebih dahulu.</div>`;
+                return;
+            }
+
+            // Kumpulkan hari-hari yang termasuk dalam rentang tanggal
+            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const startD = new Date(startDateStr + 'T00:00:00');
+            const endD = new Date(endDateStr + 'T00:00:00');
+            const activeDays = new Set();
+
+            const curD = new Date(startD);
+            while (curD <= endD) {
+                activeDays.add(dayNames[curD.getDay()]);
+                curD.setDate(curD.getDate() + 1);
+            }
+
+            // Dapatkan kelas yang dipilih saat ini
+            const allCb = document.getElementById('holiday-all-classes-cb');
+            const isAllClasses = allCb ? allCb.checked : true;
+            const selectedClassBoxes = Array.from(document.querySelectorAll('.holiday-class-cb:checked'));
+            const selectedClassIds = selectedClassBoxes.map(cb => cb.value);
+
+            const allSchedules = window.appState.data.schedules || [];
+            const timeSlots = window.appState.data.timeSlots || [];
+
+            // Filter jadwal yang ada pada hari-hari rentang tanggal dan kelas yang dipilih
+            let matchingSchedules = allSchedules.filter(s => {
+                if (!activeDays.has(s.day)) return false;
+                if (s.category === 'istirahat') return false;
+                if (isAllClasses) return true;
+                return selectedClassIds.includes(s.classId) || s.classId === 'all';
+            });
+
+            // Urutkan berdasarkan jam mulai
+            matchingSchedules.sort((a, b) => (a.startTime || a.time || '').localeCompare(b.startTime || b.time || ''));
+
+            // Buat grup slot waktu unik agar tidak ada duplikasi jam
+            const uniqueTimeMap = new Map();
+            matchingSchedules.forEach(s => {
+                const timeKey = s.time || `${s.startTime} - ${s.endTime}`;
+                if (!timeKey) return;
+                if (!uniqueTimeMap.has(timeKey)) {
+                    uniqueTimeMap.set(timeKey, {
+                        time: timeKey,
+                        activities: new Set([s.activityName || s.mapelName || 'Pelajaran']),
+                        scheduleIds: [s.id]
+                    });
+                } else {
+                    const item = uniqueTimeMap.get(timeKey);
+                    if (s.activityName || s.mapelName) {
+                        item.activities.add(s.activityName || s.mapelName);
+                    }
+                    item.scheduleIds.push(s.id);
+                }
+            });
+
+            // Jika tidak ada jadwal spesifik yang ditemukan di database untuk hari tersebut, gunakan slot waktu sekolah
+            if (uniqueTimeMap.size === 0 && timeSlots.length > 0) {
+                timeSlots.filter(t => t.category !== 'istirahat').forEach(ts => {
+                    const timeKey = `${ts.startTime} - ${ts.endTime}`;
+                    if (!uniqueTimeMap.has(timeKey)) {
+                        uniqueTimeMap.set(timeKey, {
+                            time: timeKey,
+                            activities: new Set([ts.name || 'Pelajaran']),
+                            scheduleIds: [timeKey]
+                        });
+                    }
+                });
+            }
+
+            const timeItems = Array.from(uniqueTimeMap.values());
+
+            if (timeItems.length === 0) {
+                container.innerHTML = `<div class="p-2 text-xs text-gray-400 text-center">Tidak ada jadwal pelajaran khusus di rentang tanggal ini.</div>`;
+                return;
+            }
+
+            container.innerHTML = timeItems.map((ti, idx) => {
+                const acts = Array.from(ti.activities).slice(0, 2).join(', ');
+                const idsJson = encodeURIComponent(JSON.stringify(ti.scheduleIds));
+                return `
+                    <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" value="${ti.time}" data-ids="${idsJson}" data-label="${ti.time}" onchange="window.onIndividualHolidayTimeChange()" class="holiday-time-cb w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs text-gray-800 font-bold font-mono">${ti.time}</span>
+                            <span class="text-[10px] text-gray-400 block truncate">${acts || 'Sesi Pelajaran'}</span>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            window.updateHolidayTimeDropdownLabel();
+        };
+
+        window.toggleHolidayTimeDropdown = (event) => {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('holiday-time-dropdown-menu');
+            const icon = document.getElementById('holiday-time-dropdown-icon');
+            if (!menu) return;
+
+            const isOpen = !menu.classList.contains('hidden');
+            if (isOpen) {
+                menu.classList.add('hidden');
+                if (icon) icon.classList.remove('rotate-180');
+            } else {
+                menu.classList.remove('hidden');
+                if (icon) icon.classList.add('rotate-180');
+            }
+        };
+
+        // Menutup menu dropdown saat klik di luar
+        document.addEventListener('click', (e) => {
+            const timeMenu = document.getElementById('holiday-time-dropdown-menu');
+            const timeBtn = document.getElementById('holiday-time-dropdown-btn');
+            const timeIcon = document.getElementById('holiday-time-dropdown-icon');
+            if (timeMenu && !timeMenu.classList.contains('hidden')) {
+                if (timeBtn && !timeBtn.contains(e.target) && !timeMenu.contains(e.target)) {
+                    timeMenu.classList.add('hidden');
+                    if (timeIcon) timeIcon.classList.remove('rotate-180');
+                }
+            }
+        });
+
+        window.toggleAllHolidayTimes = (isChecked) => {
+            const checkboxes = document.querySelectorAll('.holiday-time-cb');
+            if (isChecked) {
+                checkboxes.forEach(cb => {
+                    cb.checked = false;
+                });
+            }
+            window.updateHolidayTimeDropdownLabel();
+        };
+
+        window.onIndividualHolidayTimeChange = () => {
+            const allCb = document.getElementById('holiday-all-times-cb');
+            const selectedBoxes = document.querySelectorAll('.holiday-time-cb:checked');
+
+            if (selectedBoxes.length > 0) {
+                if (allCb) allCb.checked = false;
+            } else {
+                if (allCb) allCb.checked = true;
+            }
+            window.updateHolidayTimeDropdownLabel();
+        };
+
+        window.updateHolidayTimeDropdownLabel = () => {
+            const labelEl = document.getElementById('holiday-time-dropdown-label');
+            const allCb = document.getElementById('holiday-all-times-cb');
+            const selectedBoxes = Array.from(document.querySelectorAll('.holiday-time-cb:checked'));
+
+            if (!labelEl) return;
+
+            if (allCb && allCb.checked) {
+                labelEl.textContent = 'Semua Jam (Sepanjang Hari)';
+                labelEl.className = 'truncate font-bold text-indigo-700';
+            } else if (selectedBoxes.length === 0) {
+                labelEl.textContent = 'Semua Jam (Sepanjang Hari)';
+                labelEl.className = 'truncate font-medium text-gray-700';
+                if (allCb) allCb.checked = true;
+            } else if (selectedBoxes.length === 1) {
+                const label = selectedBoxes[0].getAttribute('data-label') || '1 Jam Dipilih';
+                labelEl.textContent = label;
+                labelEl.className = 'truncate font-bold text-gray-800 font-mono';
+            } else {
+                labelEl.textContent = `${selectedBoxes.length} Jam Dipilih`;
+                labelEl.className = 'truncate font-bold text-gray-800';
+            }
         };
 
         window.populateHolidayClassOptions = () => {
@@ -9613,6 +9751,7 @@
                 });
             }
             window.updateHolidayClassDropdownLabel();
+            window.populateHolidayTimeOptions();
         };
 
         window.onIndividualHolidayClassChange = () => {
@@ -9625,6 +9764,7 @@
                 if (allCb) allCb.checked = true;
             }
             window.updateHolidayClassDropdownLabel();
+            window.populateHolidayTimeOptions();
         };
 
         window.updateHolidayClassDropdownLabel = () => {
@@ -9651,7 +9791,7 @@
             }
         };
 
-        // Simpan hari libur batch dengan data classIds dan classNames yang valid
+        // Simpan hari libur batch dengan data classIds, classNames, dan jam/sesi jadwal
         window.saveHolidayBatch = async (e) => {
             e.preventDefault();
             if (!auth.currentUser) return;
@@ -9682,6 +9822,35 @@
                 }
             }
 
+            // Ambil pilihan jam/sesi pelajaran dari checkbox
+            const allTimesCb = document.getElementById('holiday-all-times-cb');
+            const isAllTimes = allTimesCb ? allTimesCb.checked : true;
+            let scheduleIds = ['all'];
+            let timeLabels = ['Semua Jam'];
+
+            if (!isAllTimes) {
+                const checkedTimeBoxes = Array.from(document.querySelectorAll('.holiday-time-cb:checked'));
+                if (checkedTimeBoxes.length > 0) {
+                    scheduleIds = [];
+                    timeLabels = [];
+                    checkedTimeBoxes.forEach(cb => {
+                        const val = cb.value;
+                        timeLabels.push(val);
+                        const rawIds = cb.getAttribute('data-ids');
+                        if (rawIds) {
+                            try {
+                                const parsed = JSON.parse(decodeURIComponent(rawIds));
+                                if (Array.isArray(parsed)) {
+                                    parsed.forEach(id => scheduleIds.push(id));
+                                }
+                            } catch(e) {}
+                        }
+                        scheduleIds.push(val);
+                    });
+                    scheduleIds = [...new Set(scheduleIds)];
+                }
+            }
+
             const btn = document.getElementById('btn-save-holiday');
             const orig = btn ? btn.innerHTML : '';
             if (btn) {
@@ -9700,6 +9869,8 @@
                 description: desc,
                 classIds: classIds,
                 classNames: classNames,
+                scheduleIds: scheduleIds,
+                timeLabels: timeLabels,
                 durationDays: diffDays,
                 createdAt: Date.now()
             };
@@ -9715,12 +9886,16 @@
                 window.appState.data.holidays = holidays;
                 document.getElementById('holiday-desc').value = '';
                 
-                // Reset checkbox kelas kembali ke Semua Kelas
+                // Reset checkbox kelas & jam kembali ke default
                 if (allCb) allCb.checked = true;
                 document.querySelectorAll('.holiday-class-cb').forEach(cb => cb.checked = false);
                 window.updateHolidayClassDropdownLabel();
 
-                UI.showToast("Hari libur berhasil ditetapkan");
+                if (allTimesCb) allTimesCb.checked = true;
+                document.querySelectorAll('.holiday-time-cb').forEach(cb => cb.checked = false);
+                window.updateHolidayTimeDropdownLabel();
+
+                UI.showToast("Hari/jam libur berhasil ditetapkan");
                 window.renderMasterHolidaysList();
                 window.updateDashboardStatsDebounced();
             } catch (err) {
@@ -9776,6 +9951,20 @@
                     classLabelBadge = `<span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-[11px]">Semua Kelas</span>`;
                 }
 
+                // Format jam yang libur
+                let timeLabelBadge = '';
+                if (!h.scheduleIds || h.scheduleIds.includes('all')) {
+                    timeLabelBadge = `<span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded text-[11px] font-semibold border border-emerald-200">Semua Jam</span>`;
+                } else if (Array.isArray(h.timeLabels) && h.timeLabels.length > 0) {
+                    if (h.timeLabels.length <= 2) {
+                        timeLabelBadge = h.timeLabels.map(tl => `<span class="bg-amber-50 text-amber-700 px-2 py-0.5 rounded text-[10px] font-mono font-bold border border-amber-200 mr-1">${tl}</span>`).join('');
+                    } else {
+                        timeLabelBadge = `<span class="bg-amber-50 text-amber-700 px-2 py-0.5 rounded text-[10px] font-bold border border-amber-200" title="${h.timeLabels.join(', ')}">${h.timeLabels.length} Jam Pelajaran</span>`;
+                    }
+                } else {
+                    timeLabelBadge = `<span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded text-[11px] font-semibold border border-emerald-200">Semua Jam</span>`;
+                }
+
                 tbody.innerHTML += `
                     <tr class="hover:bg-indigo-50/20 transition">
                         <td class="p-3.5 text-center text-gray-400 font-mono">${idx + 1}</td>
@@ -9783,6 +9972,7 @@
                         <td class="p-3.5 font-bold text-gray-800">${eDate}</td>
                         <td class="p-3.5 text-gray-700 font-medium">${h.description}</td>
                         <td class="p-3.5">${classLabelBadge}</td>
+                        <td class="p-3.5">${timeLabelBadge}</td>
                         <td class="p-3.5 text-center">
                             <span class="bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full text-xs font-bold border border-indigo-200">
                                 ${h.durationDays || 1} Hari
@@ -9806,8 +9996,12 @@
                                     <span>${sDate} ${h.startDate !== h.endDate ? `s/d ${eDate}` : ''}</span>
                                 </div>
                                 <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-[10px] text-gray-400 font-medium">Sasaran:</span>
+                                    <span class="text-[10px] text-gray-400 font-medium">Kelas:</span>
                                     ${classLabelBadge}
+                                </div>
+                                <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] text-gray-400 font-medium">Jam:</span>
+                                    ${timeLabelBadge}
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
@@ -9832,7 +10026,23 @@
             if (startInput && !startInput.value) startInput.value = todayStr;
             if (endInput && !endInput.value) endInput.value = todayStr;
 
+            // Pasang event listener saat tanggal mulai/selesai berubah untuk memperbarui pilihan jam
+            if (startInput) {
+                startInput.onchange = () => {
+                    if (endInput && endInput.value < startInput.value) {
+                        endInput.value = startInput.value;
+                    }
+                    window.populateHolidayTimeOptions();
+                };
+            }
+            if (endInput) {
+                endInput.onchange = () => {
+                    window.populateHolidayTimeOptions();
+                };
+            }
+
             window.populateHolidayClassOptions();
+            window.populateHolidayTimeOptions();
             window.switchMasterTab('libur');
         };
 
@@ -10919,7 +11129,6 @@
             }
             window.currentAttendanceState[studentId][scheduleId] = status;
             window.renderAttendanceTable();
-            // Simpan secara otomatis ke memori lokal & Firestore di latar belakang
             window.autoSaveAttendance();
             return true;
         };
@@ -10934,7 +11143,6 @@
             if (!selectedDate || !selectedClassId) return;
 
             const docKey = `${selectedDate}_${selectedClassId}`;
-            // Simpan ke cache lokal aplikasi
             window.appState.data.attendanceRecords[docKey] = JSON.parse(JSON.stringify(window.currentAttendanceState));
 
             try {
@@ -10949,32 +11157,6 @@
             } catch (err) {
                 console.warn("Auto-save attendance error/offline:", err);
             }
-        };
-
-        window.updateAttendanceSummary = () => {
-            let hadir = 0, sakit = 0, izin = 0, alpa = 0;
-            const classSelect = document.getElementById('attendance-class');
-            if (!classSelect) return;
-
-            const selectedClassId = classSelect.value;
-            const studentsInClass = (window.appState.data.students || []).filter(s => s.classId === selectedClassId);
-            const schedules = window.currentClassSchedules || [];
-
-            studentsInClass.forEach(s => {
-                const stMap = window.currentAttendanceState[s.id] || {};
-                schedules.forEach(sch => {
-                    const st = stMap[sch.id] || 'Alpa';
-                    if (st === 'Hadir') hadir++;
-                    else if (st === 'Sakit') sakit++;
-                    else if (st === 'Izin') izin++;
-                    else if (st === 'Alpa') alpa++;
-                });
-            });
-
-            if (document.getElementById('count-hadir')) document.getElementById('count-hadir').textContent = hadir;
-            if (document.getElementById('count-sakit')) document.getElementById('count-sakit').textContent = sakit;
-            if (document.getElementById('count-izin')) document.getElementById('count-izin').textContent = izin;
-            if (document.getElementById('count-alpa')) document.getElementById('count-alpa').textContent = alpa;
         };
 
         // ==========================================
@@ -15096,16 +15278,51 @@
                 payload.guardianName = document.getElementById('modal-guardian-name')?.value.trim() || '';
                 payload.guardianJob = document.getElementById('modal-guardian-job')?.value.trim() || '';
                 payload.guardianAddress = document.getElementById('modal-guardian-address')?.value.trim() || '';
+
+                // Jika siswa baru (bukan edit), pastikan JANGAN dimasukkan ke kelas manapun secara otomatis
+                if (!id) {
+                    payload.classId = null;
+                    payload.className = '';
+                    payload.status = 'Aktif';
+                }
             }
 
             try {
                 if (id) {
                     await updateDoc(doc(db, getColPath(colName), id), payload);
+                    // Perbarui state lokal secara instan
+                    const idx = (window.appState.data[colName] || []).findIndex(item => item.id === id);
+                    if (idx !== -1) {
+                        window.appState.data[colName][idx] = { ...window.appState.data[colName][idx], ...payload };
+                    }
                     UI.showToast('Data berhasil diperbarui');
                 } else {
-                    await addDoc(collection(db, getColPath(colName)), payload);
+                    const docRef = await addDoc(collection(db, getColPath(colName)), payload);
+                    // Cek apakah item sudah masuk via real-time onSnapshot untuk mencegah duplikasi instan
+                    if (!window.appState.data[colName]) window.appState.data[colName] = [];
+                    const alreadyExists = window.appState.data[colName].some(item => 
+                        item.id === docRef.id || 
+                        (item[idField] && payload[idField] && String(item[idField]).trim() === String(payload[idField]).trim())
+                    );
+                    if (!alreadyExists) {
+                        window.appState.data[colName].unshift({ id: docRef.id, ...payload });
+                    }
                     UI.showToast('Data berhasil ditambahkan');
                 }
+
+                // Bersihkan duplikasi data secara menyeluruh
+                window.deduplicateAllData();
+                window.saveAppStateDataToCache();
+
+                if (type === 'students') {
+                    // Setel filter rombel ke "Semua Siswa" agar siswa baru yang tanpa kelas langsung terlihat
+                    const filterClass = document.getElementById('filter-students-class');
+                    if (filterClass) filterClass.value = '';
+                    window.renderStudentsTable();
+                } else if (type === 'staff') {
+                    window.renderStaffTable();
+                }
+
                 closeModal();
             } catch (error) {
                 console.error("Save error:", error);
@@ -17502,47 +17719,6 @@
             window.updateAttendanceSummary();
         };
 
-        window.openManualAttendanceModal = () => {
-            const classSelect = document.getElementById('attendance-class');
-            const dateInput = document.getElementById('attendance-date');
-            const selectedClassId = classSelect ? classSelect.value : null;
-            const selectedDate = dateInput ? dateInput.value : '';
-
-            if (!selectedClassId) {
-                return UI.showToast("Pilih kelas terlebih dahulu", "error");
-            }
-
-            const currentRombel = (window.appState.data.classes || []).find(c => c.id === selectedClassId);
-            const className = currentRombel ? currentRombel.name : '-';
-            const schedules = window.currentClassSchedules || [];
-
-            if (schedules.length === 0) {
-                return UI.showToast("Tidak ada jadwal pelajaran yang cocok untuk Anda di rombel ini pada hari ini", "error");
-            }
-
-            const modal = document.getElementById('manual-attendance-modal');
-            const content = document.getElementById('manual-attendance-content');
-            if (!modal || !content) return;
-
-            // Update Header Info
-            const titleEl = document.getElementById('manual-modal-title');
-            const subtitleEl = document.getElementById('manual-modal-subtitle');
-            const periodSummaryEl = document.getElementById('manual-period-summary');
-
-            if (titleEl) titleEl.textContent = `Absen Manual: ${className}`;
-            if (subtitleEl) subtitleEl.textContent = `Tanggal: ${selectedDate} &bull; ${schedules.length} Jam Pelajaran (Exclude Istirahat)`;
-            if (periodSummaryEl) periodSummaryEl.textContent = `${schedules.length} Jam Pelajaran Terdaftar`;
-
-            window.renderManualAttendanceTable();
-
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                content.classList.remove('translate-y-full', 'md:scale-95');
-                content.classList.add('translate-y-0', 'md:scale-100');
-            }, 10);
-        };
-
         window.getAttendanceFullBadgeClass = (status) => {
             const s = String(status || '').toLowerCase();
             if (s.includes('libur') || s === 'lbr') return 'bg-purple-600 text-white border-purple-700 shadow-xs font-bold';
@@ -18295,244 +18471,6 @@
             window.renderGradesTable();
         };
 
-        window.renderGradesTable = () => {
-            const classId = document.getElementById('grades-class')?.value;
-            const thead = document.getElementById('grades-table-head');
-            const tbody = document.getElementById('table-grades');
-            const emptyEl = document.getElementById('empty-grades');
-
-            if (!thead || !tbody) return;
-
-            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
-            studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-
-            if (studentsInClass.length === 0) {
-                tbody.innerHTML = '';
-                if (emptyEl) {
-                    emptyEl.classList.remove('hidden');
-                    emptyEl.innerHTML = '<i class="fa-solid fa-users-slash text-4xl mb-2 text-gray-300 block"></i><span class="text-sm font-medium mt-2 block">Belum ada siswa di rombel ini.</span>';
-                }
-                return;
-            }
-
-            if (emptyEl) emptyEl.classList.add('hidden');
-
-            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
-            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
-            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
-            const isReadOnlyViewer = isSpecialWaliKelas || isSpecialWaka || isSpecialKepsek;
-
-            const cat = window.currentGradeCategory;
-
-            // Render khusus untuk Kategori Nilai Ekstrakurikuler (Hanya Predikat)
-            if (cat === 'ekskul') {
-                thead.innerHTML = `
-                    <tr class="bg-gray-50 text-gray-600 text-xs border-b border-gray-200">
-                        <th class="p-3 w-12 text-center font-semibold align-top">No</th>
-                        <th class="p-3 font-semibold min-w-[200px] align-top">Nama Siswa</th>
-                        <th class="p-3 text-center w-52 font-semibold border-l border-gray-200/80 align-top">Predikat</th>
-                    </tr>
-                `;
-
-                tbody.innerHTML = studentsInClass.map((st, idx) => {
-                    if (!window.currentGradesState[st.id]) window.currentGradesState[st.id] = {};
-                    const rec = window.currentGradesState[st.id];
-                    const predikat = rec.ekskul_predikat || 'Sangat Baik';
-
-                    return `
-                        <tr class="hover:bg-yellow-50/20 transition">
-                            <td class="p-3 text-center text-gray-400 font-mono">${idx + 1}</td>
-                            <td class="p-3">
-                                <div class="font-bold text-gray-800 text-xs">${st.name}</div>
-                                <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
-                            </td>
-                            <td class="p-2 text-center border-l border-gray-100">
-                                <select onchange="window.setEkskulGrade('${st.id}', 'predikat', this.value)" ${isReadOnlyViewer ? 'disabled title="Mode Pantau: Hanya dapat diubah oleh Guru Pembina"' : ''} class="w-full max-w-[180px] h-8 px-2 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-yellow-500 cursor-pointer mx-auto ${isReadOnlyViewer ? 'opacity-60 cursor-not-allowed bg-gray-100' : ''}">
-                                    <option value="Sangat Baik" ${predikat === 'Sangat Baik' ? 'selected' : ''}>Sangat Baik</option>
-                                    <option value="Baik" ${predikat === 'Baik' ? 'selected' : ''}>Baik</option>
-                                    <option value="Cukup" ${predikat === 'Cukup' ? 'selected' : ''}>Cukup</option>
-                                    <option value="Kurang" ${predikat === 'Kurang' ? 'selected' : ''}>Kurang</option>
-                                </select>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-                return;
-            }
-
-            // Jika kategori Tugas, Lisan, UH, atau Praktek dipilih, tampilkan 8 kolom
-            let activeCats = [];
-            const multiColumnConfigs = {
-                tugas: { prefix: 'tugas', labelPrefix: 'Tugas' },
-                lisan: { prefix: 'lisan', labelPrefix: 'Lisan' },
-                uh: { prefix: 'uh', labelPrefix: 'UH' },
-                praktek: { prefix: 'praktek', labelPrefix: 'Praktek' }
-            };
-
-            if (multiColumnConfigs[cat]) {
-                const conf = multiColumnConfigs[cat];
-                activeCats = [
-                    { id: `${conf.prefix}1`, label: `${conf.labelPrefix} 1` },
-                    { id: `${conf.prefix}2`, label: `${conf.labelPrefix} 2` },
-                    { id: `${conf.prefix}3`, label: `${conf.labelPrefix} 3` },
-                    { id: `${conf.prefix}4`, label: `${conf.labelPrefix} 4` },
-                    { id: `${conf.prefix}5`, label: `${conf.labelPrefix} 5` },
-                    { id: `${conf.prefix}6`, label: `${conf.labelPrefix} 6` },
-                    { id: `${conf.prefix}7`, label: `${conf.labelPrefix} 7` },
-                    { id: `${conf.prefix}8`, label: `${conf.labelPrefix} 8` },
-                    { id: `${conf.prefix}_avg`, label: 'Rata-rata', isReadOnly: true }
-                ];
-            } else {
-                const allCats = [
-                    { id: 'tugas', label: 'Tugas' },
-                    { id: 'lisan', label: 'Lisan' },
-                    { id: 'uh', label: 'UH' },
-                    { id: 'uas', label: 'UAS' },
-                    { id: 'praktek', label: 'Praktek' },
-                    { id: 'pkl', label: 'PKL' }
-                ];
-                activeCats = (cat === 'all' || !cat) ? allCats : allCats.filter(c => c.id === cat);
-            }
-
-            const state = window.currentGradesState || {};
-
-            // Render thead dengan tombol Lingkup Materi & TP di setiap kolom nilai
-            thead.innerHTML = `
-                <tr class="bg-gray-50 text-gray-600 text-xs border-b border-gray-200">
-                    <th class="p-3 w-10 text-center font-semibold align-top">No</th>
-                    <th class="p-3 font-semibold min-w-[150px] align-top">Nama Siswa</th>
-                    ${activeCats.map(c => {
-                        if (c.isReadOnly) {
-                            return `
-                                <th class="p-2.5 text-center w-20 font-semibold align-top bg-yellow-50/50">
-                                    <div class="font-bold text-gray-700">${c.label}</div>
-                                    <div class="text-[9px] text-gray-400 font-normal mt-1">Otomatis</div>
-                                </th>
-                            `;
-                        }
-                        const keyPrefix = `_lingkup_${c.id}`;
-                        const isSet = Boolean(state[keyPrefix + '_materi'] && state[keyPrefix + '_tp']);
-                        const btnColor = isSet 
-                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200' 
-                            : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-300 animate-pulse';
-                        const iconStatus = isSet 
-                            ? '<i class="fa-solid fa-circle-check text-[10px] text-emerald-600"></i>' 
-                            : '<i class="fa-solid fa-circle-exclamation text-[10px] text-amber-600"></i>';
-
-                        return `
-                            <th class="p-2 text-center ${multiColumnConfigs[cat] ? 'w-24' : 'w-28'} font-semibold align-top border-l border-gray-200/80">
-                                <div class="font-bold text-gray-800 text-xs mb-1.5">${c.label}</div>
-                                <button type="button" onclick="window.openModalLingkupMateri('${c.id}', '${c.label}')" class="inline-flex items-center justify-center gap-1 px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition active:scale-95 cursor-pointer shadow-2xs ${btnColor}" title="${isSet ? 'Lingkup Materi & TP sudah diisi (Klik untuk lihat/edit)' : 'Wajib diisi sebelum input nilai kolom ini'}">
-                                    ${iconStatus}
-                                    <span>TP</span>
-                                </button>
-                            </th>
-                        `;
-                    }).join('')}
-                </tr>
-            `;
-
-            tbody.innerHTML = studentsInClass.map((st, idx) => {
-                if (!window.currentGradesState[st.id]) window.currentGradesState[st.id] = {};
-                const rec = window.currentGradesState[st.id];
-
-                // Hitung rata-rata jika dalam mode kategori multi-kolom (tugas, lisan, uh, praktek)
-                let avgVal = '-';
-                if (multiColumnConfigs[cat]) {
-                    const prefix = multiColumnConfigs[cat].prefix;
-                    const vals = [1,2,3,4,5,6,7,8].map(n => rec[`${prefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
-                    if (vals.length > 0) {
-                        avgVal = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-                        rec[prefix] = avgVal;
-                    } else if (rec[prefix] !== undefined && rec[prefix] !== '') {
-                        avgVal = rec[prefix];
-                    }
-                }
-
-                const inputs = activeCats.map(c => {
-                    if (c.isReadOnly) {
-                        return `
-                            <td class="p-2 text-center border-l border-gray-100 bg-yellow-50/40">
-                                <span class="font-mono font-bold text-xs text-yellow-700">${avgVal}</span>
-                            </td>
-                        `;
-                    }
-                    const keyPrefix = `_lingkup_${c.id}`;
-                    const isColConfigured = Boolean(state[keyPrefix + '_materi'] && state[keyPrefix + '_tp']);
-                    const val = rec[c.id] !== undefined ? rec[c.id] : '';
-                    
-                    if (!isColConfigured && !isReadOnlyViewer) {
-                        return `
-                            <td class="p-2 text-center border-l border-gray-100 bg-amber-50/20">
-                                <button type="button" onclick="window.openModalLingkupMateri('${c.id}', '${c.label}')" class="w-16 h-8 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-dashed border-amber-300 rounded-lg hover:bg-amber-100 transition flex items-center justify-center gap-1 mx-auto cursor-pointer" title="Isi Lingkup & TP kolom ${c.label} terlebih dahulu">
-                                    <i class="fa-solid fa-lock text-[10px]"></i> Isi TP
-                                </button>
-                            </td>
-                        `;
-                    }
-
-                    return `
-                        <td class="p-2 text-center border-l border-gray-100">
-                            <input type="number" min="0" max="100" value="${val}" ${isReadOnlyViewer ? 'readonly disabled title="Mode Pantau: Hanya dapat diubah oleh Guru Pengajar"' : ''} onchange="window.setGrade('${st.id}', '${c.id}', this.value)" class="w-16 h-8 text-center text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition ${isReadOnlyViewer ? 'opacity-65 cursor-not-allowed bg-gray-100' : ''}">
-                        </td>
-                    `;
-                }).join('');
-
-                return `
-                    <tr class="hover:bg-yellow-50/20 transition">
-                        <td class="p-3 text-center text-gray-400 font-mono">${idx + 1}</td>
-                        <td class="p-3">
-                            <div class="font-bold text-gray-800 text-xs">${st.name}</div>
-                            <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
-                        </td>
-                        ${inputs}
-                    </tr>
-                `;
-            }).join('');
-        };
-
-        window.setGrade = (studentId, cat, val) => {
-            const classId = document.getElementById('grades-class').value;
-            const mapelId = document.getElementById('grades-mapel').value;
-
-            // Validasi apakah lingkup materi & tujuan pembelajaran kolom ini sudah diisi
-            const keyPrefix = `_lingkup_${cat}`;
-            const state = window.currentGradesState || {};
-            if (!state[keyPrefix + '_materi'] || !state[keyPrefix + '_tp']) {
-                UI.showToast(`Harap masukkan Lingkup Materi & Tujuan Pembelajaran untuk kolom ini terlebih dahulu!`, 'error');
-                window.openModalLingkupMateri(cat, cat);
-                return;
-            }
-
-            if (!window.currentGradesState[studentId]) window.currentGradesState[studentId] = {};
-            window.currentGradesState[studentId][cat] = val;
-
-            // Jika menginput kolom bernomor 1-8 (tugas, lisan, uh, praktek), otomatis sinkronkan nilai rata-rata induk
-            const matchedPrefix = ['tugas', 'lisan', 'uh', 'praktek'].find(p => cat.startsWith(p) && cat !== p);
-            if (matchedPrefix) {
-                const rec = window.currentGradesState[studentId];
-                const vals = [1,2,3,4,5,6,7,8].map(n => rec[`${matchedPrefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
-                if (vals.length > 0) {
-                    rec[matchedPrefix] = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-                } else {
-                    rec[matchedPrefix] = '';
-                }
-                window.renderGradesTable();
-            }
-
-            window.autoSaveGrades();
-        };
-
-        window.setEkskulGrade = (studentId, field, val) => {
-            if (!window.currentGradesState[studentId]) window.currentGradesState[studentId] = {};
-            if (field === 'predikat') {
-                window.currentGradesState[studentId].ekskul_predikat = val;
-            } else if (field === 'desc') {
-                window.currentGradesState[studentId].ekskul_desc = val;
-            }
-            window.autoSaveGrades();
-        };
-
         window.autoSaveGrades = async () => {
             const classId = document.getElementById('grades-class')?.value;
             const mapelId = document.getElementById('grades-mapel')?.value;
@@ -18684,6 +18622,7 @@
                 ? `<option value="">-- Pilih Mapel --</option>` + mapels.map(m => `<option value="${m.id}">${m.name}</option>`).join('')
                 : `<option value="">-- Tidak ada mapel di rombel ini --</option>`;
         };
+
         window.openGradeInput = (cat, title) => {
             window.currentGradeCategory = cat;
             const step1 = document.getElementById('grades-step-1');
@@ -19415,96 +19354,6 @@
                                 <div class="flex gap-1.5">
                                     <button onclick="window.generateRaporPDF('${st.id}', 'ganjil', 'view')" class="flex-1 bg-white hover:bg-orange-50 text-orange-600 py-1.5 rounded text-[11px] font-semibold transition border border-orange-200 shadow-sm active:scale-95"><i class="fa-regular fa-eye"></i> Lihat</button>
                                     <button onclick="window.generateRaporPDF('${st.id}', 'ganjil', 'download')" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white py-1.5 rounded text-[11px] font-semibold transition shadow-sm active:scale-95"><i class="fa-solid fa-download"></i> Unduh</button>
-                                </div>
-                            </div>
-                            <div class="flex flex-col gap-1.5 border border-emerald-100 bg-emerald-50/30 p-2.5 rounded-xl">
-                                <span class="text-[10px] text-center font-bold text-emerald-700 uppercase">Genap</span>
-                                <div class="flex gap-1.5">
-                                    <button onclick="window.generateRaporPDF('${st.id}', 'genap', 'view')" class="flex-1 bg-white hover:bg-emerald-50 text-emerald-600 py-1.5 rounded text-[11px] font-semibold transition border border-emerald-200 shadow-sm active:scale-95"><i class="fa-regular fa-eye"></i> Lihat</button>
-                                    <button onclick="window.generateRaporPDF('${st.id}', 'genap', 'download')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded text-[11px] font-semibold transition shadow-sm active:scale-95"><i class="fa-solid fa-download"></i> Unduh</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-        };
-
-        window.renderRaporTable = () => {
-            const classId = document.getElementById('rapor-class')?.value;
-            const tbody = document.getElementById('table-rapor');
-            const mobileList = document.getElementById('list-rapor-mobile');
-            const emptyState = document.getElementById('empty-rapor');
-
-            if (!tbody || !mobileList || !emptyState) return;
-
-            tbody.innerHTML = '';
-            mobileList.innerHTML = '';
-
-            if (!classId) {
-                emptyState.classList.remove('hidden');
-                tbody.parentElement.classList.add('hidden');
-                return;
-            }
-
-            const students = (window.appState.data.students || []).filter(s => s.classId === classId);
-
-            if (students.length === 0) {
-                emptyState.classList.remove('hidden');
-                emptyState.innerHTML = '<i class="fa-solid fa-users-slash text-4xl mb-2 text-gray-300 block"></i><span class="text-sm font-medium mt-2 block">Belum ada siswa di rombel ini.</span>';
-                tbody.parentElement.classList.add('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            tbody.parentElement.classList.remove('hidden');
-
-            students.forEach((st, idx) => {
-                const avatarUrl = st.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(st.name)}&background=random`;
-                // Desktop
-                tbody.innerHTML += `
-                    <tr class="hover:bg-gray-50 transition">
-                        <td class="p-4 text-center text-gray-400 font-mono">${idx + 1}</td>
-                        <td class="p-4 flex items-center gap-3">
-                            <img src="${avatarUrl}" class="w-8 h-8 rounded-full object-cover shadow-sm border border-gray-200 shrink-0">
-                            <div>
-                                <div class="font-bold text-gray-800 text-sm">${st.name}</div>
-                                <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
-                            </div>
-                        </td>
-                        <td class="p-4 text-center">
-                            <div class="flex items-center justify-center gap-2">
-                                <button onclick="window.generateRaporPDF('${st.id}', 'ganjil', 'view')" class="bg-white hover:bg-blue-50 text-blue-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-blue-200 shadow-sm active:scale-95"><i class="fa-regular fa-eye"></i> Lihat</button>
-                                <button onclick="window.generateRaporPDF('${st.id}', 'ganjil', 'download')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-blue-200/50 active:scale-95"><i class="fa-solid fa-download"></i> Unduh</button>
-                            </div>
-                        </td>
-                        <td class="p-4 text-center">
-                            <div class="flex items-center justify-center gap-2">
-                                <button onclick="window.generateRaporPDF('${st.id}', 'genap', 'view')" class="bg-white hover:bg-emerald-50 text-emerald-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-emerald-200 shadow-sm active:scale-95"><i class="fa-regular fa-eye"></i> Lihat</button>
-                                <button onclick="window.generateRaporPDF('${st.id}', 'genap', 'download')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-emerald-200/50 active:scale-95"><i class="fa-solid fa-download"></i> Unduh</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-
-                // Mobile
-                mobileList.innerHTML += `
-                    <div class="bg-white p-4 flex flex-col gap-3">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-8 h-8 rounded-md bg-gray-100 text-gray-600 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-gray-800 text-sm truncate">${st.name}</div>
-                                    <div class="text-[10px] text-gray-400 font-mono truncate mt-0.5">NISN: ${st.nisn || '-'}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 mt-1">
-                            <div class="flex flex-col gap-1.5 border border-blue-100 bg-blue-50/30 p-2.5 rounded-xl">
-                                <span class="text-[10px] text-center font-bold text-blue-700 uppercase">Ganjil</span>
-                                <div class="flex gap-1.5">
-                                    <button onclick="window.generateRaporPDF('${st.id}', 'ganjil', 'view')" class="flex-1 bg-white hover:bg-blue-50 text-blue-600 py-1.5 rounded text-[11px] font-semibold transition border border-blue-200 shadow-sm active:scale-95"><i class="fa-regular fa-eye"></i> Lihat</button>
-                                    <button onclick="window.generateRaporPDF('${st.id}', 'ganjil', 'download')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-1.5 rounded text-[11px] font-semibold transition shadow-sm active:scale-95"><i class="fa-solid fa-download"></i> Unduh</button>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1.5 border border-emerald-100 bg-emerald-50/30 p-2.5 rounded-xl">
