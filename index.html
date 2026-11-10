@@ -3264,7 +3264,7 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <form id="announcement-form" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+            <form id="announcement-form" onsubmit="window.saveAnnouncement(event); return false;" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
                 <input type="hidden" id="announcement-modal-id">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Judul Pengumuman</label>
@@ -4204,6 +4204,21 @@
                     if (!uniqueMap.has(key)) uniqueMap.set(key, item);
                 });
                 data.holidays = Array.from(uniqueMap.values());
+            }
+
+            // 8. Deduplikasi Pengumuman (Kunci: ID dokumen Firestore atau judul + tanggal)
+            if (Array.isArray(data.announcements) && data.announcements.length > 0) {
+                const uniqueMap = new Map();
+                data.announcements.forEach(item => {
+                    if (!item) return;
+                    const idKey = item.id ? String(item.id).trim() : '';
+                    const titleKey = item.title ? String(item.title).trim().toLowerCase() : '';
+                    const key = idKey || (titleKey ? `title_${titleKey}` : `ann_${Math.random()}`);
+                    if (!uniqueMap.has(key)) {
+                        uniqueMap.set(key, item);
+                    }
+                });
+                data.announcements = Array.from(uniqueMap.values());
             }
         };
 
@@ -5890,6 +5905,7 @@
 
             const unsubAnnouncements = onSnapshot(collection(db, getColPath('announcements')), (snapshot) => {
                 window.appState.data.announcements = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.deduplicateAllData();
                 if (document.getElementById('list-announcements')) window.renderAnnouncements();
                 window.saveAppStateDataToCache();
             }, (error) => console.warn("Snapshot error (Pengumuman):", error));
@@ -14937,6 +14953,168 @@
                 content.classList.remove('translate-y-full', 'md:scale-95');
                 content.classList.add('translate-y-0', 'md:scale-100');
             }, 10);
+        };
+
+        window.closeModalAnnouncement = () => {
+            const modal = document.getElementById('announcement-modal');
+            const content = document.getElementById('announcement-modal-content');
+            if (!modal) return;
+            modal.classList.add('opacity-0');
+            if (content) {
+                content.classList.remove('translate-y-0', 'md:scale-100');
+                content.classList.add('translate-y-full', 'md:scale-95');
+            }
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
+
+        // File listener untuk gambar poster pengumuman
+        document.getElementById('announcement-image-input')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.match('image.*')) {
+                UI.showToast('Harap pilih file gambar poster yang valid', 'error');
+                this.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800;
+                    const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
+                    canvas.width = img.width * scaleSize;
+                    canvas.height = img.height * scaleSize;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+
+                    document.getElementById('announcement-image-base64').value = dataUrl;
+                    const previewImg = document.getElementById('announcement-image-preview');
+                    if (previewImg) previewImg.src = dataUrl;
+                    document.getElementById('announcement-image-preview-container')?.classList.remove('hidden');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // File listener untuk dokumen lampiran pengumuman
+        document.getElementById('announcement-doc-input')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                UI.showToast('Ukuran dokumen lampiran maksimal 2MB', 'error');
+                this.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('announcement-doc-base64').value = event.target.result;
+                document.getElementById('announcement-doc-name').value = file.name;
+                const nameEl = document.getElementById('announcement-file-preview-name');
+                if (nameEl) nameEl.textContent = file.name;
+                document.getElementById('announcement-file-preview-container')?.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Simpan atau Perbarui Pengumuman
+        window.saveAnnouncement = async (e) => {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            if (!auth.currentUser) {
+                return UI.showToast("Sesi autentikasi belum siap, silakan coba sesaat lagi", "error");
+            }
+
+            const id = document.getElementById('announcement-modal-id')?.value;
+            const title = document.getElementById('announcement-title')?.value.trim();
+            const content = document.getElementById('announcement-content')?.value.trim();
+
+            if (!title || !content) {
+                return UI.showToast("Judul dan isi pengumuman wajib diisi", "error");
+            }
+
+            const imageBase64 = document.getElementById('announcement-image-base64')?.value || '';
+            const docBase64 = document.getElementById('announcement-doc-base64')?.value || '';
+            const docName = document.getElementById('announcement-doc-name')?.value || '';
+            const linkType = document.getElementById('announcement-link-type')?.value || 'none';
+            const linkUrl = document.getElementById('announcement-link-url')?.value.trim() || '';
+            const linkTitle = document.getElementById('announcement-link-title')?.value.trim() || '';
+            const form = document.getElementById('announcement-form');
+            const linkPlatform = form ? (form.dataset.linkPlatform || '') : '';
+
+            const currentUser = window.appState.currentUser || {};
+            const authorName = currentUser.name || (window.appState.role === 'admin' ? 'Administrator' : 'Staf');
+
+            const formBtn = form ? form.querySelector('button[type="submit"]') : null;
+            const origText = formBtn ? formBtn.innerHTML : '';
+            if (formBtn) {
+                formBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...';
+                formBtn.disabled = true;
+            }
+
+            const payload = {
+                title: title,
+                content: content,
+                image: imageBase64,
+                fileData: docBase64,
+                fileName: docName,
+                linkType: linkType,
+                linkUrl: linkUrl,
+                linkTitle: linkTitle,
+                linkPlatform: linkPlatform,
+                authorName: authorName,
+                authorId: currentUser.id || 'admin',
+                updatedAt: Date.now()
+            };
+
+            try {
+                if (id) {
+                    await updateDoc(doc(db, getColPath('announcements'), id), payload);
+                    // Perbarui di state lokal
+                    const idx = (window.appState.data.announcements || []).findIndex(a => a.id === id);
+                    if (idx !== -1) {
+                        window.appState.data.announcements[idx] = { ...window.appState.data.announcements[idx], ...payload };
+                    }
+                    UI.showToast("Pengumuman berhasil diperbarui");
+                } else {
+                    payload.createdAt = Date.now();
+                    const docRef = await addDoc(collection(db, getColPath('announcements')), payload);
+                    if (!window.appState.data.announcements) window.appState.data.announcements = [];
+                    // Cek apakah item sudah masuk via real-time onSnapshot untuk mencegah duplikasi instan
+                    const alreadyExists = window.appState.data.announcements.some(a => 
+                        a.id === docRef.id || 
+                        (a.title && payload.title && String(a.title).trim().toLowerCase() === String(payload.title).trim().toLowerCase() && Math.abs((a.createdAt || 0) - payload.createdAt) < 5000)
+                    );
+                    if (!alreadyExists) {
+                        window.appState.data.announcements.unshift({ id: docRef.id, ...payload });
+                    }
+                    UI.showToast("Pengumuman berhasil diterbitkan");
+                }
+
+                window.deduplicateAllData();
+                window.saveAppStateDataToCache();
+                window.renderAnnouncements();
+                window.closeModalAnnouncement();
+            } catch (err) {
+                console.error("Save announcement error:", err);
+                UI.showToast("Gagal menyimpan pengumuman", "error");
+            } finally {
+                if (formBtn) {
+                    formBtn.innerHTML = origText;
+                    formBtn.disabled = false;
+                }
+            }
         };
 
         // ==========================================
