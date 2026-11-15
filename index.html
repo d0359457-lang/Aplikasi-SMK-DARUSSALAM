@@ -5913,13 +5913,15 @@
                             } else {
                                 scheduleListHtml = '<div class="space-y-2.5">';
                                 myTodaySchedules.forEach(sch => {
+                                    const schHol = window.checkIsDateHoliday(todayStr, me.classId, sch);
                                     let catBadge = '';
-                                    if (sch.category === 'kegiatan') catBadge = '<span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-bold border border-purple-200">Kegiatan</span>';
+                                    if (schHol.isHoliday) catBadge = `<span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-bold border border-purple-200">Libur: ${schHol.reason}</span>`;
+                                    else if (sch.category === 'kegiatan') catBadge = '<span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-bold border border-purple-200">Kegiatan</span>';
                                     else if (sch.category === 'ekskul') catBadge = '<span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded text-[10px] font-bold border border-amber-200">Ekskul</span>';
                                     else catBadge = '<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold border border-blue-200">Mapel</span>';
 
                                     scheduleListHtml += `
-                                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 gap-3 hover:shadow-sm transition">
+                                        <div class="flex items-center justify-between p-3 rounded-xl ${schHol.isHoliday ? 'bg-purple-50/60 border-purple-100' : 'bg-slate-50 border-slate-100'} border gap-3 hover:shadow-sm transition">
                                             <div class="min-w-0 flex-1">
                                                 <div class="text-sm font-bold text-gray-800 truncate flex items-center gap-2">
                                                     ${catBadge} <span>${sch.activityName || sch.mapelName || '-'}</span>
@@ -5945,18 +5947,20 @@
 
                                 attendanceListHtml = '<div class="space-y-2.5">';
                                 myTodaySchedules.forEach((sch, idx) => {
-                                    let status = stRecords[sch.id] || 'Belum Absen';
+                                    const schHol = window.checkIsDateHoliday(todayStr, me.classId, sch);
+                                    let status = schHol.isHoliday ? 'Libur' : (stRecords[sch.id] || 'Belum Absen');
                                     let badgeClass = 'bg-gray-100 text-gray-500 border border-gray-200 font-medium'; 
                                     let statusText = status;
                                     
-                                    if (status === 'Hadir' || status === 'H') { badgeClass = 'bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold'; statusText = 'Hadir'; }
+                                    if (status === 'Libur' || status === 'LBR') { badgeClass = 'bg-purple-100 text-purple-700 border border-purple-200 font-bold'; statusText = 'Libur'; }
+                                    else if (status === 'Hadir' || status === 'H') { badgeClass = 'bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold'; statusText = 'Hadir'; }
                                     else if (status === 'Sakit' || status === 'S') { badgeClass = 'bg-blue-100 text-blue-700 border border-blue-200 font-bold'; statusText = 'Sakit'; }
                                     else if (status === 'Izin' || status === 'I') { badgeClass = 'bg-amber-100 text-amber-700 border border-amber-200 font-bold'; statusText = 'Izin'; }
                                     else if (status === 'Alpa' || status === 'A') { badgeClass = 'bg-red-100 text-red-700 border border-red-200 font-bold'; statusText = 'Alpa'; }
                                     else if (status === 'Belum Absen' || status === 'BA') { badgeClass = 'bg-gray-100 text-gray-500 border border-gray-200 font-medium'; statusText = 'Belum Absen'; }
 
                                     attendanceListHtml += `
-                                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 gap-3 hover:shadow-sm transition">
+                                        <div class="flex items-center justify-between p-3 rounded-xl ${schHol.isHoliday ? 'bg-purple-50/60 border-purple-100' : 'bg-slate-50 border-slate-100'} border gap-3 hover:shadow-sm transition">
                                             <div class="min-w-0 flex-1">
                                                 <div class="text-[11px] font-bold text-gray-800 truncate">Jam ${idx + 1}: ${sch.activityName || sch.mapelName || '-'}</div>
                                                 <div class="text-[9px] text-gray-500 font-mono mt-0.5">${sch.time}</div>
@@ -6236,10 +6240,11 @@
                             } else {
                                 scheduleListHtml = selfieBannerHtml + '<div class="space-y-2.5">';
                                 mySchedules.forEach(sch => {
-                                    const isActiveNow = window.isScheduleActiveAtTime(sch, new Date());
+                                    const isSlotHoliday = window.isCustomHoliday(todayStr, sch.classId, sch);
+                                    const isActiveNow = !isSlotHoliday && window.isScheduleActiveAtTime(sch, new Date());
                                     let status = stRecords[sch.id] || 'Belum Absen';
 
-                                    if (window.isCustomHoliday(todayStr, sch.classId)) {
+                                    if (isSlotHoliday) {
                                         status = 'Libur';
                                     }
 
@@ -6353,14 +6358,16 @@
                             } else {
                                 todayScheduleHtml = '<div class="space-y-2.5">';
                                 myTodaySchedules.forEach(sch => {
+                                    const schHol = window.checkIsDateHoliday(todayStr, sch.classId, sch);
                                     let catBadge = '';
-                                    if (sch.category === 'istirahat') catBadge = '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[10px] font-bold border border-emerald-200">Istirahat</span>';
+                                    if (schHol.isHoliday) catBadge = `<span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-bold border border-purple-200">Libur: ${schHol.reason}</span>`;
+                                    else if (sch.category === 'istirahat') catBadge = '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[10px] font-bold border border-emerald-200">Istirahat</span>';
                                     else if (sch.category === 'kegiatan') catBadge = '<span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-bold border border-purple-200">Kegiatan</span>';
                                     else if (sch.category === 'ekskul') catBadge = '<span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded text-[10px] font-bold border border-amber-200">Ekskul</span>';
                                     else catBadge = '<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold border border-blue-200">Mapel</span>';
 
                                     todayScheduleHtml += `
-                                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 gap-3 hover:shadow-sm transition">
+                                        <div class="flex items-center justify-between p-3 rounded-xl ${schHol.isHoliday ? 'bg-purple-50/60 border-purple-100' : 'bg-slate-50 border-slate-100'} border gap-3 hover:shadow-sm transition">
                                             <div class="min-w-0 flex-1">
                                                 <div class="text-sm font-bold text-gray-800 truncate flex items-center gap-2">
                                                     ${catBadge} <span>${sch.activityName || sch.mapelName || '-'}</span>
@@ -7085,18 +7092,25 @@
         };
 
         window.isScheduleActiveRealtime = (sch, selectedDateStr = '') => {
+            if (!sch) return false;
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const date = String(now.getDate()).padStart(2, '0');
+            const localTodayStr = `${year}-${month}-${date}`;
+            const targetDate = selectedDateStr || localTodayStr;
+
+            // Jika jam pelajaran pada jadwal ini sedang diliburkan di Master Libur, kunci slot
+            if (window.isCustomHoliday(targetDate, sch.classId, sch)) {
+                return false;
+            }
+
             if (window.appState.role !== 'staff') return true; // Admin bebas menginput kapan saja
             
             // Cek apakah guru yang login memiliki izin fleksibel (Master Guru aktif)
             if (window.hasFlexibleStaffPermission()) {
                 return true;
             }
-
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const date = String(now.getDate()).padStart(2, '0');
-            const localTodayStr = `${year}-${month}-${date}`;
 
             // Jika tanggal yang dipilih bukan hari ini, staf tidak dapat menginput/mengubah
             if (selectedDateStr && selectedDateStr !== localTodayStr) {
@@ -7381,37 +7395,76 @@
         };
 
         // Helper universal untuk mengecek apakah jam/sesi jadwal cocok dengan entri libur
-        window.isScheduleTimeMatchingHoliday = (h, scheduleIdOrTime) => {
-            if (!h) return false;
-            // Jika libur berlaku untuk semua jam sepanjang hari
-            if (!h.scheduleIds || h.scheduleIds.length === 0 || h.scheduleIds.includes('all')) {
-                return true;
+        window.normalizeHolidayTimeRange = (raw) => {
+            if (!raw) return '';
+            const matches = [...String(raw).replace(/\./g, ':').matchAll(/(\d{1,2})\s*:\s*(\d{1,2})/g)];
+            if (matches.length >= 2) {
+                const sh = String(parseInt(matches[0][1], 10)).padStart(2, '0');
+                const sm = String(parseInt(matches[0][2], 10)).padStart(2, '0');
+                const eh = String(parseInt(matches[1][1], 10)).padStart(2, '0');
+                const em = String(parseInt(matches[1][2], 10)).padStart(2, '0');
+                return `${sh}:${sm}-${eh}:${em}`;
             }
-            if (!scheduleIdOrTime) return true;
+            if (matches.length === 1) {
+                const sh = String(parseInt(matches[0][1], 10)).padStart(2, '0');
+                const sm = String(parseInt(matches[0][2], 10)).padStart(2, '0');
+                return `${sh}:${sm}`;
+            }
+            return String(raw).replace(/\s+/g, '').toLowerCase();
+        };
 
-            const cleanTime = (t) => String(t || '').replace(/\s+/g, '').replace(/[–—]/g, '-').toLowerCase().trim();
-            const rawTarget = String(scheduleIdOrTime).trim();
-            const normTarget = cleanTime(scheduleIdOrTime);
+        window.isHolidayFullDay = (h) => {
+            if (!h) return false;
+            const hasSpecIds = Array.isArray(h.scheduleIds) && h.scheduleIds.length > 0 && !h.scheduleIds.includes('all');
+            const hasSpecLabels = Array.isArray(h.timeLabels) && h.timeLabels.length > 0 && !h.timeLabels.some(l => String(l).toLowerCase().includes('semua'));
+            return !hasSpecIds && !hasSpecLabels;
+        };
 
-            // Periksa langsung ke scheduleIds
-            if (Array.isArray(h.scheduleIds)) {
-                if (h.scheduleIds.includes(rawTarget) || h.scheduleIds.some(sid => cleanTime(sid) === normTarget)) {
-                    return true;
+        window.isScheduleTimeMatchingHoliday = (h, scheduleOrIdOrTime) => {
+            if (!h) return false;
+            if (window.isHolidayFullDay(h)) return true;
+            if (!scheduleOrIdOrTime) return false;
+
+            let schObj = null;
+            if (typeof scheduleOrIdOrTime === 'object') {
+                schObj = scheduleOrIdOrTime;
+            } else {
+                const rawId = String(scheduleOrIdOrTime).trim();
+                schObj = (window.appState.data.schedules || []).find(s => s.id === rawId);
+            }
+
+            const schId = schObj?.id ? String(schObj.id).trim() : (typeof scheduleOrIdOrTime === 'string' ? scheduleOrIdOrTime.trim() : '');
+            const schTimeRaw = schObj ? (schObj.time || (schObj.startTime && schObj.endTime ? `${schObj.startTime} - ${schObj.endTime}` : '')) : (typeof scheduleOrIdOrTime === 'string' ? scheduleOrIdOrTime : '');
+            const normSchTime = window.normalizeHolidayTimeRange(schTimeRaw);
+
+            // 1. Cocokkan ID jadwal langsung
+            if (schId && Array.isArray(h.scheduleIds)) {
+                for (const sid of h.scheduleIds) {
+                    if (String(sid).trim() === schId) return true;
                 }
             }
 
-            // Periksa ke timeLabels
-            if (Array.isArray(h.timeLabels)) {
-                if (h.timeLabels.some(tl => cleanTime(tl) === normTarget || normTarget.includes(cleanTime(tl)) || cleanTime(tl).includes(normTarget))) {
-                    return true;
+            // 2. Cocokkan rentang waktu ternormalisasi (HH:MM-HH:MM) secara presisi agar tidak mengenai jam lain
+            if (normSchTime && normSchTime.includes(':')) {
+                if (Array.isArray(h.timeLabels)) {
+                    for (const tl of h.timeLabels) {
+                        const normTl = window.normalizeHolidayTimeRange(tl);
+                        if (normTl && normTl === normSchTime) return true;
+                    }
+                }
+                if (Array.isArray(h.scheduleIds)) {
+                    for (const sid of h.scheduleIds) {
+                        const normSid = window.normalizeHolidayTimeRange(sid);
+                        if (normSid && normSid.includes(':') && normSid === normSchTime) return true;
+                    }
                 }
             }
 
             return false;
         };
 
-        // Helper untuk memeriksa apakah tanggal tertentu diliburkan oleh Admin
-        window.isCustomHoliday = (dateStr, targetClassId = null, scheduleIdOrTime = null) => {
+        // Helper untuk memeriksa apakah tanggal (dan opsional kelas / jam jadwal tertentu) diliburkan oleh Admin
+        window.isCustomHoliday = (dateStr, targetClassId = null, scheduleOrIdOrTime = null) => {
             if (!dateStr) return false;
             const holidays = window.appState.data.holidays || [];
             return holidays.some(h => {
@@ -7419,27 +7472,30 @@
                 if (!inRange) return false;
 
                 const isAllClasses = !h.classIds || h.classIds.length === 0 || h.classIds.includes('all');
+                const isAllTimes = window.isHolidayFullDay(h);
 
-                // Jika pengecekan dilakukan tanpa targetClassId (misal pengecekan global),
-                // HANYA anggap libur bila libur tersebut memang untuk SEMUA KELAS dan SEMUA JAM.
-                if (!targetClassId) {
-                    const isAllTimes = !h.scheduleIds || h.scheduleIds.length === 0 || h.scheduleIds.includes('all');
+                // Pengecekan libur umum sehari penuh
+                if (!targetClassId && !scheduleOrIdOrTime) {
                     return isAllClasses && isAllTimes;
                 }
 
-                const matchesClass = window.isClassMatchingHoliday(h, targetClassId);
-                if (!matchesClass) return false;
-
-                if (scheduleIdOrTime) {
-                    return window.isScheduleTimeMatchingHoliday(h, scheduleIdOrTime);
+                if (targetClassId) {
+                    const matchesClass = window.isClassMatchingHoliday(h, targetClassId);
+                    if (!matchesClass) return false;
                 }
 
-                return true;
+                // Jika mengecek slot jam/jadwal spesifik, cocokkan hanya dengan jam yang dipilih
+                if (scheduleOrIdOrTime) {
+                    return window.isScheduleTimeMatchingHoliday(h, scheduleOrIdOrTime);
+                }
+
+                // Jika tidak menyertakan parameter jam (mengecek apakah satu hari penuh libur), hanya true bila "Semua Jam"
+                return isAllTimes;
             });
         };
 
-        // Helper terpadu: Cek apakah suatu tanggal libur (hari Jum'at atau Master Libur)
-        window.checkIsDateHoliday = (dateStr, targetClassId = null, scheduleIdOrTime = null) => {
+        // Helper terpadu: Cek apakah suatu tanggal/jam libur (hari Jum'at atau Master Libur)
+        window.checkIsDateHoliday = (dateStr, targetClassId = null, scheduleOrIdOrTime = null) => {
             if (!dateStr) return { isHoliday: false, reason: '' };
             const d = new Date(dateStr + 'T00:00:00');
             if (!isNaN(d.getTime()) && d.getDay() === 5) {
@@ -7452,20 +7508,22 @@
                 if (!inRange) return false;
 
                 const isAllClasses = !h.classIds || h.classIds.length === 0 || h.classIds.includes('all');
+                const isAllTimes = window.isHolidayFullDay(h);
 
-                if (!targetClassId) {
-                    const isAllTimes = !h.scheduleIds || h.scheduleIds.length === 0 || h.scheduleIds.includes('all');
+                if (!targetClassId && !scheduleOrIdOrTime) {
                     return isAllClasses && isAllTimes;
                 }
 
-                const matchesClass = window.isClassMatchingHoliday(h, targetClassId);
-                if (!matchesClass) return false;
-
-                if (scheduleIdOrTime) {
-                    return window.isScheduleTimeMatchingHoliday(h, scheduleIdOrTime);
+                if (targetClassId) {
+                    const matchesClass = window.isClassMatchingHoliday(h, targetClassId);
+                    if (!matchesClass) return false;
                 }
 
-                return true;
+                if (scheduleOrIdOrTime) {
+                    return window.isScheduleTimeMatchingHoliday(h, scheduleOrIdOrTime);
+                }
+
+                return isAllTimes;
             });
 
             if (matched) {
@@ -8720,6 +8778,24 @@
                         <!-- Grid Penilaian per Jam -->
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                             ${schedules.map((sch, sIdx) => {
+                                const schHol = window.checkIsDateHoliday(selectedDateVal, selectedClassId, sch);
+                                if (schHol.isHoliday) {
+                                    return `
+                                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/70 border border-purple-200 gap-2">
+                                            <div class="min-w-0 pr-2 flex-1">
+                                                <div class="text-[11px] font-bold text-purple-950 truncate">Jam ${sIdx + 1}: ${sch.activityName || sch.mapelName || '-'}</div>
+                                                <div class="text-[9px] text-purple-600 font-mono mt-0.5 flex items-center gap-1">
+                                                    <i class="fa-solid fa-umbrella-beach text-[8px]"></i>
+                                                    <span>${sch.time}</span>
+                                                </div>
+                                            </div>
+                                            <div class="shrink-0">
+                                                <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white border border-purple-700 shadow-2xs" title="${schHol.reason}">Libur</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }
+
                                 const cur = stRecords[sch.id] || '';
                                 let colorCls = 'bg-slate-50 border-slate-300 text-slate-600 font-medium'; // Default warna Belum Dinilai
                                 if (cur === 'A') colorCls = 'bg-emerald-50 border-emerald-300 text-emerald-700 font-bold';
@@ -8962,6 +9038,14 @@
                             <div class="text-[10px] text-gray-400 font-mono">NISN: ${st.nisn || '-'}</div>
                         </td>
                         ${schedules.map(sch => {
+                            const schHol = window.checkIsDateHoliday(selectedDateVal, selectedClassId, sch);
+                            if (schHol.isHoliday) {
+                                return `
+                                    <td class="p-2 text-center border-l border-gray-100 w-36 bg-purple-50/30">
+                                        <span class="inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-2xs" title="${schHol.reason}">Libur</span>
+                                    </td>
+                                `;
+                            }
                             const curStatus = stRecords[sch.id] || 'Belum Absen';
                             const isSlotEditable = window.isScheduleActiveRealtime(sch, selectedDateVal);
                             const disabledAttr = !isSlotEditable ? 'disabled' : '';
@@ -8992,6 +9076,18 @@
                         </div>
                         <div class="grid grid-cols-1 gap-2">
                             ${schedules.map((sch, idx) => {
+                                const schHol = window.checkIsDateHoliday(selectedDateVal, selectedClassId, sch);
+                                if (schHol.isHoliday) {
+                                    return `
+                                        <div class="flex items-center justify-between p-2 rounded-lg bg-purple-50/60 border border-purple-200 gap-2">
+                                            <div class="min-w-0 flex-1">
+                                                <div class="text-[11px] font-bold text-purple-950 truncate">Jam ${idx + 1}: ${sch.activityName || sch.mapelName || '-'}</div>
+                                                <div class="text-[9px] text-purple-600 font-mono">${sch.time || ''} &bull; ${schHol.reason}</div>
+                                            </div>
+                                            <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold bg-purple-600 text-white">Libur</span>
+                                        </div>
+                                    `;
+                                }
                                 const curStatus = stRecords[sch.id] || 'Belum Absen';
                                 const isSlotEditable = window.isScheduleActiveRealtime(sch, selectedDateVal);
                                 const disabledAttr = !isSlotEditable ? 'disabled' : '';
@@ -9418,8 +9514,8 @@
                 const dateInput = document.getElementById('attendance-date');
                 const selectedDateVal = dateInput ? dateInput.value : window.getLocalDateString();
 
-                // Ambil jadwal aktif sesuai jam jadwal staf saat ini (atau seluruh jadwal kelas jika Master Guru aktif)
-                let schedulesToMark = window.currentClassSchedules || [];
+                // Ambil jadwal aktif sesuai jam jadwal staf saat ini (atau seluruh jadwal kelas jika Master Guru aktif) yang tidak sedang libur
+                let schedulesToMark = (window.currentClassSchedules || []).filter(sch => !window.isCustomHoliday(selectedDateVal, student.classId, sch));
                 if (window.appState.role === 'staff' && !window.hasFlexibleStaffPermission()) {
                     schedulesToMark = schedulesToMark.filter(sch => window.isScheduleActiveRealtime(sch, selectedDateVal));
                     if (schedulesToMark.length === 0) {
@@ -9989,9 +10085,9 @@
 
                 let hCount = 0, sCount = 0, iCount = 0, aCount = 0;
                 mySchedules.forEach(sch => {
-                    const isSlotClassHoliday = window.isCustomHoliday(selectedDateVal, sch.classId);
+                    const isSlotClassHoliday = window.isCustomHoliday(selectedDateVal, sch.classId, sch);
                     if (isSlotClassHoliday) {
-                        return; // Jangan hitung slot yang kelasnya diliburkan ke status kehadiran
+                        return; // Jangan hitung slot yang kelas/jamnya diliburkan ke status kehadiran
                     }
 
                     const rawVal = stRecords[sch.id];
@@ -10030,9 +10126,9 @@
                         </div>
                         <div class="space-y-2">
                             ${mySchedules.map(sch => {
-                                const isSlotClassHoliday = window.isCustomHoliday(selectedDateVal, sch.classId);
+                                const schHol = window.checkIsDateHoliday(selectedDateVal, sch.classId, sch);
 
-                                if (isSlotClassHoliday) {
+                                if (schHol.isHoliday) {
                                     return `
                                         <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/70 border border-purple-100 gap-2">
                                             <div class="min-w-0 flex-1">
@@ -10045,7 +10141,7 @@
                                                 </div>
                                             </div>
                                             <div class="shrink-0 flex items-center">
-                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-2xs">Libur Kelas</span>
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-2xs" title="${schHol.reason}">Libur</span>
                                             </div>
                                         </div>
                                     `;
@@ -10161,9 +10257,10 @@
             
             staffList.forEach(s => {
                 const stMap = window.currentStaffAttendanceState[s.id] || {};
-                const mySchedules = window.currentStaffDailySchedules.filter(sch => sch.teacherId === s.id);
+                const mySchedules = window.currentStaffDailySchedules.filter(sch => window.isTeacherMatchingSchedule(s, sch));
                 
                 mySchedules.forEach(sch => {
+                    if (window.isCustomHoliday(selectedDateVal, sch.classId, sch)) return;
                     const st = String(stMap[sch.id] || 'Belum Absen').toLowerCase();
                     if (st.includes('hadir') || st === 'h') hadir++;
                     else if (st.includes('sakit') || st === 's') sakit++;
@@ -10245,6 +10342,8 @@
             const staffList = window.activeStaffForDay || [];
             // Ambil semua slot waktu unik pada hari berjalan
             const uniqueTimes = [...new Set(window.currentStaffDailySchedules.map(s => s.time))].sort();
+            const dateInput = document.getElementById('staff-attendance-date');
+            const selectedDateVal = dateInput?.value || '';
 
             const thead = document.getElementById('manual-staff-table-head');
             const tbody = document.getElementById('manual-staff-table-body');
@@ -10271,7 +10370,7 @@
                     window.currentStaffAttendanceState[st.id] = {};
                 }
                 const stRecords = window.currentStaffAttendanceState[st.id];
-                const mySchedules = window.currentStaffDailySchedules.filter(sch => sch.teacherId === st.id);
+                const mySchedules = window.currentStaffDailySchedules.filter(sch => window.isTeacherMatchingSchedule(st, sch));
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-cyan-50/30 transition">
@@ -10283,6 +10382,15 @@
                         ${uniqueTimes.map(time => {
                             const sch = mySchedules.find(s => s.time === time);
                             if (sch) {
+                                const schHol = window.checkIsDateHoliday(selectedDateVal, sch.classId, sch);
+                                if (schHol.isHoliday) {
+                                    return `
+                                        <td class="p-2 text-center border-l border-gray-100 w-36 bg-purple-50/30">
+                                            <div class="text-[10px] text-purple-600 truncate max-w-[120px] mx-auto mb-1 font-medium">${sch.className || 'Umum'}</div>
+                                            <span class="inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white" title="${schHol.reason}">Libur</span>
+                                        </td>
+                                    `;
+                                }
                                 const curStatus = stRecords[sch.id] || 'Belum Absen';
                                 return `
                                     <td class="p-2 text-center border-l border-gray-100 w-36">
@@ -10314,6 +10422,18 @@
                         </div>
                         <div class="grid grid-cols-1 gap-2">
                             ${mySchedules.map(sch => {
+                                const schHol = window.checkIsDateHoliday(selectedDateVal, sch.classId, sch);
+                                if (schHol.isHoliday) {
+                                    return `
+                                        <div class="flex items-center justify-between p-2 rounded-lg bg-purple-50/60 border border-purple-200 gap-2">
+                                            <div class="min-w-0 flex-1">
+                                                <div class="text-[11px] font-bold text-purple-950 truncate">${sch.activityName || sch.mapelName || '-'}</div>
+                                                <div class="text-[9px] text-purple-600 font-mono"><span>${sch.className || 'Umum'}</span> &bull; ${sch.time}</div>
+                                            </div>
+                                            <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold bg-purple-600 text-white">Libur</span>
+                                        </div>
+                                    `;
+                                }
                                 const curStatus = stRecords[sch.id] || 'Belum Absen';
                                 return `
                                     <div class="flex items-center justify-between p-2 rounded-lg bg-gray-50 border border-gray-100 gap-2">
@@ -12547,7 +12667,7 @@
             let targetSchedules = allSchedules.filter(s => 
                 window.isTeacherMatchingSchedule(me, s) && 
                 window.isScheduleActiveAtTime(s, now) &&
-                !window.isCustomHoliday(todayStr, s.classId, s.id)
+                !window.isCustomHoliday(todayStr, s.classId, s)
             );
 
             // Apabila Master Guru diaktifkan untuk staf ini, izinkan absen mandiri di luar jam jadwal
@@ -12556,7 +12676,7 @@
                     s.day === dayName && 
                     s.category !== 'istirahat' && 
                     window.isTeacherMatchingSchedule(me, s) &&
-                    !window.isCustomHoliday(todayStr, s.classId, s.id)
+                    !window.isCustomHoliday(todayStr, s.classId, s)
                 );
             }
 
@@ -12628,7 +12748,7 @@
             let activeSchedules = allSchedules.filter(s => 
                 window.isTeacherMatchingSchedule(me, s) && 
                 window.isScheduleActiveAtTime(s, now) &&
-                !window.isCustomHoliday(todayStr, s.classId, s.id)
+                !window.isCustomHoliday(todayStr, s.classId, s)
             );
 
             if (activeSchedules.length === 0 && Array.isArray(window.activeSelfieSchedules) && window.activeSelfieSchedules.length > 0) {
@@ -12640,7 +12760,7 @@
                     s.day === dayName && 
                     s.category !== 'istirahat' && 
                     window.isTeacherMatchingSchedule(me, s) &&
-                    !window.isCustomHoliday(todayStr, s.classId, s.id)
+                    !window.isCustomHoliday(todayStr, s.classId, s)
                 );
             }
 
@@ -15990,6 +16110,7 @@
 
                 let hCount = 0, sCount = 0, iCount = 0, aCount = 0;
                 schedules.forEach(sch => {
+                    if (window.isCustomHoliday(selectedDateVal, selectedClassId, sch)) return;
                     if (!stRecords[sch.id]) stRecords[sch.id] = 'Belum Absen';
                     const cur = String(stRecords[sch.id]).toLowerCase();
                     if (cur.includes('hadir') || cur === 'h') hCount++;
@@ -16022,6 +16143,24 @@
                         </div>
                         <div class="space-y-2">
                             ${schedules.map((sch, sIdx) => {
+                                const schHol = window.checkIsDateHoliday(selectedDateVal, selectedClassId, sch);
+                                if (schHol.isHoliday) {
+                                    return `
+                                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/70 border border-purple-100 gap-2">
+                                            <div class="min-w-0 flex-1">
+                                                <div class="text-xs font-bold text-purple-950 truncate">
+                                                    Jam ${sIdx + 1}: ${sch.activityName || sch.mapelName || '-'}
+                                                </div>
+                                                <div class="text-[10px] text-purple-600 font-mono mt-0.5">
+                                                    <i class="fa-solid fa-umbrella-beach text-[9px] mr-1"></i>${sch.time}
+                                                </div>
+                                            </div>
+                                            <div class="shrink-0">
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-2xs" title="${schHol.reason}">Libur</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }
                                 const curStatus = stRecords[sch.id] || 'Belum Absen';
                                 return `
                                     <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 gap-2">
@@ -16093,6 +16232,7 @@
             studentsInClass.forEach(s => {
                 const stMap = window.currentAttendanceState[s.id] || {};
                 schedules.forEach(sch => {
+                    if (window.isCustomHoliday(selectedDateVal, selectedClassId, sch)) return;
                     const st = stMap[sch.id] || 'Belum Absen';
                     if (st === 'Hadir') hadir++;
                     else if (st === 'Sakit') sakit++;
