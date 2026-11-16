@@ -6213,49 +6213,17 @@
                             }
                             stRecords = stRecords || {};
 
-                            const hasSelfie = Boolean(stRecords['_selfiePhoto']);
-                            const selfieTimeGlobal = stRecords['_selfieTime'] || '';
-                            const isDailyHadir = String(stRecords['daily'] || '').toLowerCase().includes('hadir');
                             const escapedMyName = (me.name || 'Staf').replace(/'/g, "\\'");
-
-                            let selfieBannerHtml = '';
-                            if (hasSelfie) {
-                                selfieBannerHtml = `
-                                    <div onclick="window.openStaffSelfiePreviewModal('${me.id}', 'daily', '${escapedMyName}', 'Bukti Absen Mandiri Terakhir', '${selfieTimeGlobal}')" class="mb-3 p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-center justify-between gap-3 cursor-pointer hover:bg-emerald-100/80 transition group shadow-2xs">
-                                        <div class="flex items-center gap-3 min-w-0">
-                                            <div class="relative shrink-0">
-                                                <img src="${stRecords['_selfiePhoto']}" class="w-12 h-12 rounded-xl object-cover border-2 border-emerald-500 shadow-xs group-hover:scale-105 transition-transform" alt="Selfie Absen">
-                                                <span class="absolute -bottom-1 -right-1 bg-emerald-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
-                                                    <i class="fa-solid fa-magnifying-glass-plus"></i>
-                                                </span>
-                                            </div>
-                                            <div class="min-w-0">
-                                                <div class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                                                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                                                    <span class="truncate">Foto Absen Mandiri Terakhir</span>
-                                                </div>
-                                                <div class="text-[11px] text-emerald-700 font-mono mt-0.5">
-                                                    ${selfieTimeGlobal ? `Pukul ${selfieTimeGlobal} WIB` : 'Hari Ini'} &bull; <span class="underline font-sans font-semibold">Klik untuk lihat foto</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="w-8 h-8 rounded-lg bg-white/80 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-white transition shadow-2xs">
-                                            <i class="fa-regular fa-eye text-sm"></i>
-                                        </div>
-                                    </div>
-                                `;
-                            }
 
                             if (mySchedules.length === 0) {
                                 scheduleListHtml = `
-                                    ${selfieBannerHtml}
                                     <div class="text-center py-6 bg-gray-50 rounded-xl border border-gray-100">
                                         <i class="fa-regular fa-calendar-xmark text-3xl text-gray-300 mb-2"></i>
                                         <p class="text-sm font-medium text-gray-500">Tidak ada jadwal mengajar hari ini.</p>
                                     </div>
                                 `;
                             } else {
-                                scheduleListHtml = selfieBannerHtml + '<div class="space-y-2.5">';
+                                scheduleListHtml = '<div class="space-y-2.5">';
                                 mySchedules.forEach(sch => {
                                     const isSlotHoliday = window.isCustomHoliday(todayStr, sch.classId, sch);
                                     const isActiveNow = !isSlotHoliday && window.isScheduleActiveAtTime(sch, new Date());
