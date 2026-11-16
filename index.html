@@ -3034,10 +3034,21 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div class="p-4 flex flex-col items-center bg-slate-900 relative">
-                <video id="selfie-video" class="w-full max-h-[50vh] object-cover rounded-xl border border-cyan-500 shadow-inner bg-black" autoplay playsinline></video>
+            <div class="p-4 flex flex-col items-center bg-slate-900 relative min-h-[260px] justify-center">
+                <video id="selfie-video" class="w-full max-h-[50vh] min-h-[240px] object-cover rounded-xl border border-cyan-500 shadow-inner bg-black transform -scale-x-100" autoplay playsinline webkit-playsinline muted></video>
+                <div id="selfie-fallback-notice" class="hidden absolute inset-4 rounded-xl bg-slate-800/95 border border-cyan-500/40 flex flex-col items-center justify-center p-5 text-center z-10">
+                    <div class="w-12 h-12 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-2xl mb-3">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <p class="text-xs font-bold text-white mb-1">Pratinjau Kamera WebView Tidak Aktif</p>
+                    <p class="text-[11px] text-slate-300 mb-4 leading-relaxed">Gunakan tombol di bawah untuk mengambil foto selfie langsung menggunakan Kamera Perangkat Anda.</p>
+                    <button type="button" onclick="window.triggerNativeSelfieCamera()" class="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-cyan-600/30 flex items-center gap-2 active:scale-95 transition cursor-pointer">
+                        <i class="fa-solid fa-camera"></i> Buka Kamera HP
+                    </button>
+                </div>
+                <input type="file" id="selfie-native-input" accept="image/*" capture="user" class="hidden" onchange="window.handleNativeSelfieCapture(event)">
                 <canvas id="selfie-canvas" class="hidden"></canvas>
-                <div id="selfie-loading" class="absolute inset-0 flex items-center justify-center text-white z-10 bg-slate-900/60 hidden rounded-xl mx-4 my-4">
+                <div id="selfie-loading" class="absolute inset-0 flex items-center justify-center text-white z-20 bg-slate-900/75 hidden rounded-xl mx-4 my-4">
                     <div class="flex flex-col items-center gap-3">
                         <i class="fa-solid fa-spinner fa-spin text-3xl text-cyan-400"></i>
                         <span class="text-xs font-semibold tracking-wide">Menyimpan Kehadiran...</span>
@@ -3045,10 +3056,16 @@
                 </div>
             </div>
             <div class="p-4 bg-gray-50 flex flex-col items-center justify-center shrink-0 border-t border-gray-100">
-                <p class="text-[10px] text-gray-400 font-medium mb-3 text-center px-4">Posisikan wajah Anda pada layar. Foto ini akan dilampirkan sebagai bukti kehadiran fisik harian Anda.</p>
-                <button type="button" onclick="window.captureAndSubmitStaffSelfie()" id="btn-capture-selfie" class="w-16 h-16 rounded-full bg-cyan-600 hover:bg-cyan-700 text-white flex items-center justify-center text-2xl shadow-lg shadow-cyan-500/40 border-4 border-cyan-100 active:scale-90 transition-transform cursor-pointer">
-                    <i class="fa-solid fa-camera"></i>
-                </button>
+                <p class="text-[10px] text-gray-400 font-medium mb-3 text-center px-4">Posisikan wajah Anda pada layar. Jika kamera tampak hitam di WebView, klik tombol <strong>Kamera HP</strong>.</p>
+                <div class="flex items-center justify-center gap-4 w-full">
+                    <button type="button" onclick="window.captureAndSubmitStaffSelfie()" id="btn-capture-selfie" class="w-16 h-16 rounded-full bg-cyan-600 hover:bg-cyan-700 text-white flex items-center justify-center text-2xl shadow-lg shadow-cyan-500/40 border-4 border-cyan-100 active:scale-90 transition-transform cursor-pointer" title="Ambil Foto">
+                        <i class="fa-solid fa-camera"></i>
+                    </button>
+                    <button type="button" onclick="window.triggerNativeSelfieCamera()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-cyan-50 text-cyan-700 border border-cyan-200 text-xs font-bold shadow-xs flex items-center gap-1.5 active:scale-95 transition cursor-pointer" title="Gunakan Kamera Bawaan HP bila layar hitam">
+                        <i class="fa-solid fa-mobile-retro"></i>
+                        <span>Kamera HP</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -12646,6 +12663,54 @@
         // ==========================================
         window.staffSelfieStream = null;
         window.activeSelfieSchedules = [];
+        window.selfieBlankCheckTimer = null;
+
+        window.triggerNativeSelfieCamera = () => {
+            const nativeInput = document.getElementById('selfie-native-input');
+            if (nativeInput) {
+                nativeInput.value = '';
+                nativeInput.click();
+            }
+        };
+
+        window.handleNativeSelfieCapture = (event) => {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+
+            const loading = document.getElementById('selfie-loading');
+            if (loading) loading.classList.remove('hidden');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = async () => {
+                    const maxW = 120;
+                    const maxH = Math.max(1, Math.round((img.height / img.width) * maxW));
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = maxW;
+                    tempCanvas.height = maxH;
+                    const tempCtx = tempCanvas.getContext('2d');
+                    tempCtx.drawImage(img, 0, 0, maxW, maxH);
+
+                    let base64Photo = tempCanvas.toDataURL('image/webp', 0.35);
+                    if (!base64Photo.startsWith('data:image/webp')) {
+                        base64Photo = tempCanvas.toDataURL('image/jpeg', 0.35);
+                    }
+
+                    await window.submitCompressedStaffSelfie(base64Photo);
+                };
+                img.onerror = () => {
+                    if (loading) loading.classList.add('hidden');
+                    UI.showToast("Gagal memproses gambar dari kamera", "error");
+                };
+                img.src = e.target.result;
+            };
+            reader.onerror = () => {
+                if (loading) loading.classList.add('hidden');
+                UI.showToast("Gagal membaca file foto", "error");
+            };
+            reader.readAsDataURL(file);
+        };
 
         window.openStaffSelfieModal = async () => {
             const me = window.appState.currentUser;
@@ -12689,7 +12754,11 @@
             const modal = document.getElementById('staff-selfie-modal');
             const content = document.getElementById('staff-selfie-content');
             const video = document.getElementById('selfie-video');
+            const fallbackNotice = document.getElementById('selfie-fallback-notice');
             if (!modal || !content || !video) return;
+
+            if (fallbackNotice) fallbackNotice.classList.add('hidden');
+            video.classList.remove('hidden');
 
             modal.classList.remove('hidden');
             setTimeout(() => {
@@ -12698,24 +12767,102 @@
                 content.classList.add('scale-100');
             }, 10);
 
+            // Hentikan stream lama jika masih ada
+            if (window.staffSelfieStream) {
+                window.staffSelfieStream.getTracks().forEach(track => track.stop());
+                window.staffSelfieStream = null;
+            }
+            if (window.selfieBlankCheckTimer) {
+                clearTimeout(window.selfieBlankCheckTimer);
+                window.selfieBlankCheckTimer = null;
+            }
+
+            // Konfigurasi atribut WebView agar video stream tidak blank hitam
+            video.muted = true;
+            video.defaultMuted = true;
+            video.playsInline = true;
+            video.setAttribute('playsinline', 'true');
+            video.setAttribute('webkit-playsinline', 'true');
+            video.setAttribute('muted', 'true');
+            video.setAttribute('autoplay', 'true');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (fallbackNotice) fallbackNotice.classList.remove('hidden');
+                return;
+            }
+
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-                video.srcObject = stream;
+                let stream = null;
+                const constraintsList = [
+                    { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
+                    { video: { facingMode: "user" }, audio: false },
+                    { video: true, audio: false }
+                ];
+
+                for (const constraint of constraintsList) {
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia(constraint);
+                        if (stream) break;
+                    } catch (e) {}
+                }
+
+                if (!stream) {
+                    throw new Error("Stream kamera tidak tersedia");
+                }
+
                 window.staffSelfieStream = stream;
+                video.srcObject = stream;
+
+                const playVideoStream = async () => {
+                    try {
+                        await video.play();
+                    } catch (playErr) {
+                        console.warn("Autoplay video WebView tertahan:", playErr);
+                    }
+                };
+
+                video.onloadedmetadata = () => {
+                    playVideoStream();
+                };
+
+                await playVideoStream();
+
+                // Deteksi otomatis apabila WebView memblokir render frame video (tetap 0x0 / blank hitam)
+                window.selfieBlankCheckTimer = setTimeout(() => {
+                    if (!video.videoWidth || !video.videoHeight || video.readyState < 2) {
+                        playVideoStream();
+                        setTimeout(() => {
+                            if (!video.videoWidth || !video.videoHeight) {
+                                if (fallbackNotice) fallbackNotice.classList.remove('hidden');
+                            }
+                        }, 1200);
+                    }
+                }, 1500);
+
             } catch (err) {
-                console.error("Camera access error:", err);
-                UI.showToast("Gagal mengakses kamera. Pastikan izin kamera diberikan pada browser.", "error");
-                window.closeStaffSelfieModal();
+                console.warn("Camera WebView fallback aktif:", err);
+                if (fallbackNotice) fallbackNotice.classList.remove('hidden');
             }
         };
 
         window.closeStaffSelfieModal = () => {
             const modal = document.getElementById('staff-selfie-modal');
             const content = document.getElementById('staff-selfie-content');
+            const video = document.getElementById('selfie-video');
             
+            if (window.selfieBlankCheckTimer) {
+                clearTimeout(window.selfieBlankCheckTimer);
+                window.selfieBlankCheckTimer = null;
+            }
+
             if (window.staffSelfieStream) {
                 window.staffSelfieStream.getTracks().forEach(track => track.stop());
                 window.staffSelfieStream = null;
+            }
+
+            if (video) {
+                video.pause();
+                video.srcObject = null;
             }
 
             if (modal && content) {
@@ -12725,17 +12872,15 @@
                 setTimeout(() => {
                     modal.classList.add('hidden');
                     document.getElementById('selfie-loading')?.classList.add('hidden');
+                    document.getElementById('selfie-fallback-notice')?.classList.add('hidden');
                 }, 300);
             }
         };
 
-        window.captureAndSubmitStaffSelfie = async () => {
-            const video = document.getElementById('selfie-video');
-            const canvas = document.getElementById('selfie-canvas');
+        window.submitCompressedStaffSelfie = async (base64Photo) => {
             const loading = document.getElementById('selfie-loading');
             const me = window.appState.currentUser;
-            
-            if (!video || !canvas || !me) return;
+            if (!me) return;
 
             const now = new Date();
             const todayStr = window.getLocalDateString(now);
@@ -12743,7 +12888,6 @@
             const dayName = dayNames[now.getDay()];
             const isFlexible = window.hasFlexibleStaffPermission(me);
 
-            // Verifikasi jadwal aktif saat ini
             const allSchedules = window.appState.data.schedules || [];
             let activeSchedules = allSchedules.filter(s => 
                 window.isTeacherMatchingSchedule(me, s) && 
@@ -12770,6 +12914,64 @@
                 return;
             }
 
+            // Matikan stream kamera bila aktif
+            if (window.staffSelfieStream) {
+                window.staffSelfieStream.getTracks().forEach(track => track.stop());
+                window.staffSelfieStream = null;
+            }
+
+            const docKey = `${todayStr}_staff`;
+            try {
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                let currentRecords = window.appState.data.attendanceRecords[docKey] || {};
+                if (!currentRecords[me.id]) currentRecords[me.id] = {};
+                
+                currentRecords[me.id]['_selfiePhoto'] = base64Photo;
+                currentRecords[me.id]['_selfieTime'] = timeStr;
+                delete currentRecords[me.id]['daily'];
+
+                activeSchedules.forEach(sch => {
+                    currentRecords[me.id][sch.id] = 'Hadir';
+                    currentRecords[me.id][`_selfiePhoto_${sch.id}`] = base64Photo;
+                    currentRecords[me.id][`_selfieTime_${sch.id}`] = timeStr;
+                });
+
+                window.appState.data.attendanceRecords[docKey] = currentRecords;
+
+                await setDoc(doc(db, getColPath('attendance'), docKey), {
+                    date: todayStr,
+                    classId: 'staff',
+                    records: currentRecords,
+                    updatedAt: Date.now()
+                }, { merge: true });
+
+                UI.showToast(`Absen mandiri berhasil dicatat untuk ${activeSchedules.length} jam pelajaran aktif!`, 'success');
+                window.closeStaffSelfieModal();
+                window.updateDashboardStatsDebounced();
+            } catch (err) {
+                console.error("Selfie upload error:", err);
+                UI.showToast("Gagal menyimpan absen mandiri. Periksa koneksi internet Anda.", "error");
+                if (loading) loading.classList.add('hidden');
+            }
+        };
+
+        window.captureAndSubmitStaffSelfie = async () => {
+            const video = document.getElementById('selfie-video');
+            const canvas = document.getElementById('selfie-canvas');
+            const loading = document.getElementById('selfie-loading');
+            const me = window.appState.currentUser;
+            
+            if (!video || !canvas || !me) return;
+
+            // Jika di WebView stream video belum menghasilkan dimensi frame (blank hitam), alihkan otomatis ke Kamera Bawaan HP
+            if (!video.videoWidth || !video.videoHeight || video.readyState < 2) {
+                const fallbackNotice = document.getElementById('selfie-fallback-notice');
+                if (fallbackNotice) fallbackNotice.classList.remove('hidden');
+                window.triggerNativeSelfieCamera();
+                return;
+            }
+
             // Mainkan nada shutter kamera halus
             try {
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -12787,17 +12989,14 @@
 
             loading.classList.remove('hidden');
 
-            // Tangkap Frame dari Video
             canvas.width = video.videoWidth;
             canvas.height = video.videoHeight;
             const ctx = canvas.getContext('2d');
             
-            // Mirror image (membalik gambar agar seperti cermin)
             ctx.translate(canvas.width, 0);
             ctx.scale(-1, 1);
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             
-            // Kompresi ekstra kecil (mikro) agar sangat hemat penyimpanan database
             const maxW = 120;
             const maxH = Math.max(1, Math.round((canvas.height / canvas.width) * maxW));
             const tempCanvas = document.createElement('canvas');
@@ -12806,58 +13005,12 @@
             const tempCtx = tempCanvas.getContext('2d');
             tempCtx.drawImage(canvas, 0, 0, maxW, maxH);
             
-            // Gunakan WebP kualitas rendah (0.35) atau fallback ke JPEG (0.35) untuk ukuran byte terkecil (~2-4 KB)
             let base64Photo = tempCanvas.toDataURL('image/webp', 0.35);
             if (!base64Photo.startsWith('data:image/webp')) {
                 base64Photo = tempCanvas.toDataURL('image/jpeg', 0.35);
             }
 
-            // Matikan stream kamera
-            if (window.staffSelfieStream) {
-                window.staffSelfieStream.getTracks().forEach(track => track.stop());
-                window.staffSelfieStream = null;
-            }
-
-            // Siapkan payload ke Firestore
-            const docKey = `${todayStr}_staff`;
-            
-            try {
-                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-                let currentRecords = window.appState.data.attendanceRecords[docKey] || {};
-                if (!currentRecords[me.id]) currentRecords[me.id] = {};
-                
-                // Simpan foto terbaru untuk preview terakhir di banner atas
-                currentRecords[me.id]['_selfiePhoto'] = base64Photo;
-                currentRecords[me.id]['_selfieTime'] = timeStr;
-                delete currentRecords[me.id]['daily'];
-
-                // Tandai Hadir dan simpan foto selfie (ukuran mikro) khusus pada jam pelajaran yang sedang diabsen saat ini
-                activeSchedules.forEach(sch => {
-                    currentRecords[me.id][sch.id] = 'Hadir';
-                    currentRecords[me.id][`_selfiePhoto_${sch.id}`] = base64Photo;
-                    currentRecords[me.id][`_selfieTime_${sch.id}`] = timeStr;
-                });
-
-                window.appState.data.attendanceRecords[docKey] = currentRecords;
-
-                // Simpan ke Firestore
-                await setDoc(doc(db, getColPath('attendance'), docKey), {
-                    date: todayStr,
-                    classId: 'staff',
-                    records: currentRecords,
-                    updatedAt: Date.now()
-                }, { merge: true });
-
-                UI.showToast(`Absen mandiri berhasil dicatat untuk ${activeSchedules.length} jam pelajaran aktif!`, 'success');
-                window.closeStaffSelfieModal();
-                window.updateDashboardStatsDebounced();
-                
-            } catch (err) {
-                console.error("Selfie upload error:", err);
-                UI.showToast("Gagal menyimpan absen mandiri. Periksa koneksi internet Anda.", "error");
-                loading.classList.add('hidden');
-            }
+            await window.submitCompressedStaffSelfie(base64Photo);
         };
 
         // Helper pengecekan hak akses kelola pengumuman: Admin atau Kepala Sekolah, Waka Kurikulum, Waka Kesiswaan, Bendahara, Media
