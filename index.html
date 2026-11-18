@@ -260,7 +260,7 @@
                 <!-- Info Banner Izin Fleksibel -->
                 <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 flex items-center gap-3 text-amber-900 text-xs sm:text-sm shadow-xs">
                     <i class="fa-solid fa-circle-info text-amber-600 text-lg shrink-0"></i>
-                    <span>Ketika switch toggle <strong>Aktif</strong>, guru tersebut diberikan wewenang untuk <strong>mengabsen siswa dan mengisi kepribadian di luar jam mengajar aktif</strong> secara fleksibel.</span>
+                    <span>Ketika switch toggle <strong>Aktif</strong>, guru tersebut diberikan wewenang untuk <strong>mengabsen siswa di luar jam mengajar aktif</strong> secara fleksibel.</span>
                 </div>
 
                 <!-- Search Guru Input -->
@@ -342,6 +342,99 @@
                         </div>
                         <span class="font-bold text-gray-700 group-hover:text-yellow-600 text-sm">Nilai Ekstrakurikuler</span>
                     </button>
+                    <button onclick="window.openGradeInput('kepribadian', 'Nilai Kepribadian Siswa')" class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-yellow-400 transition flex flex-col items-center justify-center gap-2 md:gap-3 group active:scale-95">
+                        <div class="w-12 h-12 rounded-full bg-yellow-50 text-yellow-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <span class="font-bold text-gray-700 group-hover:text-yellow-600 text-sm text-center">Nilai Kepribadian Siswa</span>
+                    </button>
+                    <button id="btn-open-tp-config" onclick="window.openTPConfigView()" class="bg-gradient-to-br from-amber-500 to-yellow-600 text-white p-4 md:p-5 rounded-xl border border-amber-500 shadow-sm hover:shadow-md hover:from-amber-600 hover:to-yellow-700 transition flex flex-col items-center justify-center gap-2 md:gap-3 group active:scale-95 col-span-2 md:col-span-2">
+                        <div class="w-12 h-12 rounded-full bg-white/20 text-white flex items-center justify-center text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div class="text-center">
+                            <span class="font-bold text-white text-sm block leading-tight">Tujuan Pembelajaran & Lingkup Materi</span>
+                            <span class="text-[10px] text-amber-100 mt-0.5 block">Kelola daftar TP & kolom nilai otomatis</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Halaman Tujuan Pembelajaran & Lingkup Materi -->
+            <div id="grades-step-tp" class="hidden flex-1 flex-col fade-in">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 md:mb-6 gap-4">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="window.closeTPConfigView()" class="w-10 h-10 shrink-0 rounded-full bg-white shadow-sm border border-gray-200 flex items-center justify-center text-gray-600 hover:text-amber-600 hover:border-amber-600 transition cursor-pointer">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-2">
+                                <i class="fa-solid fa-bullseye text-amber-500"></i> Tujuan Pembelajaran & Lingkup Materi
+                            </h2>
+                            <p class="text-xs md:text-sm text-gray-500 mt-0.5">Tambahkan TP & Lingkup Materi agar kolom input nilai terbentuk secara otomatis</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs Semester TP -->
+                <div class="flex w-full bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 mb-4 shrink-0">
+                    <button type="button" id="tab-tp-semester-ganjil" onclick="window.switchTPSemester('ganjil')" class="flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-amber-500 text-amber-600 bg-amber-50/30 focus:outline-none cursor-pointer text-center">Semester Ganjil</button>
+                    <button type="button" id="tab-tp-semester-genap" onclick="window.switchTPSemester('genap')" class="flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center">Semester Genap</button>
+                </div>
+
+                <!-- Filter Rombel & Mapel -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/80 shadow-sm mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center shrink-0">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Rombel / Kelas</label>
+                        <select id="tp-config-class" onchange="window.onTPClassChange()" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-amber-500 transition cursor-pointer shadow-sm">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                        <select id="tp-config-mapel" onchange="window.loadTPConfigData()" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-amber-500 transition cursor-pointer shadow-sm">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Form Tambah TP & Lingkup Materi -->
+                <div id="tp-form-card" class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/80 shadow-sm mb-5">
+                    <h3 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-plus-circle text-amber-500"></i> <span id="tp-form-title">Tambah Tujuan Pembelajaran & Lingkup Materi</span>
+                    </h3>
+                    <form id="form-tp-page" onsubmit="window.saveTPFromPage(event)" class="space-y-3">
+                        <input type="hidden" id="tp-edit-index" value="">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Lingkup Materi / Pokok Bahasan</label>
+                                <textarea id="tp-page-materi" rows="2" required placeholder="Contoh: Operasi Aljabar, Eksponen dan Logaritma" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-xs sm:text-sm rounded-xl p-3 outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition resize-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Tujuan Pembelajaran (TP)</label>
+                                <textarea id="tp-page-tp" rows="2" required placeholder="Contoh: Mampu menyelesaikan masalah kontekstual yang berkaitan dengan persamaan linear" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-xs sm:text-sm rounded-xl p-3 outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition resize-none"></textarea>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-1">
+                            <button type="button" id="btn-cancel-tp-edit" onclick="window.cancelTPEdit()" class="hidden px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer">Batal Edit</button>
+                            <button type="submit" id="btn-submit-tp-page" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-md shadow-amber-500/20 active:scale-95 flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-plus"></i> <span id="btn-submit-tp-text">Tambah Kolom Nilai & TP</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Daftar TP & Lingkup Materi -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex-1 flex flex-col">
+                    <div class="px-5 py-3.5 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
+                        <h4 class="text-xs sm:text-sm font-bold text-gray-800 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-amber-600"></i> Daftar Tujuan Pembelajaran & Lingkup Materi Terdaftar
+                        </h4>
+                        <span id="tp-count-badge" class="bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-200">0 TP</span>
+                    </div>
+                    <div id="tp-list-container" class="divide-y divide-gray-100"></div>
+                    <div id="empty-tp-list" class="py-10 text-center text-gray-400 text-xs sm:text-sm">
+                        <i class="fa-solid fa-folder-open text-3xl mb-2 text-gray-300 block"></i>
+                        <span>Belum ada Tujuan Pembelajaran & Lingkup Materi untuk mata pelajaran ini.</span>
+                    </div>
                 </div>
             </div>
 
@@ -467,19 +560,12 @@
             <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-2">Halaman Khusus Waka Kesiswaan</h2>
             <p class="text-xs md:text-sm text-gray-500 mb-6">Akses manajemen kesiswaan menyeluruh tanpa batasan jadwal mengajar pribadi.</p>
             
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-2 gap-4">
                 <button type="button" onclick="window.navigateSpecial('attendance', 'kesiswaan')" class="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition active:scale-95 group cursor-pointer text-center">
                     <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform shadow-xs">
                         <i class="fa-solid fa-clipboard-user"></i>
                     </div>
                     <span class="text-sm font-bold text-gray-800 group-hover:text-indigo-600 transition">Absensi Siswa</span>
-                </button>
-
-                <button type="button" onclick="window.navigateSpecial('personality', 'kesiswaan')" class="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-pink-300 transition active:scale-95 group cursor-pointer text-center">
-                    <div class="w-12 h-12 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform shadow-xs">
-                        <i class="fa-solid fa-star"></i>
-                    </div>
-                    <span class="text-sm font-bold text-gray-800 group-hover:text-pink-600 transition">Kepribadian Siswa</span>
                 </button>
 
                 <button type="button" onclick="window.navigateSpecial('penanganan', 'kesiswaan')" class="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-rose-300 transition active:scale-95 group cursor-pointer text-center">
@@ -498,7 +584,7 @@
             <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-2">Halaman Khusus Kepala Sekolah</h2>
             <p class="text-xs md:text-sm text-gray-500 mb-6">Akses pemantauan menyeluruh data sekolah (Mode Baca).</p>
             
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <button type="button" onclick="window.navigateSpecial('staff-attendance', 'kepsek')" class="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-cyan-300 transition active:scale-95 group cursor-pointer text-center">
                     <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform shadow-xs">
                         <i class="fa-solid fa-user-check"></i>
@@ -511,13 +597,6 @@
                         <i class="fa-solid fa-clipboard-user"></i>
                     </div>
                     <span class="text-sm font-bold text-gray-800 group-hover:text-indigo-600 transition">Absensi Siswa</span>
-                </button>
-
-                <button type="button" onclick="window.navigateSpecial('personality', 'kepsek')" class="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-pink-300 transition active:scale-95 group cursor-pointer text-center">
-                    <div class="w-12 h-12 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform shadow-xs">
-                        <i class="fa-solid fa-star"></i>
-                    </div>
-                    <span class="text-sm font-bold text-gray-800 group-hover:text-pink-600 transition">Kepribadian Siswa</span>
                 </button>
                 
                 <button type="button" onclick="window.navigateSpecial('finance', 'kepsek')" class="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition active:scale-95 group cursor-pointer text-center">
@@ -536,19 +615,12 @@
             <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-2">Halaman Khusus Wali Kelas</h2>
             <p class="text-xs md:text-sm text-gray-500 mb-6">Akses pantauan akademik dan kesiswaan khusus untuk rombel binaan Anda (Mode Baca).</p>
             
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <button type="button" onclick="window.navigateSpecial('attendance', 'walikelas')" class="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition active:scale-95 group cursor-pointer text-center">
                     <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform shadow-xs">
                         <i class="fa-solid fa-clipboard-user"></i>
                     </div>
                     <span class="text-sm font-bold text-gray-800 group-hover:text-indigo-600 transition">Absensi Siswa</span>
-                </button>
-
-                <button type="button" onclick="window.navigateSpecial('personality', 'walikelas')" class="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-pink-300 transition active:scale-95 group cursor-pointer text-center">
-                    <div class="w-12 h-12 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform shadow-xs">
-                        <i class="fa-solid fa-star"></i>
-                    </div>
-                    <span class="text-sm font-bold text-gray-800 group-hover:text-pink-600 transition">Kepribadian Siswa</span>
                 </button>
                 
                 <button type="button" onclick="window.navigateSpecial('grades', 'walikelas')" class="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-yellow-300 transition active:scale-95 group cursor-pointer text-center">
@@ -577,7 +649,7 @@
                     <h2 class="text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-2">
                         <i class="fa-solid fa-chart-line text-blue-600"></i> Grafik & Analitik Sekolah
                     </h2>
-                    <p class="text-xs md:text-sm text-gray-500 mt-0.5">Pemantauan visual tren kehadiran, evaluasi sikap, dan capaian akademik</p>
+                    <p class="text-xs md:text-sm text-gray-500 mt-0.5">Pemantauan visual tren kehadiran dan capaian akademik</p>
                 </div>
                 <div class="flex flex-wrap gap-2 w-full sm:w-auto">
                     <button type="button" id="btn-export-charts" onclick="window.exportChartsPDF()" class="w-full sm:w-auto px-4 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-slate-500/20 flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer">
@@ -607,7 +679,7 @@
                 </div>
             </div>
 
-            <!-- Grid 4 Kanvas Grafik -->
+            <!-- Grid 3 Kanvas Grafik -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <!-- Grafik 1: Kehadiran Siswa -->
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/90 shadow-sm flex flex-col justify-between">
@@ -647,27 +719,8 @@
                     </div>
                 </div>
 
-                <!-- Grafik 3: Sikap & Kepribadian -->
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/90 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-sm font-bold">
-                                <i class="fa-solid fa-star"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-sm font-bold text-gray-800">Indeks Sikap & Kepribadian</h3>
-                                <p class="text-[11px] text-gray-400">Evaluasi rata-rata sikap harian peserta didik (%)</p>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-bold text-pink-700 bg-pink-50 px-2 py-0.5 rounded border border-pink-200">Sikap</span>
-                    </div>
-                    <div class="relative h-64 w-full">
-                        <canvas id="chart-personality"></canvas>
-                    </div>
-                </div>
-
-                <!-- Grafik 4: Rata-rata Capaian Nilai Akademik -->
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/90 shadow-sm flex flex-col justify-between">
+                <!-- Grafik 3: Rata-rata Capaian Nilai Akademik -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/90 shadow-sm flex flex-col justify-between lg:col-span-2">
                     <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
                         <div class="flex items-center gap-2.5">
                             <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
@@ -840,109 +893,6 @@
                 </div>
             </div>
 
-        </div>
-    </template>
-
-    <!-- View: Kepribadian Siswa -->
-    <template id="view-personality">
-        <div class="fade-in min-h-full flex flex-col relative max-w-5xl mx-auto pb-16">
-            <!-- Header -->
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-3">
-                <div>
-                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-2">
-                        <i class="fa-solid fa-star text-pink-600"></i> Penilaian Kepribadian
-                    </h2>
-                    <p class="text-xs md:text-sm text-gray-500 mt-0.5">Penilaian sikap dan perilaku siswa per jam pelajaran</p>
-                </div>
-                <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
-                    <button type="button" id="btn-export-personality" onclick="window.exportPersonalityPDF()" class="w-full sm:w-auto px-4 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-slate-500/20 flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer">
-                        <i class="fa-solid fa-file-pdf text-sm"></i>
-                        <span>Export PDF</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Tabs: Harian & Mingguan -->
-            <div class="flex w-full bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 mb-6 shrink-0">
-                <button id="tab-pers-harian" onclick="window.switchPersonalityTab('harian')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-pink-600 text-pink-600 bg-pink-50/30 focus:outline-none cursor-pointer text-center hover:bg-slate-50">Penilaian Harian</button>
-                <button id="tab-pers-mingguan" onclick="window.switchPersonalityTab('mingguan')" class="flex-1 py-3.5 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center">Rekap</button>
-            </div>
-
-            <!-- HARIAN CONTAINER -->
-            <div id="personality-harian-container" class="flex flex-col gap-4">
-                <!-- Filter Controls -->
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/80 shadow-sm mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Penilaian</label>
-                        <input type="date" id="personality-date" onchange="window.loadPersonalityData()" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-pink-500 transition cursor-pointer shadow-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Rombel / Kelas</label>
-                        <select id="personality-class" onchange="window.loadPersonalityData()" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-pink-500 transition cursor-pointer shadow-sm">
-                            <!-- Populated dynamically -->
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Cards Container -->
-                <div id="list-personality-cards" class="grid grid-cols-1 gap-4 pb-8">
-                    <!-- Injected by JS -->
-                </div>
-                
-                <div id="empty-personality" class="hidden py-12 px-4 text-center text-gray-500 bg-white rounded-2xl border border-gray-200 shadow-sm">
-                    <i class="fa-regular fa-folder-open text-4xl mb-2 text-gray-300 block"></i>
-                    <span id="empty-personality-msg" class="text-sm font-medium">Pilih tanggal dan kelas untuk menilai.</span>
-                </div>
-            </div>
-
-            <!-- MINGGUAN CONTAINER -->
-            <div id="personality-mingguan-container" class="hidden flex-col gap-5 pb-8">
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-center">
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="block text-xs font-semibold text-slate-600">Dari Tanggal</label>
-                                <span id="pers-weekly-start-day-name" class="text-[10px] font-bold text-pink-700 bg-pink-50 px-2 py-0.5 rounded border border-pink-200">Hari: -</span>
-                            </div>
-                            <input type="date" id="pers-weekly-start-date" onchange="window.onPersonalityDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-pink-500 outline-none transition cursor-pointer" />
-                        </div>
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="block text-xs font-semibold text-slate-600">Sampai Tanggal (Maks 7 Hari)</label>
-                                <span id="pers-weekly-end-day-name" class="text-[10px] font-bold text-pink-700 bg-pink-50 px-2 py-0.5 rounded border border-pink-200">Hari: -</span>
-                            </div>
-                            <input type="date" id="pers-weekly-end-date" onchange="window.onPersonalityDateChange()" onclick="this.showPicker && this.showPicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-pink-500 outline-none transition cursor-pointer" />
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Rombel / Kelas</label>
-                            <select id="pers-weekly-class-select" onchange="window.loadWeeklyPersonalityData()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-pink-500 outline-none transition cursor-pointer">
-                                <!-- Populated dynamically -->
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Desktop Table View for Weekly -->
-                <div id="pers-weekly-desktop-table-wrap" class="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs border-collapse">
-                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold" id="pers-weekly-table-head">
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 bg-white" id="pers-weekly-table-body">
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Mobile Cards View for Weekly -->
-                <div class="lg:hidden space-y-3" id="pers-weekly-cards-container">
-                </div>
-                
-                <div id="empty-pers-weekly" class="hidden py-12 px-4 text-center text-gray-500 bg-white rounded-2xl border border-gray-200 shadow-sm">
-                    <i class="fa-solid fa-folder-open text-4xl mb-2 text-gray-300 block"></i>
-                    <span class="text-sm font-medium">Tidak ada data kepribadian untuk periode yang dipilih.</span>
-                </div>
-            </div>
         </div>
     </template>
 
@@ -3526,48 +3476,33 @@
         </div>
     </div>
 
-    <!-- Modal Lingkup Materi & Tujuan Pembelajaran (TP) Penilaian -->
-    <div id="lingkup-materi-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] hidden flex items-end md:items-center justify-center md:p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-300 pb-safe" id="lingkup-materi-modal-content">
-            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
+    <!-- Modal Detail TP & Lingkup Materi (Read-Only saat diklik dari Kolom Nilai) -->
+    <div id="tp-detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[210] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300" onclick="window.closeTPDetailModal()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-all duration-300" id="tp-detail-modal-content" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-amber-50/60">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center text-sm font-bold shadow-xs">
-                        <i class="fa-solid fa-bullseye"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-gray-800" id="lingkup-materi-modal-title">Tujuan Pembelajaran</h3>
-                        <p class="text-xs text-gray-500 mt-0.5" id="lingkup-materi-modal-subtitle">Atur lingkup materi & capaian kompetensi</p>
-                    </div>
+                    <span id="tp-detail-badge" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold text-xs shadow-xs">TP 1</span>
+                    <h3 class="text-sm font-bold text-gray-800" id="tp-detail-col-label">Rincian Tujuan Pembelajaran</h3>
                 </div>
-                <button type="button" onclick="window.closeModalLingkupMateri()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-200/60 active:scale-95 cursor-pointer">
+                <button type="button" onclick="window.closeTPDetailModal()" class="text-gray-400 hover:text-red-500 transition w-8 h-8 flex justify-center items-center rounded-full hover:bg-white active:scale-95 cursor-pointer">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            
-            <form id="form-lingkup-materi" onsubmit="window.saveLingkupMateri(event)" class="p-5 space-y-4">
-                <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 flex items-start gap-2.5 text-xs text-amber-900">
-                    <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
-                    <span>Lingkup materi dan TP ini digunakan untuk membuka input nilai kolom dan diakumulasikan otomatis ke dalam deskripsi capaian Rapor Digital.</span>
+            <div class="p-5 space-y-4">
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                    <span class="block text-[10px] font-bold text-amber-700 uppercase tracking-wider mb-1">Lingkup Materi / Pokok Bahasan</span>
+                    <p id="tp-detail-materi" class="text-xs sm:text-sm font-semibold text-gray-800 leading-relaxed break-words">-</p>
                 </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Lingkup Materi / Pokok Bahasan</label>
-                    <textarea id="input-lingkup-materi" rows="2" required placeholder="Contoh: Operasi Aljabar, Eksponen dan Logaritma, Teks Negosiasi" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-xs sm:text-sm rounded-xl p-3 outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition resize-none"></textarea>
+                <div class="bg-amber-50/40 p-3.5 rounded-xl border border-amber-200/70">
+                    <span class="block text-[10px] font-bold text-amber-800 uppercase tracking-wider mb-1">Tujuan Pembelajaran (TP)</span>
+                    <p id="tp-detail-text" class="text-xs sm:text-sm font-medium text-gray-800 leading-relaxed break-words">-</p>
                 </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tujuan Pembelajaran (TP)</label>
-                    <textarea id="input-tujuan-pembelajaran" rows="3" required placeholder="Contoh: Mampu menyelesaikan masalah kontekstual yang berkaitan dengan sistem persamaan linear dua variabel dengan benar" class="w-full bg-slate-50 border border-gray-300 text-gray-800 text-xs sm:text-sm rounded-xl p-3 outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition resize-none"></textarea>
-                </div>
-
-                <div class="pt-2 flex gap-3">
-                    <button type="button" onclick="window.closeModalLingkupMateri()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition active:scale-95 cursor-pointer">Batal</button>
-                    <button type="submit" id="btn-save-lingkup-materi" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition shadow-md shadow-yellow-500/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Simpan TP</span>
+                <div class="pt-1 flex justify-end">
+                    <button type="button" onclick="window.closeTPDetailModal()" class="w-full sm:w-auto px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer">
+                        Tutup
                     </button>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 
@@ -3639,7 +3574,6 @@
                     timeSlots: window.getDefaultTimeSlotsList ? window.getDefaultTimeSlotsList() : [],
                     holidays: [],
                     attendanceRecords: {},
-                    personalityRecords: {},
                     gradesRecords: {},
                     financeConfig: { amountGanjil: 0, amountGenap: 0 },
                     transactions: [],
@@ -3652,7 +3586,7 @@
                     const collectionsToWipe = [
                         'staff', 'students', 'classes', 'mapel', 'ekskul',
                         'schedules', 'alumni', 'penanganan', 'announcements',
-                        'transactions', 'perangkat', 'attendance', 'personality', 'grades'
+                        'transactions', 'perangkat', 'attendance', 'grades'
                     ];
 
                     for (const colName of collectionsToWipe) {
@@ -4286,7 +4220,6 @@
             if (document.getElementById('table-penanganan')) window.renderPenangananTable();
             if (document.getElementById('table-finance-rekap')) window.loadFinanceData();
             if (document.getElementById('attendance-class')) window.loadAttendanceData();
-            if (document.getElementById('personality-class')) window.loadPersonalityData();
             if (document.getElementById('staff-attendance-date')) window.loadStaffAttendanceData();
             if (document.getElementById('grades-class')) window.loadGradesData();
             if (document.getElementById('rapor-digital-class')) window.initRaporDigitalView();
@@ -4311,7 +4244,6 @@
                 timeSlots: [],
                 holidays: [],
                 attendanceRecords: {},
-                personalityRecords: {},
                 gradesRecords: {}, // Store grades memory
                 financeConfig: { amountGanjil: 0, amountGenap: 0 },
                 transactions: [],
@@ -5005,7 +4937,6 @@
                 { id: 'charts', icon: 'fa-chart-line', text: 'Grafik Analitik', roles: ['admin', 'staff'] },
                 { id: 'master', icon: 'fa-sliders', text: 'Halaman Master', roles: ['admin'] },
                 { id: 'attendance', icon: 'fa-clipboard-user', text: 'Absensi Siswa', roles: ['admin', 'staff'] },
-                { id: 'personality', icon: 'fa-star', text: 'Kepribadian', roles: ['admin', 'staff', 'student'] },
                 { id: 'grades', icon: 'fa-star-half-stroke', text: 'Nilai Siswa', roles: ['admin', 'staff', 'student'] },
                 { id: 'rapor-digital', icon: 'fa-file-invoice', text: 'Rapor Digital', roles: ['admin', 'staff'] },
                 { id: 'finance', icon: 'fa-wallet', text: 'Keuangan', roles: isBendahara ? ['admin', 'staff', 'student'] : ['admin', 'student'] },
@@ -5027,7 +4958,6 @@
             
             const mobileMenus = [
                 { id: 'dashboard', icon: 'fa-chart-pie', text: 'Dasbor', roles: ['admin', 'staff', 'student'] },
-                { id: 'personality', icon: 'fa-star', text: 'Sikap', roles: ['student'] },
                 { id: 'finance', icon: 'fa-wallet', text: 'Keuangan', roles: ['student'] },
                 { id: 'grades', icon: 'fa-star-half-stroke', text: 'Nilai', roles: ['student'] },
                 { id: 'charts', icon: 'fa-chart-line', text: 'Grafik', roles: ['admin', 'staff'] },
@@ -5117,9 +5047,6 @@
                 }
                 if (viewId === 'attendance') {
                     setTimeout(() => window.initAttendanceView(), 50);
-                }
-                if (viewId === 'personality') {
-                    setTimeout(() => window.initPersonalityView(), 50);
                 }
                 if (viewId === 'finance') {
                     setTimeout(() => window.initFinanceView(), 50);
@@ -5216,7 +5143,6 @@
                 if (document.getElementById('table-staff')) renderStaffTable();
                 if (document.getElementById('table-schedules')) window.renderSchedulesTable();
                 if (document.getElementById('attendance-class')) window.updateAttendanceClassOptions();
-                if (document.getElementById('personality-class')) window.updatePersonalityClassOptions();
                 window.saveAppStateDataToCache();
                 window.updateDashboardStatsDebounced();
             }, (error) => console.warn("Snapshot error (Staff Universal):", error));
@@ -5242,7 +5168,6 @@
                 if (document.getElementById('detail-rombel-name') && window.appState.currentRombelId) window.renderRombelDetail(window.appState.currentRombelId);
                 if (document.getElementById('table-schedules')) window.renderSchedulesTable();
                 if (document.getElementById('attendance-class')) window.updateAttendanceClassOptions();
-                if (document.getElementById('personality-class')) window.updatePersonalityClassOptions();
                 if (document.getElementById('filter-students-class')) window.renderStudentsTable();
                 if (document.getElementById('holiday-class-checkboxes-container')) window.populateHolidayClassOptions();
                 window.saveAppStateDataToCache();
@@ -5256,7 +5181,6 @@
                 window.harmonizeAllRoleData();
                 if (document.getElementById('table-schedules')) window.renderSchedulesTable();
                 if (document.getElementById('attendance-class')) window.updateAttendanceClassOptions();
-                if (document.getElementById('personality-class')) window.updatePersonalityClassOptions();
                 window.saveAppStateDataToCache();
                 window.updateDashboardStatsDebounced();
             }, (error) => console.warn("Snapshot error (Schedules Universal):", error));
@@ -6149,18 +6073,12 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="grid grid-cols-3 gap-3">
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     <button type="button" onclick="window.appState.specialAccessMode=null; navigate('attendance')" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 hover:bg-indigo-50/70 text-slate-700 rounded-xl transition shadow-2xs active:scale-95 group border border-slate-200/70 cursor-pointer">
                                         <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform shadow-xs">
                                             <i class="fa-solid fa-clipboard-user"></i>
                                         </div>
                                         <span class="text-xs font-bold leading-tight text-center text-gray-800">Absensi Siswa</span>
-                                    </button>
-                                    <button type="button" onclick="window.appState.specialAccessMode=null; navigate('personality')" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 hover:bg-pink-50/70 text-slate-700 rounded-xl transition shadow-2xs active:scale-95 group border border-slate-200/70 cursor-pointer">
-                                        <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform shadow-xs">
-                                            <i class="fa-solid fa-star"></i>
-                                        </div>
-                                        <span class="text-xs font-bold leading-tight text-center text-gray-800">Sikap Siswa</span>
                                     </button>
                                     <button type="button" onclick="window.appState.specialAccessMode=null; navigate('grades')" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 hover:bg-yellow-50/70 text-slate-700 rounded-xl transition shadow-2xs active:scale-95 group border border-slate-200/70 cursor-pointer">
                                         <div class="w-10 h-10 rounded-xl bg-yellow-100 text-yellow-600 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform shadow-xs">
@@ -6235,13 +6153,22 @@
 
                                     let badgeClass = 'bg-gray-100 text-gray-500 border border-gray-200 font-medium'; 
                                     let statusText = status;
-                                    
-                                    if (status === 'Hadir' || status === 'H') { badgeClass = 'bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold'; statusText = 'Hadir'; }
-                                    else if (status === 'Sakit' || status === 'S') { badgeClass = 'bg-blue-100 text-blue-700 border border-blue-200 font-bold'; statusText = 'Sakit'; }
-                                    else if (status === 'Izin' || status === 'I') { badgeClass = 'bg-amber-100 text-amber-700 border border-amber-200 font-bold'; statusText = 'Izin'; }
-                                    else if (status === 'Alpa' || status === 'A') { badgeClass = 'bg-red-100 text-red-700 border border-red-200 font-bold'; statusText = 'Alpa'; }
-                                    else if (status === 'Libur' || status === 'LBR') { badgeClass = 'bg-purple-100 text-purple-700 border border-purple-200 font-bold'; statusText = 'Libur'; }
-                                    else if (status === 'Belum Absen' || status === 'BA') { badgeClass = 'bg-gray-100 text-gray-500 border border-gray-200 font-medium'; statusText = 'Belum Absen'; }
+                                    let invalNote = '';
+
+                                    const invalMatch = String(status).match(/^(.*?)\s*\((diinval oleh\s+.*?)\)$/i);
+                                    if (invalMatch) {
+                                        statusText = invalMatch[1].trim();
+                                        invalNote = invalMatch[2].trim();
+                                    }
+
+                                    const lowerStat = String(statusText).toLowerCase();
+                                    if (lowerStat === 'hadir' || lowerStat === 'h') { badgeClass = 'bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold'; statusText = 'Hadir'; }
+                                    else if (lowerStat.includes('sakit') || lowerStat === 's') { badgeClass = 'bg-blue-100 text-blue-700 border border-blue-200 font-bold'; statusText = 'Sakit'; }
+                                    else if (lowerStat.includes('izin') || lowerStat === 'i') { badgeClass = 'bg-amber-100 text-amber-700 border border-amber-200 font-bold'; statusText = 'Izin'; }
+                                    else if (lowerStat.includes('dinas')) { badgeClass = 'bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold'; }
+                                    else if (lowerStat.includes('alpa') || lowerStat === 'a') { badgeClass = 'bg-red-100 text-red-700 border border-red-200 font-bold'; statusText = 'Alpa'; }
+                                    else if (lowerStat === 'libur' || lowerStat === 'lbr') { badgeClass = 'bg-purple-100 text-purple-700 border border-purple-200 font-bold'; statusText = 'Libur'; }
+                                    else if (lowerStat === 'belum absen' || lowerStat === 'ba') { badgeClass = 'bg-gray-100 text-gray-500 border border-gray-200 font-medium'; statusText = 'Belum Absen'; }
 
                                     const isSlotHadir = statusText === 'Hadir';
                                     const slotSelfiePhoto = stRecords[`_selfiePhoto_${sch.id}`] || null;
@@ -6261,32 +6188,43 @@
                                     }
 
                                     let quickSelfieBtn = '';
-                                    if (!isSlotHadir && statusText === 'Belum Absen' && isActiveNow) {
+                                    if (!isSlotHadir && statusText === 'Belum Absen' && isActiveNow && !invalNote) {
                                         quickSelfieBtn = `
-                                            <button type="button" onclick="window.openStaffSelfieModal()" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs active:scale-95 transition cursor-pointer">
+                                            <button type="button" onclick="window.openStaffSelfieModal()" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs active:scale-95 transition cursor-pointer shrink-0">
                                                 <i class="fa-solid fa-camera text-[10px]"></i>
                                                 <span>Absen Jam Ini</span>
                                             </button>
                                         `;
                                     }
 
+                                    let invalBannerHtml = '';
+                                    if (invalNote) {
+                                        invalBannerHtml = `
+                                            <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-200/80 text-orange-800 text-[10px] font-semibold leading-snug break-words max-w-full">
+                                                <i class="fa-solid fa-people-arrows text-orange-500 text-[10px] shrink-0"></i>
+                                                <span class="break-words">${invalNote.charAt(0).toUpperCase() + invalNote.slice(1)}</span>
+                                            </div>
+                                        `;
+                                    }
+
                                     scheduleListHtml += `
-                                        <div class="flex items-center justify-between p-3 rounded-xl ${isActiveNow ? 'bg-cyan-50/60 border-cyan-200 ring-1 ring-cyan-500/20' : 'bg-slate-50 border-slate-100'} border gap-3 hover:shadow-sm transition">
+                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl ${isActiveNow ? 'bg-cyan-50/60 border-cyan-200 ring-1 ring-cyan-500/20' : 'bg-slate-50 border-slate-100'} border gap-2.5 hover:shadow-sm transition">
                                             <div class="min-w-0 flex-1">
-                                                <div class="text-sm font-bold text-gray-800 truncate flex items-center gap-1.5">
-                                                    <span>${sch.activityName || sch.mapelName || '-'}</span>
-                                                    ${isActiveNow ? '<span class="bg-cyan-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider animate-pulse">Jam Aktif</span>' : ''}
+                                                <div class="text-sm font-bold text-gray-800 flex items-center gap-1.5 flex-wrap">
+                                                    <span class="truncate max-w-full">${sch.activityName || sch.mapelName || '-'}</span>
+                                                    ${isActiveNow ? '<span class="bg-cyan-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider animate-pulse shrink-0">Jam Aktif</span>' : ''}
                                                 </div>
-                                                <div class="text-[11px] text-gray-500 mt-0.5 flex items-center flex-wrap gap-x-2">
+                                                <div class="text-[11px] text-gray-500 mt-1 flex items-center flex-wrap gap-x-2.5 gap-y-1">
                                                     <span class="text-blue-600 font-medium"><i class="fa-solid fa-users text-[10px] mr-1"></i>${sch.className || 'Umum'}</span>
                                                     <span class="font-mono"><i class="fa-regular fa-clock text-[10px] mr-1"></i>${sch.time}</span>
                                                     ${slotSelfieTime ? `<span class="text-emerald-600 font-mono text-[10px]"><i class="fa-solid fa-check mr-0.5"></i>Absen: ${slotSelfieTime}</span>` : ''}
                                                 </div>
+                                                ${invalBannerHtml}
                                             </div>
-                                            <div class="shrink-0 flex items-center gap-2">
+                                            <div class="shrink-0 flex items-center justify-end gap-2 self-end sm:self-center w-full sm:w-auto pt-1.5 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
                                                 ${quickSelfieBtn}
                                                 ${slotSelfieThumb}
-                                                <span class="inline-flex items-center px-3 py-1 rounded-lg text-xs ${badgeClass}">${statusText}</span>
+                                                <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs whitespace-nowrap ${badgeClass}">${statusText}</span>
                                             </div>
                                         </div>
                                     `;
@@ -6429,7 +6367,7 @@
                                         <p class="text-xs text-gray-400">Pengelolaan master data, staf, kurikulum, pembelajaran, evaluasi, dan keuangan</p>
                                     </div>
                                 </div>
-                                <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">11 Menu</span>
+                                <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">10 Menu</span>
                             </div>
                             <div class="grid grid-cols-3 gap-3">
                                 <button type="button" onclick="navigate('master')" class="${!isAdmin ? 'hidden' : 'flex flex-col items-center justify-center p-3.5 bg-slate-50 hover:bg-indigo-50/70 text-slate-700 rounded-xl transition shadow-2xs active:scale-95 group border border-slate-200/70 cursor-pointer'}">
@@ -6479,12 +6417,6 @@
                                         <i class="fa-solid fa-file-invoice"></i>
                                     </div>
                                     <span class="text-xs font-bold leading-tight text-center text-gray-800">Rapor Digital</span>
-                                </button>
-                                <button type="button" onclick="navigate('personality')" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 hover:bg-pink-50/60 text-slate-700 rounded-xl transition shadow-2xs active:scale-95 group border border-slate-200/70 cursor-pointer">
-                                    <div class="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
-                                        <i class="fa-solid fa-star"></i>
-                                    </div>
-                                    <span class="text-xs font-bold leading-tight text-center text-gray-800">Kepribadian</span>
                                 </button>
                                 <button type="button" onclick="navigate('penanganan')" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 hover:bg-rose-50/60 text-slate-700 rounded-xl transition shadow-2xs active:scale-95 group border border-slate-200/70 cursor-pointer">
                                     <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
@@ -6698,11 +6630,6 @@
         window.onAttendanceDateChange = () => {
             window.syncDateRangePicker('weekly-start-date', 'weekly-end-date', 'weekly-start-day-name', 'weekly-end-day-name');
             window.loadWeeklyAttendanceData();
-        };
-
-        window.onPersonalityDateChange = () => {
-            window.syncDateRangePicker('pers-weekly-start-date', 'pers-weekly-end-date', 'pers-weekly-start-day-name', 'pers-weekly-end-day-name');
-            window.loadWeeklyPersonalityData();
         };
 
         window.onStaffAttendanceDateChange = () => {
@@ -6995,22 +6922,66 @@
 
                 doc.save(`Rekap_Nilai_Ekskul_${semesterLabel}_${className.replace(/\s+/g, '_')}_${ekskulName.replace(/\s+/g, '_')}.pdf`);
                 return UI.showToast('Ekspor Rekap Nilai Ekstrakurikuler PDF berhasil');
+            } else if (cat === 'kepribadian') {
+                const stateObj = window.currentGradesState || {};
+                const colCount = window.getKepribadianColCount(stateObj);
+                const colNums = Array.from({ length: colCount }, (_, idx) => idx + 1);
+                head = [["No", "Nama Siswa", "NISN", ...colNums.map(n => `Sikap ${n}`), "Rata-rata"]];
+                body = students.map((st, i) => {
+                    const rec = stateObj[st.id] || {};
+                    const cols = colNums.map(n => {
+                        let v = rec[`kepribadian${n}`];
+                        if (n === 1 && !v && rec.kepribadian) v = rec.kepribadian;
+                        return v || '-';
+                    });
+                    const avgLetter = window.calculateKepribadianAverage(rec, colCount);
+                    return [
+                        i + 1,
+                        st.name,
+                        st.nisn || '-',
+                        ...cols,
+                        avgLetter
+                    ];
+                });
+
+                doc.setFontSize(14);
+                doc.text(`Rekapitulasi Nilai Kepribadian Siswa`, 14, 15);
+                doc.setFontSize(10);
+                doc.text(`Mata Pelajaran: ${mapelName}`, 14, 22);
+                doc.text(`Kelas: ${className} | Semester: ${semesterLabel}`, 14, 27);
+
+                doc.autoTable({
+                    head: head,
+                    body: body,
+                    startY: 32,
+                    styles: { fontSize: 8.5, cellPadding: 2.5, halign: 'center' },
+                    columnStyles: { 0: { cellWidth: 12 }, 1: { halign: 'left' }, 2: { cellWidth: 32 } },
+                    headStyles: { fillColor: [202, 138, 4], halign: 'center' }
+                });
+
+                doc.save(`Rekap_Nilai_Kepribadian_${semesterLabel}_${className.replace(/\s+/g, '_')}_${mapelName.replace(/\s+/g, '_')}.pdf`);
+                return UI.showToast('Ekspor Rekap Nilai Kepribadian PDF berhasil');
             } else if (isMultiColumnCat) {
                 const catLabel = cat === 'tugas' ? 'Tgs' : (cat === 'lisan' ? 'Lsn' : (cat === 'uh' ? 'UH' : 'Prk'));
-                head = [["No", "Nama Siswa", "NISN", `${catLabel} 1`, `${catLabel} 2`, `${catLabel} 3`, `${catLabel} 4`, `${catLabel} 5`, `${catLabel} 6`, `${catLabel} 7`, `${catLabel} 8`, "Rata2"]];
+                const tpItems = window.getCategoryTPList(window.currentGradesState || {}, cat);
+                const colNums = tpItems.length > 0 ? tpItems.map((_, idx) => idx + 1) : [1];
+                head = [["No", "Nama Siswa", "NISN", ...colNums.map(num => `${catLabel} ${num}`), "Rata2"]];
                 body = students.map((st, i) => {
                     const rec = window.currentGradesState[st.id] || {};
-                    const t = [1,2,3,4,5,6,7,8].map(num => rec[`${cat}${num}`] !== undefined ? rec[`${cat}${num}`] : '');
+                    const t = colNums.map(num => rec[`${cat}${num}`] !== undefined ? rec[`${cat}${num}`] : '');
                     const validNums = t.filter(v => v !== '' && !isNaN(v)).map(Number);
                     const avg = validNums.length > 0 ? (validNums.reduce((a, b) => a + b, 0) / validNums.length).toFixed(1) : (rec[cat] || '-');
                     return [i + 1, st.name, st.nisn || '-', ...t, avg];
                 });
             } else {
-                head = [["No", "Nama Siswa", "NISN", "Tugas", "Lisan", "UH", "UAS", "Praktek", "PKL"]];
+                head = [["No", "Nama Siswa", "NISN", "Tugas", "Lisan", "UH", "UAS", "Praktek", "PKL", "Kepribadian"]];
                 body = students.map((st, i) => {
-                    const rec = window.currentGradesState[st.id] || { tugas: '', lisan: '', uh: '', uas: '', praktek: '', pkl: '' };
+                    const rec = window.currentGradesState[st.id] || { tugas: '', lisan: '', uh: '', uas: '', praktek: '', pkl: '', kepribadian: '' };
                     const getAvg = (prefix) => {
-                        const tList = [1,2,3,4,5,6,7,8].map(n => rec[`${prefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
+                        const tpItems = window.getCategoryTPList(window.currentGradesState || {}, prefix);
+                        const maxN = Math.max(tpItems.length, 8);
+                        const nums = Array.from({ length: maxN }, (_, idx) => idx + 1);
+                        const tList = nums.map(n => rec[`${prefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
                         if (tList.length > 0) {
                             return (tList.reduce((a, b) => a + b, 0) / tList.length).toFixed(1);
                         }
@@ -7021,7 +6992,7 @@
                         i + 1, 
                         st.name, 
                         st.nisn || '-', 
-                        getAvg('tugas'), getAvg('lisan'), getAvg('uh'), rec.uas || '', getAvg('praktek'), rec.pkl || ''
+                        getAvg('tugas'), getAvg('lisan'), getAvg('uh'), rec.uas || '', getAvg('praktek'), rec.pkl || '', rec.kepribadian || ''
                     ];
                 });
             }
@@ -7036,7 +7007,8 @@
                 const catNames = {
                     'tugas': 'Nilai Tugas (8 Kolom)', 'lisan': 'Tes Lisan (8 Kolom)', 
                     'uh': 'Ulangan Harian (8 Kolom)', 'uas': 'Ujian Akhir Semester', 
-                    'praktek': 'Nilai Praktek (8 Kolom)', 'pkl': 'Nilai PKL'
+                    'praktek': 'Nilai Praktek (8 Kolom)', 'pkl': 'Nilai PKL',
+                    'kepribadian': 'Nilai Kepribadian Siswa'
                 };
                 if (catNames[cat]) {
                     doc.text(`Fokus Kategori: ${catNames[cat]}`, 14, 32);
@@ -7268,7 +7240,7 @@
                             <div class="flex-1 min-w-0">
                                 <span class="text-xs font-bold text-gray-700 block truncate">Izin Mengabsen di Luar Jam</span>
                                 <span class="text-[10px] ${isFlexible ? 'text-emerald-700 font-semibold' : 'text-gray-400'} block truncate">
-                                    ${isFlexible ? 'Aktif: Bebas mengabsen & nilai sikap' : 'Non-aktif: Sesuai jadwal mengajar'}
+                                    ${isFlexible ? 'Aktif: Bebas mengabsen di luar jam' : 'Non-aktif: Sesuai jadwal mengajar'}
                                 </span>
                             </div>
 
@@ -7282,45 +7254,982 @@
             });
         };
 
-        window.toggleTeacherFlexibleAttendance = async (teacherId, isChecked) => {
-            const staffList = window.appState.data.staff || [];
-            const targetStaff = staffList.find(s => s.id === teacherId);
-            if (!targetStaff) return;
+        // Helper untuk mengambil daftar TP & Lingkup Materi terpadu (berlaku untuk semua kategori penilaian berbasis TP)
+        window.getCategoryTPList = (stateObj, catPrefix = 'tugas') => {
+            if (!stateObj) return [];
+            if (Array.isArray(stateObj['_tp_list']) && stateObj['_tp_list'].length > 0) {
+                return stateObj['_tp_list'];
+            }
+            const prefixes = ['tugas', 'lisan', 'uh', 'praktek'];
+            for (const p of prefixes) {
+                if (Array.isArray(stateObj[`_tp_list_${p}`]) && stateObj[`_tp_list_${p}`].length > 0) {
+                    return stateObj[`_tp_list_${p}`];
+                }
+            }
+            const migrated = [];
+            const checkPrefix = catPrefix && prefixes.includes(catPrefix) ? catPrefix : 'tugas';
+            for (let i = 1; i <= 20; i++) {
+                const colId = `${checkPrefix}${i}`;
+                const m = stateObj[`_lingkup_${colId}_materi`];
+                const t = stateObj[`_lingkup_${colId}_tp`];
+                if (m || t) {
+                    migrated.push({
+                        id: `tp${i}`,
+                        materi: m || '',
+                        tp: t || ''
+                    });
+                }
+            }
+            return migrated;
+        };
 
-            // Cari semua data staf yang memiliki nomor sesi atau nama sama (jika ada relasi multi-record)
-            const matchedStaff = staffList.filter(s => 
-                s.id === teacherId ||
-                (s.session_number && targetStaff.session_number && String(s.session_number).trim() === String(targetStaff.session_number).trim()) ||
-                (s.name && targetStaff.name && String(s.name).trim().toLowerCase() === String(targetStaff.name).trim().toLowerCase())
-            );
+        window.renderGradesTable = () => {
+            const classId = document.getElementById('grades-class')?.value;
+            const mapelId = document.getElementById('grades-mapel')?.value;
+            const thead = document.getElementById('grades-table-head');
+            const tbody = document.getElementById('table-grades');
+            const emptyEl = document.getElementById('empty-grades');
 
-            matchedStaff.forEach(st => {
-                st.allowFlexibleAttendance = isChecked;
+            if (!thead || !tbody) return;
+
+            if (!classId || !mapelId) {
+                thead.innerHTML = '';
+                tbody.innerHTML = '';
+                if (emptyEl) {
+                    emptyEl.classList.remove('hidden');
+                    emptyEl.innerHTML = '<i class="fa-solid fa-clipboard-question text-4xl mb-2 text-gray-300 block"></i><span class="text-sm font-medium mt-2 block">Pilih Rombel dan Mata Pelajaran untuk melihat data nilai.</span>';
+                }
+                return;
+            }
+
+            let studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
+            if (window.appState.role === 'student' && window.appState.currentUser) {
+                const me = window.appState.currentUser;
+                studentsInClass = studentsInClass.filter(s => s.id === me.id || (s.nisn && me.nisn && String(s.nisn).trim() === String(me.nisn).trim()));
+            }
+            studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+            if (studentsInClass.length === 0) {
+                thead.innerHTML = '';
+                tbody.innerHTML = '';
+                if (emptyEl) {
+                    emptyEl.classList.remove('hidden');
+                    emptyEl.innerHTML = '<i class="fa-solid fa-users-slash text-4xl mb-2 text-gray-300 block"></i><span class="text-sm font-medium mt-2 block">Belum ada siswa di rombel ini.</span>';
+                }
+                return;
+            }
+
+            const cat = window.currentGradeCategory;
+            const isReadOnlyViewer = window.appState.specialAccessMode === 'kepsek' || window.appState.specialAccessMode === 'waka' || window.appState.specialAccessMode === 'walikelas' || window.appState.role === 'student';
+
+            // Render khusus untuk Kategori Nilai Ekstrakurikuler (Hanya Predikat)
+            if (cat === 'ekskul') {
+                if (emptyEl) emptyEl.classList.add('hidden');
+                thead.innerHTML = `
+                    <tr class="bg-gray-50 text-gray-600 text-xs border-b border-gray-200">
+                        <th class="p-3 w-12 text-center font-semibold align-top">No</th>
+                        <th class="p-3 font-semibold min-w-[200px] align-top">Nama Siswa</th>
+                        <th class="p-3 text-center w-52 font-semibold border-l border-gray-200/80 align-top">Predikat</th>
+                    </tr>
+                `;
+
+                tbody.innerHTML = studentsInClass.map((st, idx) => {
+                    if (!window.currentGradesState[st.id]) window.currentGradesState[st.id] = {};
+                    const rec = window.currentGradesState[st.id];
+                    const predikat = rec.ekskul_predikat || 'Sangat Baik';
+
+                    return `
+                        <tr class="hover:bg-yellow-50/20 transition">
+                            <td class="p-3 text-center text-gray-400 font-mono">${idx + 1}</td>
+                            <td class="p-3">
+                                <div class="font-bold text-gray-800 text-xs">${st.name}</div>
+                                <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
+                            </td>
+                            <td class="p-2 text-center border-l border-gray-100">
+                                <select onchange="window.setEkskulGrade('${st.id}', 'predikat', this.value)" class="w-full max-w-[180px] h-8 px-2 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-yellow-500 cursor-pointer mx-auto" ${isReadOnlyViewer ? 'disabled' : ''}>
+                                    <option value="Sangat Baik" ${predikat === 'Sangat Baik' ? 'selected' : ''}>Sangat Baik</option>
+                                    <option value="Baik" ${predikat === 'Baik' ? 'selected' : ''}>Baik</option>
+                                    <option value="Cukup" ${predikat === 'Cukup' ? 'selected' : ''}>Cukup</option>
+                                    <option value="Kurang" ${predikat === 'Kurang' ? 'selected' : ''}>Kurang</option>
+                                </select>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+                return;
+            }
+
+            // Render khusus untuk Kategori Nilai Kepribadian Siswa (Input Huruf A, B, C, D + Kolom Rata-rata)
+            if (cat === 'kepribadian') {
+                if (emptyEl) emptyEl.classList.add('hidden');
+                const stateObj = window.currentGradesState || {};
+                const colCount = window.getKepribadianColCount(stateObj);
+                const colNums = Array.from({ length: colCount }, (_, idx) => idx + 1);
+
+                thead.innerHTML = `
+                    <tr class="bg-gray-50 text-gray-600 text-xs border-b border-gray-200">
+                        <th class="p-3 w-12 text-center font-semibold align-top">No</th>
+                        <th class="p-3 font-semibold min-w-[180px] align-top">
+                            <div class="flex items-center justify-between gap-2">
+                                <span>Nama Siswa</span>
+                                ${!isReadOnlyViewer ? `
+                                    <button type="button" onclick="window.addKepribadianColumn()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-yellow-500 hover:bg-yellow-600 text-white font-bold text-[10px] shadow-xs transition active:scale-95 cursor-pointer" title="Tambah Kolom Nilai Kepribadian">
+                                        <i class="fa-solid fa-plus text-[9px]"></i>
+                                        <span>Tambah Kolom</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </th>
+                        ${colNums.map(num => `
+                            <th class="p-2.5 text-center w-28 font-semibold align-top border-l border-gray-200/80">
+                                <div class="flex items-center justify-center gap-1">
+                                    <span class="font-bold text-gray-800 text-xs">Sikap ${num}</span>
+                                    ${(!isReadOnlyViewer && colCount > 1 && num === colCount) ? `
+                                        <button type="button" onclick="window.removeKepribadianColumn(${num})" class="text-red-400 hover:text-red-600 w-4 h-4 rounded flex items-center justify-center transition cursor-pointer" title="Hapus Kolom Sikap ${num}">
+                                            <i class="fa-solid fa-xmark text-[10px]"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                                <div class="text-[9px] text-gray-400 font-normal mt-0.5">Huruf (A - D)</div>
+                            </th>
+                        `).join('')}
+                        <th class="p-2.5 text-center w-28 font-semibold align-top bg-yellow-50/50 border-l border-gray-200/80">
+                            <div class="font-bold text-gray-700">Rata-rata</div>
+                            <div class="text-[9px] text-gray-400 font-normal mt-0.5">Otomatis</div>
+                        </th>
+                    </tr>
+                `;
+
+                const letterOptions = ['', 'A', 'B', 'C', 'D'];
+
+                tbody.innerHTML = studentsInClass.map((st, idx) => {
+                    if (!window.currentGradesState[st.id]) window.currentGradesState[st.id] = {};
+                    const rec = window.currentGradesState[st.id];
+                    const avgLetter = window.calculateKepribadianAverage(rec, colCount);
+
+                    return `
+                        <tr class="hover:bg-yellow-50/20 transition">
+                            <td class="p-3 text-center text-gray-400 font-mono">${idx + 1}</td>
+                            <td class="p-3">
+                                <div class="font-bold text-gray-800 text-xs">${st.name}</div>
+                                <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
+                            </td>
+                            ${colNums.map(num => {
+                                let rawVal = rec[`kepribadian${num}`];
+                                if (num === 1 && !rawVal && rec.kepribadian) {
+                                    rawVal = rec.kepribadian;
+                                }
+                                const val = rawVal ? String(rawVal).toUpperCase() : '';
+                                return `
+                                    <td class="p-2 text-center border-l border-gray-100">
+                                        <select onchange="window.setKepribadianGrade('${st.id}', ${num}, this.value)" class="w-20 h-8 px-1.5 py-1 text-center text-xs font-bold rounded-lg border border-gray-200 bg-gray-50 outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition cursor-pointer mx-auto" ${isReadOnlyViewer ? 'disabled' : ''}>
+                                            ${letterOptions.map(opt => `<option value="${opt}" ${val === opt ? 'selected' : ''}>${opt === '' ? '-' : opt}</option>`).join('')}
+                                        </select>
+                                    </td>
+                                `;
+                            }).join('')}
+                            <td class="p-2 text-center border-l border-gray-100 bg-yellow-50/40">
+                                <span class="font-mono font-bold text-xs text-yellow-700">${avgLetter}</span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+                return;
+            }
+
+            const multiColumnConfigs = {
+                tugas: { prefix: 'tugas', labelPrefix: 'Tugas' },
+                lisan: { prefix: 'lisan', labelPrefix: 'Lisan' },
+                uh: { prefix: 'uh', labelPrefix: 'UH' },
+                praktek: { prefix: 'praktek', labelPrefix: 'Praktek' }
+            };
+
+            const state = window.currentGradesState || {};
+            let activeCats = [];
+
+            if (multiColumnConfigs[cat]) {
+                const conf = multiColumnConfigs[cat];
+                const tpList = window.getCategoryTPList(state, conf.prefix);
+
+                if (tpList.length === 0) {
+                    thead.innerHTML = '';
+                    tbody.innerHTML = '';
+                    if (emptyEl) {
+                        emptyEl.classList.remove('hidden');
+                        emptyEl.innerHTML = `
+                            <div class="max-w-md mx-auto py-4 px-3">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center text-2xl mx-auto mb-3 border border-amber-200/60">
+                                    <i class="fa-solid fa-bullseye"></i>
+                                </div>
+                                <p class="text-sm font-bold text-gray-800">Belum Ada Tujuan Pembelajaran & Lingkup Materi</p>
+                                <p class="text-xs text-gray-500 mt-1 leading-relaxed">Tambahkan Tujuan Pembelajaran & Lingkup Materi terlebih dahulu agar kolom input <strong>${conf.labelPrefix}</strong> otomatis terbentuk.</p>
+                                ${!isReadOnlyViewer ? `
+                                    <button type="button" onclick="window.openTPConfigFromGradeInput('${conf.prefix}')" class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold shadow-md shadow-amber-500/20 transition active:scale-95 cursor-pointer">
+                                        <i class="fa-solid fa-plus-circle"></i>
+                                        <span>Kelola TP & Lingkup Materi</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+                    return;
+                }
+
+                activeCats = tpList.map((item, idx) => ({
+                    id: `${conf.prefix}${idx + 1}`,
+                    label: `${conf.labelPrefix} ${idx + 1}`,
+                    tpIndex: idx + 1,
+                    materi: item.materi || '',
+                    tp: item.tp || ''
+                }));
+                activeCats.push({ id: `${conf.prefix}_avg`, label: 'Rata-rata', isReadOnly: true });
+            } else {
+                const allCats = [
+                    { id: 'tugas', label: 'Tugas' },
+                    { id: 'lisan', label: 'Lisan' },
+                    { id: 'uh', label: 'UH' },
+                    { id: 'uas', label: 'UAS' },
+                    { id: 'praktek', label: 'Praktek' },
+                    { id: 'pkl', label: 'PKL' }
+                ];
+                activeCats = (cat === 'all' || !cat) ? allCats : allCats.filter(c => c.id === cat);
+            }
+
+            if (emptyEl) emptyEl.classList.add('hidden');
+
+            // Render thead: kolom langsung siap diisi dan hanya menampilkan tombol TP1, TP2, dst. yang dapat diklik
+            thead.innerHTML = `
+                <tr class="bg-gray-50 text-gray-600 text-xs border-b border-gray-200">
+                    <th class="p-3 w-10 text-center font-semibold align-top">No</th>
+                    <th class="p-3 font-semibold min-w-[150px] align-top">Nama Siswa</th>
+                    ${activeCats.map(c => {
+                        if (c.isReadOnly) {
+                            return `
+                                <th class="p-2.5 text-center w-20 font-semibold align-top bg-yellow-50/50 border-l border-gray-200/80">
+                                    <div class="font-bold text-gray-700">${c.label}</div>
+                                    <div class="text-[9px] text-gray-400 font-normal mt-1">Otomatis</div>
+                                </th>
+                            `;
+                        }
+                        const tpBtnHtml = c.tpIndex 
+                            ? `<button type="button" onclick="window.showTPDetailModal(${c.tpIndex - 1}, '${c.label}')" class="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-[10px] border border-amber-300/80 shadow-2xs transition active:scale-95 cursor-pointer" title="Klik untuk melihat detail TP${c.tpIndex}">
+                                    <i class="fa-solid fa-bullseye text-[9px] text-amber-600"></i>
+                                    <span>TP${c.tpIndex}</span>
+                               </button>`
+                            : '';
+
+                        return `
+                            <th class="p-2.5 text-center ${multiColumnConfigs[cat] ? 'w-28' : 'w-28'} font-semibold align-top border-l border-gray-200/80">
+                                <div class="font-bold text-gray-800 text-xs">${c.label}</div>
+                                ${tpBtnHtml}
+                            </th>
+                        `;
+                    }).join('')}
+                </tr>
+            `;
+
+            tbody.innerHTML = studentsInClass.map((st, idx) => {
+                if (!window.currentGradesState[st.id]) window.currentGradesState[st.id] = {};
+                const rec = window.currentGradesState[st.id];
+
+                // Hitung rata-rata jika dalam mode kategori multi-kolom (tugas, lisan, uh, praktek)
+                let avgVal = '-';
+                if (multiColumnConfigs[cat]) {
+                    const prefix = multiColumnConfigs[cat].prefix;
+                    const tpCount = activeCats.filter(c => !c.isReadOnly).length;
+                    const colIndices = Array.from({ length: tpCount }, (_, i) => i + 1);
+                    const vals = colIndices.map(n => rec[`${prefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
+                    if (vals.length > 0) {
+                        avgVal = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+                        rec[prefix] = avgVal;
+                    } else if (rec[prefix] !== undefined && rec[prefix] !== '') {
+                        avgVal = rec[prefix];
+                    }
+                }
+
+                const inputs = activeCats.map(c => {
+                    if (c.isReadOnly) {
+                        return `
+                            <td class="p-2 text-center border-l border-gray-100 bg-yellow-50/40">
+                                <span class="font-mono font-bold text-xs text-yellow-700">${avgVal}</span>
+                            </td>
+                        `;
+                    }
+                    const val = rec[c.id] !== undefined ? rec[c.id] : '';
+
+                    return `
+                        <td class="p-2 text-center border-l border-gray-100">
+                            <input type="number" min="0" max="100" value="${val}" onchange="window.setGrade('${st.id}', '${c.id}', this.value)" class="w-16 h-8 text-center text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition" ${isReadOnlyViewer ? 'disabled' : ''}>
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-yellow-50/20 transition">
+                        <td class="p-3 text-center text-gray-400 font-mono">${idx + 1}</td>
+                        <td class="p-3">
+                            <div class="font-bold text-gray-800 text-xs">${st.name}</div>
+                            <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
+                        </td>
+                        ${inputs}
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.getKepribadianColCount = (stateObj = window.currentGradesState) => {
+            if (!stateObj) return 1;
+            let count = Number(stateObj['_kepribadian_cols']) || 1;
+            Object.keys(stateObj).forEach(k => {
+                if (!k.startsWith('_') && typeof stateObj[k] === 'object' && stateObj[k] !== null) {
+                    const rec = stateObj[k];
+                    for (let i = 1; i <= 25; i++) {
+                        if (rec[`kepribadian${i}`]) {
+                            if (i > count) count = i;
+                        }
+                    }
+                }
             });
+            return Math.max(1, count);
+        };
 
-            // Jika yang diubah adalah akun staf yang sedang login saat ini, perbarui memori sesinya
-            if (window.appState.currentUser) {
-                const isCurrent = matchedStaff.some(s => s.id === window.appState.currentUser.id);
-                if (isCurrent) {
-                    window.appState.currentUser.allowFlexibleAttendance = isChecked;
-                    try {
-                        sessionStorage.setItem('ds_session_user', JSON.stringify(window.appState.currentUser));
-                    } catch(e) {}
+        window.calculateKepribadianAverage = (rec, colCount = 1) => {
+            if (!rec) return '-';
+            const letterToScore = { 'A': 4, 'B': 3, 'C': 2, 'D': 1 };
+            const scoreToLetter = { 4: 'A', 3: 'B', 2: 'C', 1: 'D' };
+            const scores = [];
+
+            for (let i = 1; i <= colCount; i++) {
+                let v = rec[`kepribadian${i}`];
+                if (i === 1 && !v && rec.kepribadian) {
+                    v = rec.kepribadian;
+                }
+                const clean = String(v || '').toUpperCase().trim();
+                if (letterToScore[clean]) {
+                    scores.push(letterToScore[clean]);
                 }
             }
 
+            if (scores.length === 0) return '-';
+            const avgScore = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+            return scoreToLetter[avgScore] || '-';
+        };
+
+        window.addKepribadianColumn = () => {
+            if (!window.currentGradesState) window.currentGradesState = {};
+            const curCount = window.getKepribadianColCount(window.currentGradesState);
+            window.currentGradesState['_kepribadian_cols'] = curCount + 1;
+            window.renderGradesTable();
+            window.autoSaveGrades();
+            UI.showToast(`Kolom Sikap ${curCount + 1} berhasil ditambahkan`);
+        };
+
+        window.removeKepribadianColumn = (colNum) => {
+            if (!window.currentGradesState) return;
+            const curCount = window.getKepribadianColCount(window.currentGradesState);
+            if (curCount <= 1) return;
+
+            window.openGenericActionModal(
+                "Hapus Kolom Nilai Kepribadian",
+                `Apakah Anda yakin ingin menghapus kolom Sikap ${colNum}? Seluruh nilai kepribadian siswa pada kolom ini akan ikut terhapus.`,
+                "fa-triangle-exclamation",
+                "red",
+                async () => {
+                    Object.keys(window.currentGradesState).forEach(k => {
+                        if (!k.startsWith('_') && typeof window.currentGradesState[k] === 'object' && window.currentGradesState[k] !== null) {
+                            const rec = window.currentGradesState[k];
+                            delete rec[`kepribadian${colNum}`];
+                            const avg = window.calculateKepribadianAverage(rec, curCount - 1);
+                            rec.kepribadian = avg !== '-' ? avg : '';
+                        }
+                    });
+
+                    window.currentGradesState['_kepribadian_cols'] = curCount - 1;
+                    window.renderGradesTable();
+                    await window.autoSaveGrades();
+                    UI.showToast(`Kolom Sikap ${colNum} berhasil dihapus`);
+                },
+                "Ya, Hapus Kolom"
+            );
+        };
+
+        window.setKepribadianGrade = (studentId, colIndex, val) => {
+            if (!window.currentGradesState[studentId]) window.currentGradesState[studentId] = {};
+            const rec = window.currentGradesState[studentId];
+            const cleanVal = String(val || '').toUpperCase().trim();
+            const validVal = ['A', 'B', 'C', 'D'].includes(cleanVal) ? cleanVal : '';
+
+            rec[`kepribadian${colIndex}`] = validVal;
+            const colCount = window.getKepribadianColCount(window.currentGradesState);
+            const avg = window.calculateKepribadianAverage(rec, colCount);
+            rec.kepribadian = avg !== '-' ? avg : '';
+
+            window.renderGradesTable();
+            window.autoSaveGrades();
+        };
+
+        window.setGrade = (studentId, cat, val) => {
+            if (!window.currentGradesState[studentId]) window.currentGradesState[studentId] = {};
+            window.currentGradesState[studentId][cat] = val;
+
+            // Jika menginput kolom bernomor (tugas, lisan, uh, praktek), otomatis sinkronkan nilai rata-rata induk
+            const matchedPrefix = ['tugas', 'lisan', 'uh', 'praktek'].find(p => cat.startsWith(p) && cat !== p);
+            if (matchedPrefix) {
+                const rec = window.currentGradesState[studentId];
+                const tpList = window.getCategoryTPList(window.currentGradesState || {}, matchedPrefix);
+                const maxCols = Math.max(tpList.length, 1);
+                const colIndices = Array.from({ length: maxCols }, (_, i) => i + 1);
+                const vals = colIndices.map(n => rec[`${matchedPrefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
+                if (vals.length > 0) {
+                    rec[matchedPrefix] = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+                } else {
+                    rec[matchedPrefix] = '';
+                }
+                window.renderGradesTable();
+            }
+
+            window.autoSaveGrades();
+        };
+
+        window.showTPDetailModal = (tpIdx, colLabel = '') => {
+            const tpList = window.getCategoryTPList(window.currentGradesState || {});
+            const item = tpList[tpIdx];
+            if (!item) return;
+
+            const modal = document.getElementById('tp-detail-modal');
+            const content = document.getElementById('tp-detail-modal-content');
+            if (!modal || !content) return;
+
+            const badgeEl = document.getElementById('tp-detail-badge');
+            const labelEl = document.getElementById('tp-detail-col-label');
+            const materiEl = document.getElementById('tp-detail-materi');
+            const textEl = document.getElementById('tp-detail-text');
+
+            if (badgeEl) badgeEl.textContent = `TP${tpIdx + 1}`;
+            if (labelEl) labelEl.textContent = colLabel ? `Rincian ${colLabel} (TP${tpIdx + 1})` : `Rincian Tujuan Pembelajaran ${tpIdx + 1}`;
+            if (materiEl) materiEl.textContent = item.materi || '-';
+            if (textEl) textEl.textContent = item.tp || '-';
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        };
+
+        window.closeTPDetailModal = () => {
+            const modal = document.getElementById('tp-detail-modal');
+            const content = document.getElementById('tp-detail-modal-content');
+            if (!modal || !content) return;
+
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 250);
+        };
+
+        // ==========================================
+        // HALAMAN TUJUAN PEMBELAJARAN & LINGKUP MATERI
+        // ==========================================
+        window.currentTPSemester = 'ganjil';
+        window.currentTPConfigState = {};
+
+        window.openTPConfigView = (presetClassId = null, presetMapelId = null) => {
+            const step1 = document.getElementById('grades-step-1');
+            const step2 = document.getElementById('grades-step-2');
+            const stepTP = document.getElementById('grades-step-tp');
+
+            if (step1) step1.classList.add('hidden');
+            if (step2) {
+                step2.classList.add('hidden');
+                step2.classList.remove('flex');
+            }
+            if (stepTP) {
+                stepTP.classList.remove('hidden');
+                stepTP.classList.add('flex');
+            }
+
+            const isReadOnlyViewer = window.appState.specialAccessMode === 'kepsek' || window.appState.specialAccessMode === 'waka' || window.appState.specialAccessMode === 'walikelas' || window.appState.role === 'student';
+            const formCard = document.getElementById('tp-form-card');
+            if (formCard) {
+                formCard.classList.toggle('hidden', isReadOnlyViewer);
+            }
+
+            const classSelect = document.getElementById('tp-config-class');
+
+            let classes = [...window.filterByActiveAcademicYear(window.appState.data.classes || [])];
+            if (classes.length === 0 && (window.appState.data.classes || []).length > 0) {
+                classes = [...(window.appState.data.classes || [])];
+            }
+            const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
+            classes.sort((a, b) => {
+                const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
+                if (diff !== 0) return diff;
+                return (a.name || '').localeCompare(b.name || '');
+            });
+
+            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
+            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
+            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
+            const isStudent = window.appState.role === 'student';
+            const isSupervisory = isSpecialWaka || isSpecialKepsek || window.appState.role === 'admin';
+
+            if (isStudent) {
+                const me = window.appState.currentUser || {};
+                const norm = (str) => String(str || '').trim().toLowerCase();
+                classes = classes.filter(c => c.id === me.classId || (c.name && me.className && norm(c.name) === norm(me.className)));
+            } else if (isSpecialWaliKelas) {
+                const me = window.appState.currentUser || {};
+                const norm = (str) => String(str || '').trim().toLowerCase();
+                classes = classes.filter(c => 
+                    (c.homeroomTeacherId && c.homeroomTeacherId === me.id) ||
+                    (c.homeroomTeacherName && me.name && norm(c.homeroomTeacherName) === norm(me.name))
+                );
+            } else if (window.appState.role === 'staff' && !isSupervisory) {
+                const me = window.appState.currentUser;
+                const mySchedules = (window.appState.data.schedules || []).filter(s => {
+                    const matchTeacher = window.isTeacherMatchingSchedule(me, s);
+                    const matchCat = s.category === 'mapel' || !s.category;
+                    return matchTeacher && matchCat;
+                });
+
+                const allowedClassIds = new Set();
+                const allowedClassNames = new Set();
+
+                mySchedules.forEach(s => {
+                    if (s.classId === 'all') {
+                        classes.forEach(c => allowedClassIds.add(c.id));
+                    } else {
+                        if (s.classId && s.classId.trim()) allowedClassIds.add(String(s.classId).trim());
+                        if (s.className && s.className.trim()) allowedClassNames.add(String(s.className).trim().toLowerCase());
+                    }
+                });
+
+                classes = classes.filter(c => 
+                    (c.id && allowedClassIds.has(String(c.id).trim())) || 
+                    (c.name && allowedClassNames.has(String(c.name).trim().toLowerCase()))
+                );
+            }
+
+            if (classSelect) {
+                if (isStudent && classes.length > 0) {
+                    classSelect.innerHTML = classes.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('');
+                    classSelect.value = classes[0].id;
+                    classSelect.disabled = true;
+                } else {
+                    classSelect.disabled = false;
+                    classSelect.innerHTML = classes.length > 0 
+                        ? `<option value="">-- Pilih Rombel --</option>` + classes.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('')
+                        : `<option value="">-- Tidak ada rombel --</option>`;
+                    if (presetClassId && classes.some(c => c.id === presetClassId)) {
+                        classSelect.value = presetClassId;
+                    } else if (classes.length === 1) {
+                        classSelect.value = classes[0].id;
+                    }
+                }
+            }
+
+            window.updateTPConfigMapelOptions(presetMapelId);
+            window.switchTPSemester(window.currentSemester || 'ganjil');
+        };
+
+        window.openTPConfigFromGradeInput = () => {
+            const curClassId = document.getElementById('grades-class')?.value || null;
+            const curMapelId = document.getElementById('grades-mapel')?.value || null;
+            window.openTPConfigView(curClassId, curMapelId);
+        };
+
+        window.closeTPConfigView = () => {
+            const step1 = document.getElementById('grades-step-1');
+            const stepTP = document.getElementById('grades-step-tp');
+            if (stepTP) {
+                stepTP.classList.add('hidden');
+                stepTP.classList.remove('flex');
+            }
+            if (step1) step1.classList.remove('hidden');
+        };
+
+        window.switchTPSemester = (sem) => {
+            window.currentTPSemester = sem;
+            window.currentSemester = sem;
+            const tabGanjil = document.getElementById('tab-tp-semester-ganjil');
+            const tabGenap = document.getElementById('tab-tp-semester-genap');
+
+            if (sem === 'ganjil') {
+                if (tabGanjil) tabGanjil.className = "flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-amber-500 text-amber-600 bg-amber-50/30 focus:outline-none cursor-pointer text-center";
+                if (tabGenap) tabGenap.className = "flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center";
+            } else {
+                if (tabGenap) tabGenap.className = "flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-amber-500 text-amber-600 bg-amber-50/30 focus:outline-none cursor-pointer text-center";
+                if (tabGanjil) tabGanjil.className = "flex-1 py-3 border-b-2 font-bold text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 focus:outline-none cursor-pointer text-center";
+            }
+
+            window.loadTPConfigData();
+        };
+
+        window.onTPClassChange = () => {
+            window.updateTPConfigMapelOptions();
+            window.loadTPConfigData();
+        };
+
+        window.updateTPConfigMapelOptions = (presetMapelId = null) => {
+            const classSelect = document.getElementById('tp-config-class');
+            const mapelSelect = document.getElementById('tp-config-mapel');
+            if (!classSelect || !mapelSelect) return;
+
+            const selectedClassId = classSelect.value;
+            const currentRombel = (window.appState.data.classes || []).find(c => c.id === selectedClassId);
+            const selectedClassName = currentRombel ? currentRombel.name : selectedClassId;
+
+            let itemsList = [...(window.appState.data.mapel || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+            if (!selectedClassId) {
+                mapelSelect.innerHTML = `<option value="">-- Pilih Rombel Terlebih Dahulu --</option>`;
+                return;
+            }
+
+            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
+            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
+            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
+            const isSupervisory = isSpecialWaka || isSpecialKepsek || isSpecialWaliKelas || window.appState.role === 'admin' || window.appState.role === 'student';
+
+            if (window.appState.role === 'staff' && !isSupervisory) {
+                const me = window.appState.currentUser;
+                const myClassSchedules = (window.appState.data.schedules || []).filter(s => {
+                    const matchTeacher = window.isTeacherMatchingSchedule(me, s);
+                    const matchClass = (s.classId === selectedClassId || s.classId === 'all' || 
+                                       (s.className && String(s.className).trim().toLowerCase() === String(selectedClassName).trim().toLowerCase()));
+                    const matchCat = s.category === 'mapel' || !s.category;
+                    return matchTeacher && matchClass && matchCat;
+                });
+
+                const allowedItemIds = new Set();
+                const allowedItemNames = new Set();
+
+                myClassSchedules.forEach(s => {
+                    if (s.activityId && s.activityId.trim()) allowedItemIds.add(String(s.activityId).trim());
+                    if (s.mapelId && s.mapelId.trim()) allowedItemIds.add(String(s.mapelId).trim());
+                    if (s.activityName && s.activityName.trim()) allowedItemNames.add(String(s.activityName).trim().toLowerCase());
+                    if (s.mapelName && s.mapelName.trim()) allowedItemNames.add(String(s.mapelName).trim().toLowerCase());
+                });
+
+                itemsList = itemsList.filter(item => 
+                    (item.id && allowedItemIds.has(String(item.id).trim())) || 
+                    (item.name && allowedItemNames.has(String(item.name).trim().toLowerCase()))
+                );
+            }
+
+            mapelSelect.innerHTML = itemsList.length > 0
+                ? `<option value="">-- Pilih Mapel --</option>` + itemsList.map(m => `<option value="${m.id}">${m.name} (${m.code})</option>`).join('')
+                : `<option value="">-- Tidak ada mapel di rombel ini --</option>`;
+
+            if (presetMapelId && itemsList.some(m => m.id === presetMapelId)) {
+                mapelSelect.value = presetMapelId;
+            } else if (itemsList.length === 1) {
+                mapelSelect.value = itemsList[0].id;
+            }
+        };
+
+        window.loadTPConfigData = async () => {
+            const classId = document.getElementById('tp-config-class')?.value;
+            const mapelId = document.getElementById('tp-config-mapel')?.value;
+
+            window.cancelTPEdit();
+
+            if (!classId || !mapelId) {
+                window.currentTPConfigState = {};
+                window.renderTPConfigList();
+                return;
+            }
+
+            const docKey = `${window.currentTPSemester}_${classId}_${mapelId}`;
+            window.currentTPConfigState = {};
+
+            if (window.appState.data.gradesRecords && window.appState.data.gradesRecords[docKey]) {
+                window.currentTPConfigState = JSON.parse(JSON.stringify(window.appState.data.gradesRecords[docKey]));
+            } else {
+                try {
+                    const snap = await getDoc(doc(db, getColPath('grades'), docKey));
+                    if (snap.exists() && snap.data().records) {
+                        window.currentTPConfigState = snap.data().records;
+                        if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
+                        window.appState.data.gradesRecords[docKey] = window.currentTPConfigState;
+                    }
+                } catch (e) {
+                    console.warn("Fetch TP config error:", e);
+                }
+            }
+
+            window.renderTPConfigList();
+        };
+
+        window.renderTPConfigList = () => {
+            const classId = document.getElementById('tp-config-class')?.value;
+            const mapelId = document.getElementById('tp-config-mapel')?.value;
+            const listContainer = document.getElementById('tp-list-container');
+            const emptyEl = document.getElementById('empty-tp-list');
+            const countBadge = document.getElementById('tp-count-badge');
+
+            if (!listContainer || !emptyEl) return;
+
+            if (!classId || !mapelId) {
+                listContainer.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                emptyEl.innerHTML = '<i class="fa-solid fa-clipboard-question text-3xl mb-2 text-gray-300 block"></i><span>Pilih Rombel dan Mata Pelajaran terlebih dahulu.</span>';
+                if (countBadge) countBadge.textContent = '0 TP';
+                return;
+            }
+
+            const tpList = window.getCategoryTPList(window.currentTPConfigState || {});
+            const isReadOnlyViewer = window.appState.specialAccessMode === 'kepsek' || window.appState.specialAccessMode === 'waka' || window.appState.specialAccessMode === 'walikelas' || window.appState.role === 'student';
+
+            if (countBadge) countBadge.textContent = `${tpList.length} TP (Otomatis ${tpList.length} Kolom Nilai)`;
+
+            if (tpList.length === 0) {
+                listContainer.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                emptyEl.innerHTML = `<i class="fa-solid fa-folder-open text-3xl mb-2 text-gray-300 block"></i><span>Belum ada Tujuan Pembelajaran & Lingkup Materi untuk mata pelajaran ini.</span>`;
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listContainer.innerHTML = tpList.map((item, idx) => `
+                <div class="p-4 hover:bg-amber-50/20 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0 flex-1">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold text-xs shrink-0 border border-amber-200">
+                            TP ${idx + 1}
+                        </span>
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="text-xs sm:text-sm font-bold text-gray-800 break-words">
+                                <span class="text-gray-400 font-semibold text-[11px] uppercase mr-1">Lingkup Materi:</span> ${item.materi || '-'}
+                            </div>
+                            <div class="text-xs text-gray-600 leading-relaxed break-words">
+                                <span class="text-gray-400 font-semibold text-[11px] uppercase mr-1">TP:</span> ${item.tp || '-'}
+                            </div>
+                        </div>
+                    </div>
+                    ${!isReadOnlyViewer ? `
+                        <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                            <button type="button" onclick="window.editTPItem(${idx})" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-semibold transition active:scale-95 cursor-pointer flex items-center gap-1">
+                                <i class="fa-solid fa-pen text-[10px]"></i> Edit
+                            </button>
+                            <button type="button" onclick="window.deleteTPItem(${idx})" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition active:scale-95 cursor-pointer flex items-center gap-1">
+                                <i class="fa-solid fa-trash text-[10px]"></i> Hapus
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        };
+
+        window.syncTPListToLegacyKeys = (stateObj, tpList) => {
+            if (!stateObj) return;
+            stateObj['_tp_list'] = tpList;
+            const prefixes = ['tugas', 'lisan', 'uh', 'praktek'];
+            prefixes.forEach(catPrefix => {
+                stateObj[`_tp_list_${catPrefix}`] = tpList.map((item, idx) => ({
+                    id: `${catPrefix}${idx + 1}`,
+                    materi: item.materi,
+                    tp: item.tp
+                }));
+                for (let i = 1; i <= 25; i++) {
+                    delete stateObj[`_lingkup_${catPrefix}${i}_materi`];
+                    delete stateObj[`_lingkup_${catPrefix}${i}_tp`];
+                }
+                tpList.forEach((item, idx) => {
+                    const colId = `${catPrefix}${idx + 1}`;
+                    stateObj[`_lingkup_${colId}_materi`] = item.materi;
+                    stateObj[`_lingkup_${colId}_tp`] = item.tp;
+                });
+            });
+        };
+
+        window.saveTPFromPage = async (e) => {
+            e.preventDefault();
+            const classId = document.getElementById('tp-config-class')?.value;
+            const mapelId = document.getElementById('tp-config-mapel')?.value;
+
+            if (!classId || !mapelId) {
+                return UI.showToast('Pilih Rombel dan Mata Pelajaran terlebih dahulu', 'error');
+            }
+
+            const materi = document.getElementById('tp-page-materi')?.value.trim();
+            const tp = document.getElementById('tp-page-tp')?.value.trim();
+            const editIdxStr = document.getElementById('tp-edit-index')?.value;
+
+            if (!materi || !tp) {
+                return UI.showToast('Lingkup materi dan tujuan pembelajaran wajib diisi', 'error');
+            }
+
+            const btn = document.getElementById('btn-submit-tp-page');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+                btn.disabled = true;
+            }
+
             try {
-                await Promise.all(matchedStaff.map(st => 
-                    updateDoc(doc(db, getColPath('staff'), st.id), {
-                        allowFlexibleAttendance: isChecked,
+                if (!window.currentTPConfigState) window.currentTPConfigState = {};
+                const tpList = [...window.getCategoryTPList(window.currentTPConfigState)];
+
+                if (editIdxStr !== '' && editIdxStr !== undefined && !isNaN(editIdxStr)) {
+                    const idx = parseInt(editIdxStr, 10);
+                    if (tpList[idx]) {
+                        tpList[idx].materi = materi;
+                        tpList[idx].tp = tp;
+                    }
+                } else {
+                    tpList.push({
+                        id: `tp${tpList.length + 1}`,
+                        materi: materi,
+                        tp: tp
+                    });
+                }
+
+                window.syncTPListToLegacyKeys(window.currentTPConfigState, tpList);
+
+                const docKey = `${window.currentTPSemester}_${classId}_${mapelId}`;
+                if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
+                window.appState.data.gradesRecords[docKey] = JSON.parse(JSON.stringify(window.currentTPConfigState));
+
+                if (auth.currentUser) {
+                    await setDoc(doc(db, getColPath('grades'), docKey), {
+                        semester: window.currentTPSemester,
+                        classId: classId,
+                        mapelId: mapelId,
+                        records: window.currentTPConfigState,
                         updatedAt: Date.now()
-                    })
-                ));
-                UI.showToast(`${targetStaff.name}: Izin mengabsen di luar jam ${isChecked ? 'Diaktifkan' : 'Dinonaktifkan'}`);
-                window.renderMasterTeachersList();
+                    }, { merge: true });
+                }
+
+                window.cancelTPEdit();
+                window.renderTPConfigList();
+                UI.showToast('Tujuan Pembelajaran & Lingkup Materi berhasil disimpan untuk semua penilaian');
             } catch (err) {
-                console.error("Toggle flexible attendance error:", err);
-                UI.showToast("Gagal memperbarui izin guru", "error");
+                console.error("Save TP error:", err);
+                UI.showToast('Gagal menyimpan TP & Lingkup Materi', 'error');
+            } finally {
+                if (btn) {
+                    btn.innerHTML = origHtml;
+                    btn.disabled = false;
+                }
+            }
+        };
+
+        window.editTPItem = (idx) => {
+            const tpList = window.getCategoryTPList(window.currentTPConfigState || {});
+            const item = tpList[idx];
+            if (!item) return;
+
+            document.getElementById('tp-edit-index').value = idx;
+            document.getElementById('tp-page-materi').value = item.materi || '';
+            document.getElementById('tp-page-tp').value = item.tp || '';
+
+            const titleEl = document.getElementById('tp-form-title');
+            const submitTextEl = document.getElementById('btn-submit-tp-text');
+            const cancelBtn = document.getElementById('btn-cancel-tp-edit');
+
+            if (titleEl) titleEl.textContent = `Edit TP #${idx + 1}`;
+            if (submitTextEl) submitTextEl.textContent = 'Simpan Perubahan';
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+            document.getElementById('tp-page-materi')?.focus();
+        };
+
+        window.cancelTPEdit = () => {
+            const editIdx = document.getElementById('tp-edit-index');
+            const materiInput = document.getElementById('tp-page-materi');
+            const tpInput = document.getElementById('tp-page-tp');
+            const titleEl = document.getElementById('tp-form-title');
+            const submitTextEl = document.getElementById('btn-submit-tp-text');
+            const cancelBtn = document.getElementById('btn-cancel-tp-edit');
+
+            if (editIdx) editIdx.value = '';
+            if (materiInput) materiInput.value = '';
+            if (tpInput) tpInput.value = '';
+            if (titleEl) titleEl.textContent = 'Tambah Tujuan Pembelajaran & Lingkup Materi';
+            if (submitTextEl) submitTextEl.textContent = 'Tambah Kolom Nilai & TP';
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+        };
+
+        window.deleteTPItem = (idx) => {
+            const classId = document.getElementById('tp-config-class')?.value;
+            const mapelId = document.getElementById('tp-config-mapel')?.value;
+            if (!classId || !mapelId) return;
+
+            window.openGenericActionModal(
+                "Hapus TP & Lingkup Materi",
+                "Apakah Anda yakin ingin menghapus Tujuan Pembelajaran & Lingkup Materi ini? Kolom nilai terkait pada semua kategori penilaian juga akan disesuaikan.",
+                "fa-trash",
+                "red",
+                async () => {
+                    const tpList = [...window.getCategoryTPList(window.currentTPConfigState || {})];
+                    tpList.splice(idx, 1);
+
+                    const prefixes = ['tugas', 'lisan', 'uh', 'praktek'];
+                    Object.keys(window.currentTPConfigState || {}).forEach(k => {
+                        if (!k.startsWith('_') && typeof window.currentTPConfigState[k] === 'object' && window.currentTPConfigState[k] !== null) {
+                            const stRec = window.currentTPConfigState[k];
+                            prefixes.forEach(category => {
+                                for (let c = idx + 1; c <= tpList.length + 1; c++) {
+                                    const nextVal = stRec[`${category}${c + 1}`];
+                                    if (nextVal !== undefined) {
+                                        stRec[`${category}${c}`] = nextVal;
+                                    } else {
+                                        delete stRec[`${category}${c}`];
+                                    }
+                                }
+                                delete stRec[`${category}${tpList.length + 1}`];
+                            });
+                        }
+                    });
+
+                    window.syncTPListToLegacyKeys(window.currentTPConfigState, tpList);
+
+                    const docKey = `${window.currentTPSemester}_${classId}_${mapelId}`;
+                    if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
+                    window.appState.data.gradesRecords[docKey] = JSON.parse(JSON.stringify(window.currentTPConfigState));
+
+                    if (auth.currentUser) {
+                        await setDoc(doc(db, getColPath('grades'), docKey), {
+                            semester: window.currentTPSemester,
+                            classId: classId,
+                            mapelId: mapelId,
+                            records: window.currentTPConfigState,
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    }
+
+                    window.cancelTPEdit();
+                    window.renderTPConfigList();
+                    UI.showToast('Tujuan Pembelajaran & Lingkup Materi dihapus');
+                },
+                "Ya, Hapus"
+            );
+        };
+
+        window.initGradesView = () => {
+            window.currentGradeCategory = 'all';
+            window.currentSemester = 'ganjil';
+            const step1 = document.getElementById('grades-step-1');
+            const step2 = document.getElementById('grades-step-2');
+            const stepTP = document.getElementById('grades-step-tp');
+            const btnOpenTP = document.getElementById('btn-open-tp-config');
+
+            if (btnOpenTP) {
+                btnOpenTP.classList.toggle('hidden', window.appState.role === 'student');
+            }
+
+            if (step1) step1.classList.remove('hidden');
+            if (step2) {
+                step2.classList.add('hidden');
+                step2.classList.remove('flex');
+            }
+            if (stepTP) {
+                stepTP.classList.add('hidden');
+                stepTP.classList.remove('flex');
             }
         };
 
@@ -8096,777 +9005,6 @@
             setTimeout(() => {
                 modal.classList.add('hidden');
             }, 300);
-        };
-
-        // ==========================================
-        // FITUR KEPRIBADIAN SISWA
-        // ==========================================
-        window.currentPersonalityState = {};
-        
-        window.updatePersonalityClassOptions = () => {
-            const dateInput = document.getElementById('personality-date');
-            const classSelect = document.getElementById('personality-class');
-            const weeklyClassSelect = document.getElementById('pers-weekly-class-select');
-            if (!classSelect) return;
-
-            // Saring rombel berdasarkan tahun ajaran aktif dengan fallback aman
-            let rawClasses = window.appState.data.classes || [];
-            let classes = [...window.filterByActiveAcademicYear(rawClasses)];
-            if (classes.length === 0 && rawClasses.length > 0) {
-                classes = [...rawClasses];
-            }
-
-            const levelOrder = { 'X': 1, 'XI': 2, 'XII': 3 };
-            classes.sort((a, b) => {
-                const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
-                if (diff !== 0) return diff;
-                return (a.name || '').localeCompare(b.name || '');
-            });
-
-            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
-            const isSpecialKesiswaan = window.appState.specialAccessMode === 'kesiswaan';
-            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
-            const isStudent = window.appState.role === 'student';
-            const isSupervisory = isSpecialKepsek || isSpecialKesiswaan || window.appState.role === 'admin';
-
-            const normStr = (str) => String(str || '').trim().toLowerCase();
-            const me = window.appState.currentUser || {};
-
-            if (isStudent) {
-                classes = classes.filter(c => c.id === me.classId || (c.name && me.className && normStr(c.name) === normStr(me.className)));
-            } else if (isSpecialWaliKelas) {
-                classes = classes.filter(c => 
-                    (c.homeroomTeacherId && c.homeroomTeacherId === me.id) ||
-                    (c.homeroomTeacherName && me.name && c.homeroomTeacherName.trim().toLowerCase() === me.name.trim().toLowerCase())
-                );
-            } else if (window.appState.role === 'staff' && !isSupervisory) {
-                const selectedDate = dateInput ? dateInput.value : '';
-                let dayName = '';
-                if (selectedDate) {
-                    const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                    const dateObj = new Date(selectedDate + 'T00:00:00');
-                    dayName = dayNames[dateObj.getDay()];
-                }
-                // Tampilkan rombel sesuai jadwal mengajar pada hari tersebut
-                const mySchedules = (window.appState.data.schedules || []).filter(s => {
-                    const matchTeacher = window.isTeacherMatchingSchedule(me, s);
-                    const matchDay = !dayName || normStr(s.day) === normStr(dayName);
-                    return matchTeacher && matchDay;
-                });
-                const allowedClassIds = new Set();
-                mySchedules.forEach(s => {
-                    if (s.classId === 'all') {
-                        classes.forEach(c => allowedClassIds.add(c.id));
-                    } else if (s.classId) {
-                        allowedClassIds.add(s.classId);
-                        if (s.className) allowedClassIds.add(s.className);
-                    }
-                });
-                classes = classes.filter(c => allowedClassIds.has(c.id) || allowedClassIds.has(c.name));
-            }
-
-            const currentVal = classSelect.value;
-            if (classes.length > 0) {
-                classSelect.innerHTML = classes.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('');
-                if (classes.some(c => c.id === currentVal)) {
-                    classSelect.value = currentVal;
-                } else {
-                    classSelect.value = classes[0].id;
-                }
-            } else {
-                classSelect.innerHTML = (window.appState.role === 'staff' && !isSupervisory)
-                    ? `<option value="">-- Tidak ada jadwal mengajar pada hari ini --</option>`
-                    : (isSpecialWaliKelas ? `<option value="">-- Anda belum ditugaskan sebagai wali kelas --</option>` : `<option value="">-- Belum ada rombel --</option>`);
-            }
-            if (isStudent) classSelect.disabled = true;
-            else classSelect.disabled = false;
-
-            if (weeklyClassSelect) {
-                let weeklyClasses = [...window.filterByActiveAcademicYear(rawClasses)];
-                if (weeklyClasses.length === 0 && rawClasses.length > 0) {
-                    weeklyClasses = [...rawClasses];
-                }
-                weeklyClasses.sort((a, b) => {
-                    const diff = (levelOrder[a.level] || 99) - (levelOrder[b.level] || 99);
-                    if (diff !== 0) return diff;
-                    return (a.name || '').localeCompare(b.name || '');
-                });
-                if (isStudent) {
-                    weeklyClasses = weeklyClasses.filter(c => c.id === me.classId || (c.name && me.className && normStr(c.name) === normStr(me.className)));
-                } else if (isSpecialWaliKelas) {
-                    weeklyClasses = weeklyClasses.filter(c => 
-                        (c.homeroomTeacherId && c.homeroomTeacherId === me.id) ||
-                        (c.homeroomTeacherName && me.name && c.homeroomTeacherName.trim().toLowerCase() === me.name.trim().toLowerCase())
-                    );
-                } else if (window.appState.role === 'staff' && !isSupervisory) {
-                    const myAllSchedules = (window.appState.data.schedules || []).filter(s => window.isTeacherMatchingSchedule(me, s));
-                    const allowedWeeklyClassIds = new Set();
-                    myAllSchedules.forEach(s => {
-                        if (s.classId === 'all') {
-                            weeklyClasses.forEach(c => allowedWeeklyClassIds.add(c.id));
-                        } else if (s.classId) {
-                            allowedWeeklyClassIds.add(s.classId);
-                            if (s.className) allowedWeeklyClassIds.add(s.className);
-                        }
-                    });
-                    if (allowedWeeklyClassIds.size > 0) {
-                        weeklyClasses = weeklyClasses.filter(c => allowedWeeklyClassIds.has(c.id) || allowedWeeklyClassIds.has(c.name));
-                    }
-                }
-                const prevWeeklyVal = weeklyClassSelect.value;
-                if (weeklyClasses.length > 0) {
-                    weeklyClassSelect.innerHTML = weeklyClasses.map(c => `<option value="${c.id}">${c.name} (${c.level})</option>`).join('');
-                    if (weeklyClasses.some(c => c.id === prevWeeklyVal)) {
-                        weeklyClassSelect.value = prevWeeklyVal;
-                    } else if (weeklyClasses.some(c => c.id === classSelect.value)) {
-                        weeklyClassSelect.value = classSelect.value;
-                    } else {
-                        weeklyClassSelect.value = weeklyClasses[0].id;
-                    }
-                } else {
-                    weeklyClassSelect.innerHTML = isSpecialWaliKelas 
-                        ? `<option value="">-- Anda belum ditugaskan sebagai wali kelas --</option>`
-                        : `<option value="">-- Tidak ada rombel yang diajar --</option>`;
-                }
-                if (isStudent) weeklyClassSelect.disabled = true;
-                else weeklyClassSelect.disabled = false;
-            }
-        };
-
-        window.initPersonalityView = () => {
-            const dateInput = document.getElementById('personality-date');
-
-            const btnExport = document.getElementById('btn-export-personality');
-            const tabMingguan = document.getElementById('tab-pers-mingguan');
-            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
-            const isSpecialKesiswaan = window.appState.specialAccessMode === 'kesiswaan';
-            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
-            const isStudent = window.appState.role === 'student';
-
-            if (isStudent) {
-                if (btnExport) btnExport.classList.add('hidden');
-                if (tabMingguan) tabMingguan.classList.remove('hidden');
-            } else if (window.appState.role === 'staff' && !isSpecialKepsek && !isSpecialKesiswaan && !isSpecialWaliKelas) {
-                if (btnExport) btnExport.classList.add('hidden');
-                if (tabMingguan) tabMingguan.classList.add('hidden');
-            } else {
-                if (btnExport) btnExport.classList.remove('hidden');
-                if (tabMingguan) tabMingguan.classList.remove('hidden');
-            }
-
-            if (dateInput && !dateInput.value) {
-                dateInput.value = window.getLocalDateString();
-            }
-
-            window.updatePersonalityClassOptions();
-            window.syncDateRangePicker('pers-weekly-start-date', 'pers-weekly-end-date', 'pers-weekly-start-day-name', 'pers-weekly-end-day-name');
-
-            // Selalu mulai dari tab harian untuk mencegah bug tampilan
-            window.switchPersonalityTab('harian');
-        };
-
-        window.switchPersonalityTab = (tab) => {
-            const btnHarian = document.getElementById('tab-pers-harian');
-            const btnMingguan = document.getElementById('tab-pers-mingguan');
-            const contHarian = document.getElementById('personality-harian-container');
-            const contMingguan = document.getElementById('personality-mingguan-container');
-
-            if (!btnHarian || !btnMingguan || !contHarian || !contMingguan) return;
-
-            if (tab === 'harian') {
-                btnHarian.classList.add('border-pink-600', 'text-pink-600', 'bg-pink-50/30');
-                btnHarian.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
-                
-                btnMingguan.classList.remove('border-pink-600', 'text-pink-600', 'bg-pink-50/30');
-                btnMingguan.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
-                
-                contHarian.classList.remove('hidden');
-                contMingguan.classList.add('hidden');
-                contMingguan.classList.remove('flex');
-                
-                window.loadPersonalityData();
-            } else {
-                btnMingguan.classList.add('border-pink-600', 'text-pink-600', 'bg-pink-50/30');
-                btnMingguan.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
-                
-                btnHarian.classList.remove('border-pink-600', 'text-pink-600', 'bg-pink-50/30');
-                btnHarian.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-700', 'hover:bg-slate-50');
-                
-                contMingguan.classList.remove('hidden');
-                contMingguan.classList.add('flex');
-                contHarian.classList.add('hidden');
-                
-                window.syncDateRangePicker('pers-weekly-start-date', 'pers-weekly-end-date', 'pers-weekly-start-day-name', 'pers-weekly-end-day-name');
-                window.loadWeeklyPersonalityData();
-            }
-        };
-
-        window.loadWeeklyPersonalityData = async () => {
-            const startDateStr = document.getElementById('pers-weekly-start-date')?.value;
-            const endDateStr = document.getElementById('pers-weekly-end-date')?.value;
-            const classId = document.getElementById('pers-weekly-class-select')?.value;
-            
-            if (!startDateStr || !endDateStr || !classId) return;
-
-            const dates = window.calculateDateRangeList(startDateStr, endDateStr);
-            const weeklyRecords = {};
-            
-            await Promise.all(dates.map(async (dt) => {
-                const docKey = `${dt.str}_${classId}`;
-                let docData = null;
-                
-                if (window.appState.data.personalityRecords && window.appState.data.personalityRecords[docKey]) {
-                    docData = window.appState.data.personalityRecords[docKey];
-                } else {
-                    try {
-                        const snap = await getDoc(doc(db, getColPath('personality'), docKey));
-                        if (snap.exists() && snap.data().records) {
-                            docData = snap.data().records;
-                            if(!window.appState.data.personalityRecords) window.appState.data.personalityRecords = {};
-                            window.appState.data.personalityRecords[docKey] = docData;
-                        }
-                    } catch (err) {}
-                }
-                weeklyRecords[dt.str] = docData;
-            }));
-
-            window.renderWeeklyPersonalityTable(dates, weeklyRecords, classId);
-        };
-        
-        window.renderWeeklyPersonalityTable = (dates, weeklyRecords, classId) => {
-            const thead = document.getElementById('pers-weekly-table-head');
-            const tbody = document.getElementById('pers-weekly-table-body');
-            const cardsContainer = document.getElementById('pers-weekly-cards-container');
-            const emptyState = document.getElementById('empty-pers-weekly');
-            const desktopTableWrap = document.getElementById('pers-weekly-desktop-table-wrap');
-            
-            let studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
-            if (window.appState.role === 'student' && window.appState.currentUser) {
-                const me = window.appState.currentUser;
-                studentsInClass = studentsInClass.filter(s => s.id === me.id || (s.nisn && me.nisn && String(s.nisn).trim() === String(me.nisn).trim()));
-            }
-            studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-
-            if (studentsInClass.length === 0 || dates.length === 0) {
-                if (emptyState) emptyState.classList.remove('hidden');
-                if (desktopTableWrap) desktopTableWrap.classList.add('lg:hidden');
-                if (cardsContainer) cardsContainer.classList.add('hidden');
-                return;
-            }
-
-            if (emptyState) emptyState.classList.add('hidden');
-            if (desktopTableWrap) desktopTableWrap.classList.remove('lg:hidden');
-            if (cardsContainer) cardsContainer.classList.remove('hidden');
-
-            thead.innerHTML = `
-                <tr>
-                    <th class="p-3 w-12 text-center text-slate-500 font-semibold border-b border-slate-200">No</th>
-                    <th class="p-3 font-semibold text-slate-700 min-w-[150px] border-b border-slate-200">Nama Siswa</th>
-                    ${dates.map(dt => `<th class="p-3 text-center border-l border-b border-slate-200 font-semibold text-slate-700 min-w-[90px]">${dt.label}</th>`).join('')}
-                </tr>
-            `;
-
-            tbody.innerHTML = '';
-            cardsContainer.innerHTML = '';
-
-            studentsInClass.forEach((st, sIdx) => {
-                let desktopCols = '';
-                let mobileRows = '';
-
-                dates.forEach(dt => {
-                    const dailyRecs = weeklyRecords[dt.str];
-                    let finalStatus = '-';
-                    let badgeClass = 'bg-gray-100 text-gray-400 border border-gray-200 shadow-none';
-
-                    if (dailyRecs && dailyRecs[st.id]) {
-                        const periodStatuses = Object.values(dailyRecs[st.id]).filter(v => v !== '' && v !== null && v !== undefined);
-                        if (periodStatuses.length > 0) {
-                            if (periodStatuses.includes('D')) finalStatus = 'D';
-                            else if (periodStatuses.includes('C')) finalStatus = 'C';
-                            else if (periodStatuses.includes('B')) finalStatus = 'B';
-                            else if (periodStatuses.includes('A')) finalStatus = 'A';
-                            else finalStatus = '-';
-                        }
-                    } else {
-                        finalStatus = '-';
-                    }
-
-                    if (finalStatus === 'A') badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm';
-                    else if (finalStatus === 'B') badgeClass = 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm';
-                    else if (finalStatus === 'C') badgeClass = 'bg-amber-50 text-amber-700 border border-amber-200 shadow-sm';
-                    else if (finalStatus === 'D') badgeClass = 'bg-red-50 text-red-700 border border-red-200 shadow-sm';
-
-                    desktopCols += `
-                        <td class="p-2 text-center border-l border-slate-100">
-                            <span class="inline-flex items-center justify-center w-7 h-7 rounded font-bold text-xs ${badgeClass}">
-                                ${finalStatus}
-                            </span>
-                        </td>
-                    `;
-
-                    mobileRows += `
-                        <div class="flex justify-between items-center py-2 ${dt !== dates[dates.length-1] ? 'border-b border-slate-50' : ''}">
-                            <span class="text-xs font-medium text-slate-600">${dt.label}</span>
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded font-bold text-[11px] ${badgeClass}">
-                                ${finalStatus}
-                            </span>
-                        </div>
-                    `;
-                });
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-pink-50/20 transition">
-                        <td class="p-3 text-center text-slate-400 font-mono font-medium">${sIdx + 1}</td>
-                        <td class="p-3">
-                            <div class="font-bold text-slate-800 text-xs">${st.name}</div>
-                            <div class="text-[10px] text-slate-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
-                        </td>
-                        ${desktopCols}
-                    </tr>
-                `;
-
-                cardsContainer.innerHTML += `
-                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center gap-2 mb-2 pb-2 border-b border-slate-100">
-                            <span class="w-6 h-6 rounded-md bg-pink-50 text-pink-700 font-bold text-xs flex items-center justify-center shrink-0">${sIdx + 1}</span>
-                            <div class="min-w-0">
-                                <div class="font-bold text-slate-800 text-xs truncate">${st.name}</div>
-                                <div class="text-[10px] text-slate-400 font-mono truncate mt-0.5">NISN: ${st.nisn || '-'}</div>
-                            </div>
-                        </div>
-                        <div class="flex flex-col">
-                            ${mobileRows}
-                        </div>
-                    </div>
-                `;
-            });
-        };
-        
-        window.exportPersonalityPDF = async () => {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-            
-            const contMingguan = document.getElementById('personality-mingguan-container');
-            const tab = (!contMingguan || contMingguan.classList.contains('hidden')) ? 'harian' : 'mingguan';
-            
-            const classSelect = tab === 'harian' ? document.getElementById('personality-class') : document.getElementById('pers-weekly-class-select');
-            const classId = classSelect ? classSelect.value : null;
-            
-            if(!classId) return UI.showToast('Pilih rombel/kelas terlebih dahulu', 'error');
-            
-            const rombel = (window.appState.data.classes || []).find(c => c.id === classId);
-            const className = rombel ? rombel.name : '-';
-            const studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
-            
-            if(studentsInClass.length === 0) return UI.showToast('Tidak ada siswa terdaftar di kelas ini', 'error');
-
-            if (tab === 'harian') {
-                const dateInput = document.getElementById('personality-date');
-                const selectedDate = dateInput ? dateInput.value : '';
-                if(!selectedDate) return UI.showToast('Silakan pilih tanggal', 'error');
-
-                const dateObj = new Date(selectedDate + 'T00:00:00');
-                const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                const dayName = dayNames[dateObj.getDay()];
-                
-                if (dayName === 'Jumat') return UI.showToast('Hari libur (Jumat), tidak ada data untuk diekspor.', 'error');
-
-                const schedules = window.currentClassSchedules || [];
-                if (schedules.length === 0) return UI.showToast('Tidak ada jadwal pada hari tersebut.', 'error');
-
-                const docKey = `${selectedDate}_${classId}`;
-                const records = window.appState.data.personalityRecords[docKey] || {};
-
-                let head = [["No", "Nama Siswa", "NISN", ...schedules.map((_, i) => `Jam ${i+1}`)]];
-                let body = studentsInClass.map((st, i) => {
-                    const stRec = records[st.id] || {};
-                    const schCols = schedules.map(sch => stRec[sch.id] || 'D');
-                    return [i+1, st.name, st.nisn || '-', ...schCols];
-                });
-
-                doc.setFontSize(14);
-                doc.text(`Penilaian Kepribadian Harian`, 14, 15);
-                doc.setFontSize(10);
-                doc.text(`Kelas: ${className} | Tanggal: ${new Date(selectedDate).toLocaleDateString('id-ID')} (${dayName})`, 14, 22);
-
-                doc.autoTable({
-                    head: head,
-                    body: body,
-                    startY: 28,
-                    styles: { fontSize: 8, cellPadding: 2, halign: 'center' },
-                    columnStyles: { 1: { halign: 'left' } },
-                    headStyles: { fillColor: [219, 39, 119] } // Warna pink-600
-                });
-
-                doc.save(`Kepribadian_Harian_${className}_${selectedDate}.pdf`);
-                UI.showToast('Ekspor Harian PDF berhasil');
-
-            } else {
-                const startDateStr = document.getElementById('pers-weekly-start-date')?.value;
-                const endDateStr = document.getElementById('pers-weekly-end-date')?.value;
-                if (!startDateStr || !endDateStr) return UI.showToast('Pilih rentang tanggal terlebih dahulu', 'error');
-
-                const dates = window.calculateDateRangeList(startDateStr, endDateStr);
-                if (dates.length === 0) return UI.showToast('Tidak ada hari aktif pada rentang tanggal tersebut', 'error');
-
-                const weeklyRecords = {};
-                for(let dt of dates) {
-                    const docKey = `${dt.str}_${classId}`;
-                    if (!window.appState.data.personalityRecords[docKey]) {
-                        try {
-                            const snap = await getDoc(doc(db, getColPath('personality'), docKey));
-                            if (snap.exists() && snap.data().records) {
-                                window.appState.data.personalityRecords[docKey] = snap.data().records;
-                            }
-                        } catch (e) {}
-                    }
-                    weeklyRecords[dt.str] = window.appState.data.personalityRecords[docKey] || null;
-                }
-
-                let head = [["No", "Nama Siswa", "NISN", ...dates.map(d => d.label)]];
-                let body = studentsInClass.map((st, i) => {
-                    const row = [i+1, st.name, st.nisn || '-'];
-                    dates.forEach(dt => {
-                        const dailyRecs = weeklyRecords[dt.str];
-                        let finalStatus = 'D'; // Default D
-                        if (dailyRecs && dailyRecs[st.id]) {
-                            const periodStatuses = Object.values(dailyRecs[st.id]);
-                            if (periodStatuses.length > 0) {
-                                if (periodStatuses.includes('D')) finalStatus = 'D';
-                                else if (periodStatuses.includes('C')) finalStatus = 'C';
-                                else if (periodStatuses.includes('B')) finalStatus = 'B';
-                                else if (periodStatuses.includes('A')) finalStatus = 'A';
-                            }
-                        }
-                        row.push(finalStatus);
-                    });
-                    return row;
-                });
-
-                doc.setFontSize(14);
-                doc.text(`Rekap Kepribadian`, 14, 15);
-                doc.setFontSize(10);
-                doc.text(`Kelas: ${className} | Periode: ${startDateStr} s/d ${endDateStr}`, 14, 22);
-
-                doc.autoTable({
-                    head: head,
-                    body: body,
-                    startY: 28,
-                    styles: { fontSize: 8, cellPadding: 2, halign: 'center' },
-                    columnStyles: { 1: { halign: 'left' } },
-                    headStyles: { fillColor: [219, 39, 119] }
-                });
-
-                doc.save(`Kepribadian_${className}_${startDateStr}_sd_${endDateStr}.pdf`);
-                UI.showToast('Ekspor Rekap PDF berhasil');
-            }
-        };
-
-        window.loadPersonalityData = async () => {
-            window.updatePersonalityClassOptions();
-
-            const dateInput = document.getElementById('personality-date');
-            const classSelect = document.getElementById('personality-class');
-            if (!dateInput || !classSelect) return;
-
-            const selectedDate = dateInput.value;
-            const selectedClassId = classSelect.value;
-            if (!selectedDate || !selectedClassId) {
-                window.renderPersonalityTable();
-                return;
-            }
-
-            const currentRombel = (window.appState.data.classes || []).find(c => c.id === selectedClassId);
-            const selectedClassName = currentRombel ? currentRombel.name : selectedClassId;
-
-            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            const dateObj = new Date(selectedDate + 'T00:00:00');
-            const dayName = dayNames[dateObj.getDay()];
-
-            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
-            const isSpecialKesiswaan = window.appState.specialAccessMode === 'kesiswaan';
-            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
-            const isPrivilegedViewer = window.appState.role !== 'staff' || isSpecialKepsek || isSpecialKesiswaan || isSpecialWaliKelas;
-
-            const normStr = (str) => String(str || '').trim().toLowerCase();
-            const me = window.appState.currentUser || {};
-
-            let schedules = (window.appState.data.schedules || []).filter(s => {
-                const isBreak = s.category === 'istirahat' || s.activityId === 'istirahat' || (s.activityName && normStr(s.activityName).includes('istirahat'));
-                const matchesClass = (s.classId === selectedClassId || s.classId === 'all' || normStr(s.className) === normStr(selectedClassName) || s.classId === selectedClassName);
-                const matchesTeacher = isPrivilegedViewer || window.isTeacherMatchingSchedule(me, s);
-                // Menampilkan jadwal mengajar pada hari yang dipilih
-                const matchesDay = normStr(s.day) === normStr(dayName);
-                return matchesDay && matchesClass && !isBreak && matchesTeacher;
-            });
-
-            schedules.sort((a, b) => (a.startTime || a.time || '').localeCompare(b.startTime || b.time || ''));
-            window.currentClassSchedules = schedules;
-
-            const docKey = `${selectedDate}_${selectedClassId}`;
-            window.currentPersonalityState = {};
-
-            if (window.appState.data.personalityRecords && window.appState.data.personalityRecords[docKey]) {
-                window.currentPersonalityState = JSON.parse(JSON.stringify(window.appState.data.personalityRecords[docKey]));
-            } else {
-                try {
-                    const snap = await getDoc(doc(db, getColPath('personality'), docKey));
-                    if (snap.exists() && snap.data().records) {
-                        window.currentPersonalityState = snap.data().records;
-                        if (!window.appState.data.personalityRecords) window.appState.data.personalityRecords = {};
-                        window.appState.data.personalityRecords[docKey] = window.currentPersonalityState;
-                    }
-                } catch (err) {
-                    console.warn("Fetch personality error:", err);
-                }
-            }
-            window.renderPersonalityTable();
-        };
-
-        window.renderPersonalityTable = () => {
-            const classSelect = document.getElementById('personality-class');
-            const container = document.getElementById('list-personality-cards');
-            const emptyContainer = document.getElementById('empty-personality');
-            const emptyMsg = document.getElementById('empty-personality-msg');
-
-            if (!container || !classSelect) return;
-
-            const selectedClassId = classSelect.value;
-            let studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === selectedClassId);
-            if (window.appState.role === 'student' && window.appState.currentUser) {
-                const me = window.appState.currentUser;
-                studentsInClass = studentsInClass.filter(s => s.id === me.id || (s.nisn && me.nisn && String(s.nisn).trim() === String(me.nisn).trim()));
-            }
-            const schedules = window.currentClassSchedules || [];
-
-            container.innerHTML = '';
-
-            const dateInput = document.getElementById('personality-date');
-            const selectedDateVal = dateInput?.value || '';
-            const hol = window.checkIsDateHoliday(selectedDateVal, selectedClassId);
-            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
-            const isSpecialKesiswaan = window.appState.specialAccessMode === 'kesiswaan';
-            const isSpecialWaliKelas = window.appState.specialAccessMode === 'walikelas';
-            const isStudent = window.appState.role === 'student';
-            const isReadOnlyViewer = isSpecialKepsek || isSpecialKesiswaan || isSpecialWaliKelas || isStudent;
-
-            // TAMPILAN STATUS HARI LIBUR PADA PENILAIAN KEPRIBADIAN
-            if (hol.isHoliday) {
-                emptyContainer?.classList.add('hidden');
-
-                let html = `
-                    <div class="col-span-full bg-purple-50 border border-purple-200 p-4 rounded-2xl flex items-center gap-3 text-purple-900 shadow-2xs mb-2">
-                        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 text-lg shadow-2xs">
-                            <i class="fa-solid fa-umbrella-beach"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="font-bold text-sm text-purple-950 flex items-center gap-2 flex-wrap">
-                                <span>Hari Libur Sekolah</span>
-                                <span class="bg-purple-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${hol.reason}</span>
-                            </div>
-                            <div class="text-xs text-purple-700 mt-0.5">Penilaian sikap dan perilaku dinonaktifkan pada hari libur.</div>
-                        </div>
-                    </div>
-                `;
-
-                if (studentsInClass.length === 0) {
-                    html += '<div class="col-span-full py-8 text-center text-gray-400 bg-white rounded-2xl border border-gray-100">Belum ada siswa di rombel ini.</div>';
-                    container.innerHTML = html;
-                    return;
-                }
-
-                studentsInClass.forEach((st, idx) => {
-                    const avatarUrl = st.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(st.name)}&background=random`;
-                    const scheduleSlots = schedules.length > 0 ? schedules : [{ id: 'holiday_slot', activityName: 'Libur Sekolah', time: 'Sepanjang Hari' }];
-
-                    const scheduleHtml = scheduleSlots.map((sch, sIdx) => `
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/60 border border-purple-100 gap-2">
-                            <div class="min-w-0 pr-2 flex-1">
-                                <div class="text-[11px] font-bold text-purple-950 truncate">${sch.activityName || sch.mapelName || 'Libur'}</div>
-                                <div class="text-[9px] text-purple-600 font-mono mt-0.5"><i class="fa-solid fa-umbrella-beach mr-1 text-[8px]"></i>${sch.time || 'Libur'}</div>
-                            </div>
-                            <div class="shrink-0">
-                                <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white border border-purple-700 shadow-2xs">Libur</span>
-                            </div>
-                        </div>
-                    `).join('');
-
-                    html += `
-                        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-purple-200/80 hover:shadow-md transition">
-                            <div class="flex items-center gap-3 border-b border-gray-100 pb-3 mb-3">
-                                <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover border border-purple-200 shrink-0">
-                                <div class="min-w-0 flex-1 flex items-center justify-between">
-                                    <div>
-                                        <div class="font-bold text-gray-900 text-sm truncate">
-                                            <span class="text-xs font-semibold text-gray-400 mr-1">#${idx + 1}</span>${st.name}
-                                        </div>
-                                        <div class="text-[11px] text-gray-400 font-mono">NISN: ${st.nisn || '-'}</div>
-                                    </div>
-                                    <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-0.5 rounded-full text-xs border border-purple-200">Libur</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                                ${scheduleHtml}
-                            </div>
-                        </div>
-                    `;
-                });
-
-                container.innerHTML = html;
-                return;
-            }
-
-            if (studentsInClass.length === 0 || schedules.length === 0) {
-                if (emptyMsg) {
-                    emptyMsg.textContent = "Belum ada siswa atau jadwal di hari ini.";
-                }
-                emptyContainer?.classList.remove('hidden');
-                return;
-            }
-
-            emptyContainer?.classList.add('hidden');
-            
-            // Opsi Nilai Kepribadian (Default Belum Dinilai)
-            const options = [
-                { val: '', label: '-- Belum Dinilai --' },
-                { val: 'A', label: 'A (Sangat Baik)' },
-                { val: 'B', label: 'B (Baik)' },
-                { val: 'C', label: 'C (Cukup)' },
-                { val: 'D', label: 'D (Kurang)' }
-            ];
-
-            studentsInClass.forEach((st, idx) => {
-                if (!window.currentPersonalityState[st.id]) window.currentPersonalityState[st.id] = {};
-                const stRecords = window.currentPersonalityState[st.id];
-
-                // Set nilai default Belum Dinilai (string kosong '') jika belum diisi
-                schedules.forEach(sch => {
-                    if (stRecords[sch.id] === undefined) {
-                        stRecords[sch.id] = '';
-                    }
-                });
-
-                const avatarUrl = st.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(st.name)}&background=random`;
-
-                container.innerHTML += `
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80 hover:shadow-md transition">
-                        <div class="flex items-center gap-3 border-b border-gray-100 pb-3 mb-3">
-                            <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover border border-gray-200 shrink-0">
-                            <div class="min-w-0">
-                                <div class="font-bold text-gray-900 text-sm truncate">
-                                    <span class="text-xs font-semibold text-gray-400 mr-1">#${idx + 1}</span>${st.name}
-                                </div>
-                                <div class="text-[11px] text-gray-400 font-mono">NISN: ${st.nisn || '-'}</div>
-                            </div>
-                        </div>
-                        
-                        <!-- Grid Penilaian per Jam -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                            ${schedules.map((sch, sIdx) => {
-                                const schHol = window.checkIsDateHoliday(selectedDateVal, selectedClassId, sch);
-                                if (schHol.isHoliday) {
-                                    return `
-                                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/70 border border-purple-200 gap-2">
-                                            <div class="min-w-0 pr-2 flex-1">
-                                                <div class="text-[11px] font-bold text-purple-950 truncate">Jam ${sIdx + 1}: ${sch.activityName || sch.mapelName || '-'}</div>
-                                                <div class="text-[9px] text-purple-600 font-mono mt-0.5 flex items-center gap-1">
-                                                    <i class="fa-solid fa-umbrella-beach text-[8px]"></i>
-                                                    <span>${sch.time}</span>
-                                                </div>
-                                            </div>
-                                            <div class="shrink-0">
-                                                <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white border border-purple-700 shadow-2xs" title="${schHol.reason}">Libur</span>
-                                            </div>
-                                        </div>
-                                    `;
-                                }
-
-                                const cur = stRecords[sch.id] || '';
-                                let colorCls = 'bg-slate-50 border-slate-300 text-slate-600 font-medium'; // Default warna Belum Dinilai
-                                if (cur === 'A') colorCls = 'bg-emerald-50 border-emerald-300 text-emerald-700 font-bold';
-                                else if (cur === 'B') colorCls = 'bg-blue-50 border-blue-300 text-blue-700 font-bold';
-                                else if (cur === 'C') colorCls = 'bg-amber-50 border-amber-300 text-amber-700 font-bold';
-                                else if (cur === 'D') colorCls = 'bg-red-50 border-red-300 text-red-700 font-bold';
-
-                                const isSlotEditable = !isReadOnlyViewer && window.isScheduleActiveRealtime(sch, selectedDateVal);
-                                const disabledAttr = !isSlotEditable ? 'disabled' : '';
-                                const lockCls = !isSlotEditable ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer';
-
-                                return `
-                                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 gap-2">
-                                        <div class="min-w-0 pr-2 flex-1">
-                                            <div class="text-[11px] font-bold text-gray-800 truncate">Jam ${sIdx + 1}: ${sch.activityName || sch.mapelName || '-'}</div>
-                                            <div class="text-[9px] text-gray-500 font-mono mt-0.5 flex items-center gap-1">
-                                                <i class="fa-regular fa-clock"></i>
-                                                <span>${sch.time}</span>
-                                                ${!isSlotEditable && !isReadOnlyViewer ? '<span class="text-red-500 font-sans ml-1"><i class="fa-solid fa-lock text-[8px]"></i> Di luar jam</span>' : ''}
-                                            </div>
-                                        </div>
-                                        <div class="shrink-0">
-                                            <select onchange="window.setPersonality('${st.id}', '${sch.id}', this)" class="w-32 h-8 px-1.5 rounded-lg border text-xs outline-none focus:ring-2 focus:ring-pink-500 transition text-center shadow-sm ${colorCls} ${lockCls}" ${disabledAttr}>
-                                                ${options.map(opt => `<option value="${opt.val}" ${cur === opt.val ? 'selected' : ''}>${opt.val ? opt.val : 'Belum Dinilai'}</option>`).join('')}
-                                            </select>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                `;
-            });
-        };
-
-        window.setPersonality = (studentId, scheduleId, selectEl) => {
-            const dateInput = document.getElementById('personality-date');
-            const selectedDateVal = dateInput ? dateInput.value : '';
-            const sch = (window.currentClassSchedules || []).find(s => s.id === scheduleId);
-
-            if (!window.isScheduleActiveRealtime(sch, selectedDateVal)) {
-                UI.showToast("Anda hanya dapat mengisi kepribadian siswa sesuai jam pada jadwal saat ini", "error");
-                window.renderPersonalityTable();
-                return;
-            }
-            
-            const val = selectEl.value;
-            if (!window.currentPersonalityState[studentId]) window.currentPersonalityState[studentId] = {};
-            window.currentPersonalityState[studentId][scheduleId] = val;
-            
-            // Perbarui warna berdasarkan nilai
-            selectEl.className = 'w-32 h-8 px-1.5 rounded-lg border text-xs outline-none focus:ring-2 focus:ring-pink-500 cursor-pointer transition text-center shadow-sm';
-            if (val === 'A') selectEl.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-700', 'font-bold');
-            else if (val === 'B') selectEl.classList.add('bg-blue-50', 'border-blue-300', 'text-blue-700', 'font-bold');
-            else if (val === 'C') selectEl.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-700', 'font-bold');
-            else if (val === 'D') selectEl.classList.add('bg-red-50', 'border-red-300', 'text-red-700', 'font-bold');
-            else selectEl.classList.add('bg-slate-50', 'border-slate-300', 'text-slate-600', 'font-medium');
-
-            window.autoSavePersonality();
-        };
-
-        window.autoSavePersonality = async () => {
-            const dateInput = document.getElementById('personality-date');
-            const classSelect = document.getElementById('personality-class');
-            if (!dateInput || !classSelect) return;
-
-            const selectedDate = dateInput.value;
-            const selectedClassId = classSelect.value;
-            if (!selectedDate || !selectedClassId) return;
-
-            const docKey = `${selectedDate}_${selectedClassId}`;
-            if (!window.appState.data.personalityRecords) window.appState.data.personalityRecords = {};
-            window.appState.data.personalityRecords[docKey] = JSON.parse(JSON.stringify(window.currentPersonalityState));
-
-            try {
-                if (auth.currentUser) {
-                    await setDoc(doc(db, getColPath('personality'), docKey), {
-                        date: selectedDate,
-                        classId: selectedClassId,
-                        records: window.currentPersonalityState,
-                        updatedAt: Date.now()
-                    }, { merge: true });
-                }
-            } catch (err) {
-                console.warn("Auto-save personality error:", err);
-            }
         };
 
         // ==========================================
@@ -10133,7 +10271,14 @@
                                 }
 
                                 const curStatus = stRecords[sch.id] || 'Belum Absen';
-                                const isHadir = String(curStatus).toLowerCase().includes('hadir') || curStatus === 'H';
+                                let displayStatus = curStatus;
+                                let invalSubNote = '';
+                                const invalMatchStaff = String(curStatus).match(/^(.*?)\s*\((diinval oleh\s+.*?)\)$/i);
+                                if (invalMatchStaff) {
+                                    displayStatus = invalMatchStaff[1].trim();
+                                    invalSubNote = invalMatchStaff[2].trim();
+                                }
+                                const isHadir = String(displayStatus).toLowerCase().includes('hadir') || displayStatus === 'H';
                                 const selfiePhoto = stRecords[`_selfiePhoto_${sch.id}`] || (sch.id === 'daily' ? stRecords['_selfiePhoto'] : null);
                                 const selfieTime = stRecords[`_selfieTime_${sch.id}`] || (sch.id === 'daily' ? stRecords['_selfieTime'] : '');
                                 const escapedName = (st.name || 'Guru').replace(/'/g, "\\'");
@@ -10152,20 +10297,26 @@
                                 }
 
                                 return `
-                                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 gap-2">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 gap-2">
                                         <div class="min-w-0 flex-1">
                                             <div class="text-xs font-bold text-gray-800 truncate" title="${sch.activityName || sch.mapelName || '-'}">
                                                 ${sch.activityName || sch.mapelName || '-'}
                                             </div>
-                                            <div class="text-[10px] text-gray-500 mt-0.5 flex items-center flex-wrap gap-x-2">
+                                            <div class="text-[10px] text-gray-500 mt-0.5 flex items-center flex-wrap gap-x-2 gap-y-0.5">
                                                 <span class="text-blue-600 font-medium"><i class="fa-solid fa-users text-[9px] mr-1"></i>${sch.className || 'Umum'}</span>
                                                 <span class="font-mono"><i class="fa-regular fa-clock text-[9px] mr-1"></i>${sch.time}</span>
                                                 ${selfieTime ? `<span class="text-emerald-600 font-mono text-[9px]"><i class="fa-solid fa-camera mr-0.5"></i>${selfieTime}</span>` : ''}
                                             </div>
+                                            ${invalSubNote ? `
+                                                <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-orange-800 text-[10px] font-semibold leading-tight break-words max-w-full">
+                                                    <i class="fa-solid fa-people-arrows text-orange-500 text-[9px] shrink-0"></i>
+                                                    <span class="break-words">${invalSubNote.charAt(0).toUpperCase() + invalSubNote.slice(1)}</span>
+                                                </div>
+                                            ` : ''}
                                         </div>
-                                        <div class="shrink-0 flex items-center gap-1.5">
+                                        <div class="shrink-0 flex items-center justify-end gap-1.5 self-end sm:self-center">
                                             ${selfieThumbHtml}
-                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold ${window.getAttendanceFullBadgeClass(curStatus)}">${curStatus}</span>
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap ${window.getAttendanceFullBadgeClass(displayStatus)}">${displayStatus}</span>
                                         </div>
                                     </div>
                                 `;
@@ -15348,12 +15499,10 @@
             // Initialize wadah per tanggal
             let dailyStudAtt = {}; 
             let dailyStaffAtt = {};
-            let dailyPers = {};
 
             dates.forEach(d => {
                 dailyStudAtt[d.str] = { total: 0, hadir: 0 };
                 dailyStaffAtt[d.str] = { total: 0, hadir: 0 };
-                dailyPers[d.str] = { count: 0, sum: 0 }; // Skala persentase
             });
 
             try {
@@ -15383,29 +15532,7 @@
                     });
                 });
 
-                // 2. Ambil data Kepribadian
-                const persQuery = query(collection(db, getColPath('personality')), where('date', '>=', startDate), where('date', '<=', endDate));
-                const persDocs = await getDocs(persQuery);
-                
-                persDocs.forEach(docSnap => {
-                    const data = docSnap.data();
-                    const dateStr = data.date;
-                    if(!dailyPers[dateStr]) return;
-
-                    const recs = data.records || {};
-                    Object.values(recs).forEach(studentMap => {
-                        Object.values(studentMap).forEach(status => {
-                            const s = String(status).charAt(0).toUpperCase();
-                            dailyPers[dateStr].count++;
-                            if(s === 'A') dailyPers[dateStr].sum += 100;
-                            else if(s === 'B') dailyPers[dateStr].sum += 75;
-                            else if(s === 'C') dailyPers[dateStr].sum += 50;
-                            else if(s === 'D') dailyPers[dateStr].sum += 25;
-                        });
-                    });
-                });
-
-                // 2.5 Ambil data Penanganan untuk pengurangan presentase kepribadian
+                // 2. Ambil data Penanganan
                 const penangananQuery = query(collection(db, getColPath('penanganan')), where('date', '>=', startDate), where('date', '<=', endDate));
                 const penangananDocs = await getDocs(penangananQuery);
                 let dailyPenanganan = {};
@@ -15427,19 +15554,6 @@
                 const staffAttData = dates.map(d => {
                     const dayData = dailyStaffAtt[d.str];
                     return dayData.total > 0 ? Math.round((dayData.hadir / dayData.total) * 100) : 0;
-                });
-
-                const persData = dates.map(d => {
-                    const dayData = dailyPers[d.str];
-                    const penangananCount = dailyPenanganan[d.str] || 0;
-                    if (dayData.count > 0) {
-                        let avg = dayData.sum / dayData.count;
-                        avg -= (penangananCount * 2); // Kurangi 2% per siswa yang melanggar di hari tersebut
-                        if(avg < 0) avg = 0;
-                        if(avg > 100) avg = 100;
-                        return Math.round(avg);
-                    }
-                    return 0;
                 });
 
                 // 3. Ambil data Nilai Keseluruhan (Sumbu X tetap kategori)
@@ -15483,17 +15597,6 @@
                     100
                 );
 
-                // Render Chart: Kepribadian
-                window.renderSingleChart(
-                    'chart-personality', 
-                    'line', 
-                    xLabels, 
-                    persData, 
-                    '#ec4899', // pink-500
-                    'Persentase Kepribadian (%)',
-                    100
-                );
-
                 // Render Chart: Nilai
                 window.renderSingleChart(
                     'chart-grades', 
@@ -15513,7 +15616,6 @@
                     xLabels,
                     studAttData,
                     staffAttData,
-                    persData,
                     gradeAverages,
                     dailyPenanganan
                 };
@@ -15552,9 +15654,6 @@
                 const validStaff = analysis.staffAttData.filter(v => v > 0);
                 const avgStaff = validStaff.length > 0 ? Math.round(validStaff.reduce((a, b) => a + b, 0) / validStaff.length) : 0;
 
-                const validPers = analysis.persData.filter(v => v > 0);
-                const avgPers = validPers.length > 0 ? Math.round(validPers.reduce((a, b) => a + b, 0) / validPers.length) : 0;
-
                 const validGrades = analysis.gradeAverages.map(Number).filter(v => v > 0);
                 const avgGrades = validGrades.length > 0 ? (validGrades.reduce((a, b) => a + b, 0) / validGrades.length).toFixed(1) : '0';
 
@@ -15572,7 +15671,7 @@
                 doc.text(schoolName.toUpperCase(), 105, 15, { align: "center" });
 
                 doc.setFontSize(12);
-                doc.text("LAPORAN ANALITIK KEHADIRAN, KEPRIBADIAN & AKADEMIK", 105, 22, { align: "center" });
+                doc.text("LAPORAN ANALITIK KEHADIRAN & AKADEMIK", 105, 22, { align: "center" });
 
                 doc.setFont("helvetica", "normal");
                 doc.setFontSize(9);
@@ -15592,7 +15691,6 @@
                 const summaryTableData = [
                     ["Rata-rata Kehadiran Siswa", `${avgStud}%`, avgStud >= 85 ? "Sangat Baik" : (avgStud >= 75 ? "Cukup Baik" : "Perlu Perhatian")],
                     ["Rata-rata Kehadiran Staf & Guru", `${avgStaff}%`, avgStaff >= 90 ? "Sangat Disiplin" : (avgStaff >= 80 ? "Disiplin" : "Kurang Optimal")],
-                    ["Indeks Rata-rata Sikap & Kepribadian", `${avgPers}%`, avgPers >= 80 ? "Sangat Positif" : (avgPers >= 70 ? "Positif" : "Butuh Pembinaan")],
                     ["Rata-rata Nilai Akademik Gabungan", `${avgGrades} / 100`, Number(avgGrades) >= 80 ? "Tuntas Unggul" : (Number(avgGrades) >= 70 ? "Tuntas KKM" : "Perlu Remidial")],
                     ["Total Catatan Penanganan Siswa", `${totalPelanggaran} Kasus`, totalPelanggaran === 0 ? "Kondusif & Tertib" : "Telah Diberikan Solusi"]
                 ];
@@ -15628,7 +15726,6 @@
 
                 const chartStudent = document.getElementById('chart-attendance-student');
                 const chartStaff = document.getElementById('chart-attendance-staff');
-                const chartPers = document.getElementById('chart-personality');
                 const chartGrades = document.getElementById('chart-grades');
 
                 // Render Chart Siswa & Chart Staf
@@ -15655,19 +15752,14 @@
                 doc.setTextColor(15, 23, 42);
                 doc.text("2. Visualisasi Grafik Tren Harian (Lanjutan)", 14, 18);
 
-                if (chartPers && chartGrades) {
-                    const imgPers = chartPers.toDataURL('image/png', 1.0);
+                if (chartGrades) {
                     const imgGrades = chartGrades.toDataURL('image/png', 1.0);
 
                     doc.setFontSize(9);
                     doc.setFont("helvetica", "bold");
-                    doc.setTextColor(236, 72, 153);
-                    doc.text("C. Evaluasi Persentase Kepribadian (%)", 14, 25);
-                    doc.addImage(imgPers, 'PNG', 14, 27, 88, 48);
-
                     doc.setTextColor(79, 70, 229);
-                    doc.text("D. Rata-rata Capaian Nilai Akademik", 106, 25);
-                    doc.addImage(imgGrades, 'PNG', 106, 27, 88, 48);
+                    doc.text("C. Rata-rata Capaian Nilai Akademik", 14, 25);
+                    doc.addImage(imgGrades, 'PNG', 14, 27, 180, 48);
                 }
 
                 // Bagian 3: Kesimpulan & Analisis Evaluatif
@@ -15689,10 +15781,6 @@
                     ? `Kehadiran staf pendidik dan tenaga kependidikan berjalan sangat disiplin (${avgStaff}%), menjamin kelancaran seluruh jam pembelajaran tatap muka terjadwal.`
                     : `Kehadiran staf dan guru tercatat rata-rata ${avgStaff}%. Pemanfaatan sistem guru pengganti (inval) telah membantu menutup kekosongan jam belajar mengajar.`;
 
-                const persVerdict = avgPers >= 75
-                    ? `Indeks sikap dan kepribadian siswa berada pada tren yang positif (${avgPers}%) dengan minimnya gangguan kedisiplinan berulang di lingkungan sekolah.`
-                    : `Indeks sikap dan perilaku peserta didik (${avgPers}%) membutuhkan penguatan pembinaan karakter, tata tertib, serta bimbingan konseling preventif secara terpadu.`;
-
                 const academicVerdict = Number(avgGrades) >= 75
                     ? `Hasil capaian nilai akademik gabungan (${avgGrades}) berada di atas Kriteria Ketuntasan Minimal (KKM). Kategori nilai tertinggi dan terendah dapat dijadikan acuan penyusunan modul tindak lanjut.`
                     : `Capaian rata-rata nilai akademik gabungan (${avgGrades}) menunjukkan beberapa kompetensi dan tugas membutuhkan penguatan melalui program remedial serta pengayaan materi.`;
@@ -15700,9 +15788,8 @@
                 const conclusionTexts = [
                     `a. Aspek Kehadiran Siswa: ${studVerdict}`,
                     `b. Aspek Kehadiran Guru/Staf: ${staffVerdict}`,
-                    `c. Aspek Kedisiplinan & Sikap: ${persVerdict}`,
-                    `d. Aspek Nilai Akademik: ${academicVerdict}`,
-                    `e. Rekomendasi: Sekolah disarankan mempertahankan monitoring harian berbasis barcode/digital dan mengoptimalkan kolaborasi wali kelas dalam penanganan berkala.`
+                    `c. Aspek Nilai Akademik: ${academicVerdict}`,
+                    `d. Rekomendasi: Sekolah disarankan mempertahankan monitoring harian berbasis barcode/digital dan mengoptimalkan kolaborasi wali kelas dalam penanganan berkala.`
                 ];
 
                 let curY = conclusionY + 6;
@@ -15820,7 +15907,7 @@
                                 drawTicks: false
                             },
                             ticks: { 
-                                precision: (canvasId === 'chart-personality' || canvasId === 'chart-grades') ? 1 : 0,
+                                precision: canvasId === 'chart-grades' ? 1 : 0,
                                 font: { family: 'Inter', size: 10 },
                                 color: '#94a3b8', // slate-400
                                 padding: 10
@@ -16509,234 +16596,6 @@
             });
         };
 
-        window.renderGradesTable = () => {
-            const classId = document.getElementById('grades-class')?.value;
-            const thead = document.getElementById('grades-table-head');
-            const tbody = document.getElementById('table-grades');
-            const emptyEl = document.getElementById('empty-grades');
-
-            if (!thead || !tbody) return;
-
-            let studentsInClass = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === classId);
-            if (window.appState.role === 'student' && window.appState.currentUser) {
-                const me = window.appState.currentUser;
-                studentsInClass = studentsInClass.filter(s => s.id === me.id || (s.nisn && me.nisn && String(s.nisn).trim() === String(me.nisn).trim()));
-            }
-            studentsInClass.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-
-            if (studentsInClass.length === 0) {
-                tbody.innerHTML = '';
-                if (emptyEl) {
-                    emptyEl.classList.remove('hidden');
-                    emptyEl.innerHTML = '<i class="fa-solid fa-users-slash text-4xl mb-2 text-gray-300 block"></i><span class="text-sm font-medium mt-2 block">Belum ada siswa di rombel ini.</span>';
-                }
-                return;
-            }
-
-            if (emptyEl) emptyEl.classList.add('hidden');
-
-            const cat = window.currentGradeCategory;
-            const isReadOnlyViewer = window.appState.specialAccessMode === 'kepsek' || window.appState.specialAccessMode === 'waka' || window.appState.specialAccessMode === 'walikelas' || window.appState.role === 'student';
-
-            // Render khusus untuk Kategori Nilai Ekstrakurikuler (Hanya Predikat)
-            if (cat === 'ekskul') {
-                thead.innerHTML = `
-                    <tr class="bg-gray-50 text-gray-600 text-xs border-b border-gray-200">
-                        <th class="p-3 w-12 text-center font-semibold align-top">No</th>
-                        <th class="p-3 font-semibold min-w-[200px] align-top">Nama Siswa</th>
-                        <th class="p-3 text-center w-52 font-semibold border-l border-gray-200/80 align-top">Predikat</th>
-                    </tr>
-                `;
-
-                tbody.innerHTML = studentsInClass.map((st, idx) => {
-                    if (!window.currentGradesState[st.id]) window.currentGradesState[st.id] = {};
-                    const rec = window.currentGradesState[st.id];
-                    const predikat = rec.ekskul_predikat || 'Sangat Baik';
-
-                    return `
-                        <tr class="hover:bg-yellow-50/20 transition">
-                            <td class="p-3 text-center text-gray-400 font-mono">${idx + 1}</td>
-                            <td class="p-3">
-                                <div class="font-bold text-gray-800 text-xs">${st.name}</div>
-                                <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
-                            </td>
-                            <td class="p-2 text-center border-l border-gray-100">
-                                <select onchange="window.setEkskulGrade('${st.id}', 'predikat', this.value)" class="w-full max-w-[180px] h-8 px-2 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-yellow-500 cursor-pointer mx-auto" ${isReadOnlyViewer ? 'disabled' : ''}>
-                                    <option value="Sangat Baik" ${predikat === 'Sangat Baik' ? 'selected' : ''}>Sangat Baik</option>
-                                    <option value="Baik" ${predikat === 'Baik' ? 'selected' : ''}>Baik</option>
-                                    <option value="Cukup" ${predikat === 'Cukup' ? 'selected' : ''}>Cukup</option>
-                                    <option value="Kurang" ${predikat === 'Kurang' ? 'selected' : ''}>Kurang</option>
-                                </select>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-                return;
-            }
-
-            // Jika kategori Tugas, Lisan, UH, atau Praktek dipilih, tampilkan 8 kolom
-            let activeCats = [];
-            const multiColumnConfigs = {
-                tugas: { prefix: 'tugas', labelPrefix: 'Tugas' },
-                lisan: { prefix: 'lisan', labelPrefix: 'Lisan' },
-                uh: { prefix: 'uh', labelPrefix: 'UH' },
-                praktek: { prefix: 'praktek', labelPrefix: 'Praktek' }
-            };
-
-            if (multiColumnConfigs[cat]) {
-                const conf = multiColumnConfigs[cat];
-                activeCats = [
-                    { id: `${conf.prefix}1`, label: `${conf.labelPrefix} 1` },
-                    { id: `${conf.prefix}2`, label: `${conf.labelPrefix} 2` },
-                    { id: `${conf.prefix}3`, label: `${conf.labelPrefix} 3` },
-                    { id: `${conf.prefix}4`, label: `${conf.labelPrefix} 4` },
-                    { id: `${conf.prefix}5`, label: `${conf.labelPrefix} 5` },
-                    { id: `${conf.prefix}6`, label: `${conf.labelPrefix} 6` },
-                    { id: `${conf.prefix}7`, label: `${conf.labelPrefix} 7` },
-                    { id: `${conf.prefix}8`, label: `${conf.labelPrefix} 8` },
-                    { id: `${conf.prefix}_avg`, label: 'Rata-rata', isReadOnly: true }
-                ];
-            } else {
-                const allCats = [
-                    { id: 'tugas', label: 'Tugas' },
-                    { id: 'lisan', label: 'Lisan' },
-                    { id: 'uh', label: 'UH' },
-                    { id: 'uas', label: 'UAS' },
-                    { id: 'praktek', label: 'Praktek' },
-                    { id: 'pkl', label: 'PKL' }
-                ];
-                activeCats = (cat === 'all' || !cat) ? allCats : allCats.filter(c => c.id === cat);
-            }
-
-            const state = window.currentGradesState || {};
-
-            // Render thead dengan tombol Lingkup Materi & TP di setiap kolom nilai
-            thead.innerHTML = `
-                <tr class="bg-gray-50 text-gray-600 text-xs border-b border-gray-200">
-                    <th class="p-3 w-10 text-center font-semibold align-top">No</th>
-                    <th class="p-3 font-semibold min-w-[150px] align-top">Nama Siswa</th>
-                    ${activeCats.map(c => {
-                        if (c.isReadOnly) {
-                            return `
-                                <th class="p-2.5 text-center w-20 font-semibold align-top bg-yellow-50/50">
-                                    <div class="font-bold text-gray-700">${c.label}</div>
-                                    <div class="text-[9px] text-gray-400 font-normal mt-1">Otomatis</div>
-                                </th>
-                            `;
-                        }
-                        const keyPrefix = `_lingkup_${c.id}`;
-                        const isSet = Boolean(state[keyPrefix + '_materi'] && state[keyPrefix + '_tp']);
-                        const btnColor = isSet 
-                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200' 
-                            : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-300 animate-pulse';
-                        const iconStatus = isSet 
-                            ? '<i class="fa-solid fa-circle-check text-[10px] text-emerald-600"></i>' 
-                            : '<i class="fa-solid fa-circle-exclamation text-[10px] text-amber-600"></i>';
-
-                        return `
-                            <th class="p-2 text-center ${multiColumnConfigs[cat] ? 'w-24' : 'w-28'} font-semibold align-top border-l border-gray-200/80">
-                                <div class="font-bold text-gray-800 text-xs mb-1.5">${c.label}</div>
-                                <button type="button" onclick="window.openModalLingkupMateri('${c.id}', '${c.label}')" class="inline-flex items-center justify-center gap-1 px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition active:scale-95 cursor-pointer shadow-2xs ${btnColor}" title="${isSet ? 'Lingkup Materi & TP sudah diisi (Klik untuk lihat/edit)' : 'Wajib diisi sebelum input nilai kolom ini'}">
-                                    ${iconStatus}
-                                    <span>${isReadOnlyViewer ? 'Lihat' : 'TP'}</span>
-                                </button>
-                            </th>
-                        `;
-                    }).join('')}
-                </tr>
-            `;
-
-            tbody.innerHTML = studentsInClass.map((st, idx) => {
-                if (!window.currentGradesState[st.id]) window.currentGradesState[st.id] = {};
-                const rec = window.currentGradesState[st.id];
-
-                // Hitung rata-rata jika dalam mode kategori multi-kolom (tugas, lisan, uh, praktek)
-                let avgVal = '-';
-                if (multiColumnConfigs[cat]) {
-                    const prefix = multiColumnConfigs[cat].prefix;
-                    const vals = [1,2,3,4,5,6,7,8].map(n => rec[`${prefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
-                    if (vals.length > 0) {
-                        avgVal = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-                        rec[prefix] = avgVal; // Simpan nilai rata-rata ke kolom induk
-                    } else if (rec[prefix] !== undefined && rec[prefix] !== '') {
-                        avgVal = rec[prefix];
-                    }
-                }
-
-                const inputs = activeCats.map(c => {
-                    if (c.isReadOnly) {
-                        return `
-                            <td class="p-2 text-center border-l border-gray-100 bg-yellow-50/40">
-                                <span class="font-mono font-bold text-xs text-yellow-700">${avgVal}</span>
-                            </td>
-                        `;
-                    }
-                    const keyPrefix = `_lingkup_${c.id}`;
-                    const isColConfigured = Boolean(state[keyPrefix + '_materi'] && state[keyPrefix + '_tp']);
-                    const val = rec[c.id] !== undefined ? rec[c.id] : '';
-                    
-                    if (!isColConfigured) {
-                        return `
-                            <td class="p-2 text-center border-l border-gray-100 bg-amber-50/20">
-                                <button type="button" onclick="window.openModalLingkupMateri('${c.id}', '${c.label}')" class="w-16 h-8 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-dashed border-amber-300 rounded-lg hover:bg-amber-100 transition flex items-center justify-center gap-1 mx-auto cursor-pointer" title="Isi Lingkup & TP kolom ${c.label} terlebih dahulu">
-                                    <i class="fa-solid fa-${isReadOnlyViewer ? 'eye' : 'lock'} text-[10px]"></i> ${isReadOnlyViewer ? 'Lihat' : 'Isi TP'}
-                                </button>
-                            </td>
-                        `;
-                    }
-
-                    return `
-                        <td class="p-2 text-center border-l border-gray-100">
-                            <input type="number" min="0" max="100" value="${val}" onchange="window.setGrade('${st.id}', '${c.id}', this.value)" class="w-16 h-8 text-center text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:ring-2 focus:ring-yellow-500 transition" ${isReadOnlyViewer ? 'disabled' : ''}>
-                        </td>
-                    `;
-                }).join('');
-
-                return `
-                    <tr class="hover:bg-yellow-50/20 transition">
-                        <td class="p-3 text-center text-gray-400 font-mono">${idx + 1}</td>
-                        <td class="p-3">
-                            <div class="font-bold text-gray-800 text-xs">${st.name}</div>
-                            <div class="text-[10px] text-gray-400 font-mono mt-0.5">NISN: ${st.nisn || '-'}</div>
-                        </td>
-                        ${inputs}
-                    </tr>
-                `;
-            }).join('');
-        };
-
-        window.setGrade = (studentId, cat, val) => {
-            const classId = document.getElementById('grades-class').value;
-            const mapelId = document.getElementById('grades-mapel').value;
-
-            // Validasi apakah lingkup materi & tujuan pembelajaran kolom ini sudah diisi
-            const keyPrefix = `_lingkup_${cat}`;
-            const state = window.currentGradesState || {};
-            if (!state[keyPrefix + '_materi'] || !state[keyPrefix + '_tp']) {
-                UI.showToast(`Harap masukkan Lingkup Materi & Tujuan Pembelajaran untuk kolom ini terlebih dahulu!`, 'error');
-                window.openModalLingkupMateri(cat, cat);
-                return;
-            }
-
-            if (!window.currentGradesState[studentId]) window.currentGradesState[studentId] = {};
-            window.currentGradesState[studentId][cat] = val;
-
-            // Jika menginput kolom bernomor 1-8 (tugas, lisan, uh, praktek), otomatis sinkronkan nilai rata-rata induk
-            const matchedPrefix = ['tugas', 'lisan', 'uh', 'praktek'].find(p => cat.startsWith(p) && cat !== p);
-            if (matchedPrefix) {
-                const rec = window.currentGradesState[studentId];
-                const vals = [1,2,3,4,5,6,7,8].map(n => rec[`${matchedPrefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
-                if (vals.length > 0) {
-                    rec[matchedPrefix] = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-                } else {
-                    rec[matchedPrefix] = '';
-                }
-                window.renderGradesTable();
-            }
-
-            window.autoSaveGrades();
-        };
-
         window.setEkskulGrade = (studentId, field, val) => {
             if (!window.currentGradesState[studentId]) window.currentGradesState[studentId] = {};
             if (field === 'predikat') {
@@ -16745,113 +16604,6 @@
                 window.currentGradesState[studentId].ekskul_desc = val;
             }
             window.autoSaveGrades();
-        };
-
-        window.activeLingkupColumnKey = null;
-
-        window.openModalLingkupMateri = (colKey, colLabel) => {
-            window.activeLingkupColumnKey = colKey;
-            const modal = document.getElementById('lingkup-materi-modal');
-            const content = document.getElementById('lingkup-materi-modal-content');
-            const titleEl = document.getElementById('lingkup-materi-modal-title');
-            const subtitleEl = document.getElementById('lingkup-materi-modal-subtitle');
-            const inputMateri = document.getElementById('input-lingkup-materi');
-            const inputTP = document.getElementById('input-tujuan-pembelajaran');
-
-            if (!modal || !content) return;
-
-            const mapelSelect = document.getElementById('grades-mapel');
-            const mapelName = mapelSelect ? (mapelSelect.options[mapelSelect.selectedIndex]?.text || '') : '';
-
-            if (titleEl) titleEl.textContent = `Tujuan Pembelajaran: ${colLabel || colKey}`;
-            if (subtitleEl) subtitleEl.textContent = mapelName ? `Mata Pelajaran: ${mapelName}` : 'Atur lingkup materi & capaian kompetensi';
-
-            // Ambil data yang tersimpan sebelumnya untuk kolom ini jika ada
-            const state = window.currentGradesState || {};
-            const keyPrefix = `_lingkup_${colKey}`;
-            if (inputMateri) inputMateri.value = state[keyPrefix + '_materi'] || '';
-            if (inputTP) inputTP.value = state[keyPrefix + '_tp'] || '';
-
-            const isReadOnlyViewer = window.appState.specialAccessMode === 'kepsek' || window.appState.specialAccessMode === 'waka' || window.appState.specialAccessMode === 'walikelas' || window.appState.role === 'student';
-            const btnSave = document.getElementById('btn-save-lingkup-materi');
-            if (btnSave) {
-                if (isReadOnlyViewer) btnSave.classList.add('hidden');
-                else btnSave.classList.remove('hidden');
-            }
-            if (inputMateri) inputMateri.readOnly = isReadOnlyViewer;
-            if (inputTP) inputTP.readOnly = isReadOnlyViewer;
-
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                content.classList.remove('translate-y-full', 'md:scale-95');
-                content.classList.add('translate-y-0', 'md:scale-100');
-                if (inputMateri && !isReadOnlyViewer) inputMateri.focus();
-            }, 10);
-        };
-
-        window.closeModalLingkupMateri = () => {
-            const modal = document.getElementById('lingkup-materi-modal');
-            const content = document.getElementById('lingkup-materi-modal-content');
-            if (!modal || !content) return;
-
-            modal.classList.add('opacity-0');
-            content.classList.remove('translate-y-0', 'md:scale-100');
-            content.classList.add('translate-y-full', 'md:scale-95');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 300);
-        };
-
-        window.saveLingkupMateri = async (e) => {
-            e.preventDefault();
-
-            const classId = document.getElementById('grades-class')?.value;
-            const mapelId = document.getElementById('grades-mapel')?.value;
-            if (!classId || !mapelId) return;
-
-            const colKey = window.activeLingkupColumnKey || 'general';
-            const materi = document.getElementById('input-lingkup-materi')?.value.trim();
-            const tp = document.getElementById('input-tujuan-pembelajaran')?.value.trim();
-
-            if (!materi || !tp) {
-                return UI.showToast('Lingkup materi dan tujuan pembelajaran wajib diisi', 'error');
-            }
-
-            const btn = document.getElementById('btn-save-lingkup-materi');
-            const orig = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-                btn.disabled = true;
-            }
-
-            if (!window.currentGradesState) window.currentGradesState = {};
-            const keyPrefix = `_lingkup_${colKey}`;
-            window.currentGradesState[keyPrefix + '_materi'] = materi;
-            window.currentGradesState[keyPrefix + '_tp'] = tp;
-
-            await window.autoSaveGrades();
-
-            if (btn) {
-                btn.innerHTML = orig;
-                btn.disabled = false;
-            }
-
-            UI.showToast('Lingkup Materi & Tujuan Pembelajaran kolom berhasil disimpan');
-            window.closeModalLingkupMateri();
-            window.renderGradesTable();
-        };
-
-        window.initGradesView = () => {
-            window.currentGradeCategory = 'all';
-            window.currentSemester = 'ganjil';
-            const step1 = document.getElementById('grades-step-1');
-            const step2 = document.getElementById('grades-step-2');
-            if (step1) step1.classList.remove('hidden');
-            if (step2) {
-                step2.classList.add('hidden');
-                step2.classList.remove('flex');
-            }
         };
 
         window.openGradeInput = (cat, title) => {
