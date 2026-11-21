@@ -336,6 +336,18 @@
                         </div>
                         <span class="font-bold text-gray-700 group-hover:text-yellow-600 text-sm text-center">Nilai Kepribadian Siswa</span>
                     </button>
+                    <button id="btn-admin-grade-pkl" onclick="window.openGradeInput('pkl', 'Nilai PKL')" class="hidden bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-amber-400 transition flex flex-col items-center justify-center gap-2 md:gap-3 group active:scale-95">
+                        <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-briefcase"></i>
+                        </div>
+                        <span class="font-bold text-gray-700 group-hover:text-amber-600 text-sm text-center">Nilai PKL</span>
+                    </button>
+                    <button id="btn-admin-grade-ekskul" onclick="window.openGradeInput('ekskul', 'Nilai Ekstrakurikuler')" class="hidden bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-amber-400 transition flex flex-col items-center justify-center gap-2 md:gap-3 group active:scale-95">
+                        <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <span class="font-bold text-gray-700 group-hover:text-amber-600 text-sm text-center">Nilai Ekstrakurikuler</span>
+                    </button>
                     <button id="btn-open-tp-config" onclick="window.openTPConfigView()" class="bg-gradient-to-br from-amber-500 to-yellow-600 text-white p-4 md:p-5 rounded-xl border border-amber-500 shadow-sm hover:shadow-md hover:from-amber-600 hover:to-yellow-700 transition flex flex-col items-center justify-center gap-2 md:gap-3 group active:scale-95 col-span-2 md:col-span-2">
                         <div class="w-12 h-12 rounded-full bg-white/20 text-white flex items-center justify-center text-xl group-hover:scale-110 transition">
                             <i class="fa-solid fa-bullseye"></i>
@@ -3715,8 +3727,7 @@
                 });
                 data.classes = Array.from(uniqueMap.values());
             }
-
-            // 4. Deduplikasi Jadwal Pelajaran (Kunci: hari + jam/waktu + rombel + mapel)
+            // 4. Deduplikasi Jadwal Pelajaran (Kunci: hari + jam/waktu + rombel + kode/id + mapel)
             if (Array.isArray(data.schedules) && data.schedules.length > 0) {
                 const uniqueMap = new Map();
                 data.schedules.forEach(item => {
@@ -3724,8 +3735,9 @@
                     const day = item.day ? String(item.day).trim().toLowerCase() : '';
                     const time = item.time ? String(item.time).trim().toLowerCase().replace(/\s+/g, '') : '';
                     const classId = item.classId ? String(item.classId).trim().toLowerCase() : '';
+                    const actCode = item.activityCode ? String(item.activityCode).trim().toLowerCase() : (item.activityId ? String(item.activityId).trim().toLowerCase() : '');
                     const actName = (item.activityName || item.mapelName) ? String(item.activityName || item.mapelName).trim().toLowerCase() : '';
-                    const key = `${day}_${time}_${classId}_${actName}`;
+                    const key = `${day}_${time}_${classId}_${actCode}_${actName}`;
                     if (!uniqueMap.has(key)) {
                         uniqueMap.set(key, item);
                     }
@@ -3790,6 +3802,109 @@
         };
 
         // ==========================================
+        // HELPER SINKRONISASI PEMBINA EKSKUL BERBASIS KODE EKSKUL & JADWAL STAF
+        // ==========================================
+        window.isScheduleMatchingEkskul = (sch, ek) => {
+            if (!sch || !ek || sch.category !== 'ekskul') return false;
+            const norm = (str) => String(str || '').trim().toLowerCase();
+
+            const schId = String(sch.activityId || '').trim();
+            const ekId = String(ek.id || '').trim();
+            if (schId && ekId && schId === ekId) return true;
+
+            const schCode = norm(sch.activityCode);
+            const ekCode = norm(ek.code);
+            if (schCode && ekCode) {
+                return schCode === ekCode;
+            }
+
+            // Jika jadwal sudah terikat pada ID ekskul lain yang valid, jangan cocokkan hanya berdasarkan nama
+            if (schId) {
+                const allEk = window.appState.data.ekskul || [];
+                if (allEk.some(other => String(other.id || '').trim() === schId)) {
+                    return false;
+                }
+            }
+
+            // Cek pola kode dalam tanda kurung pada nama aktivitas (misal: "Pramuka (EK01)")
+            const schNameRaw = norm(sch.activityName);
+            if (ekCode && schNameRaw.includes(`(${ekCode})`)) return true;
+
+            // Fallback nama eksak untuk data jadwal lama tanpa kode/id
+            const ekName = norm(ek.name);
+            if (ekName && schNameRaw && schNameRaw === ekName) {
+                const sameNameCount = (window.appState.data.ekskul || []).filter(other => norm(other.name) === ekName).length;
+                if (sameNameCount <= 1) return true;
+            }
+
+            return false;
+        };
+
+        window.resolveEkskulCoaches = (ek) => {
+            if (!ek) return { coaches: [], displayText: '', fromSchedule: false };
+            const staffList = window.appState.data.staff || [];
+            let schedules = window.filterByActiveAcademicYear(window.appState.data.schedules || []);
+            if (schedules.length === 0 && (window.appState.data.schedules || []).length > 0) {
+                schedules = window.appState.data.schedules || [];
+            }
+
+            const matchingSchedules = schedules.filter(sch => window.isScheduleMatchingEkskul(sch, ek));
+            const coachMap = new Map();
+
+            matchingSchedules.forEach(sch => {
+                if (!sch.teacherId && (!sch.teacherName || sch.teacherName === '-')) return;
+                const matchedStaff = staffList.find(st => window.isTeacherMatchingSchedule(st, sch));
+                if (matchedStaff) {
+                    coachMap.set(matchedStaff.id, { id: matchedStaff.id, name: matchedStaff.name });
+                } else if (sch.teacherName && sch.teacherName !== '-') {
+                    const key = String(sch.teacherId || sch.teacherName).trim().toLowerCase();
+                    coachMap.set(key, { id: sch.teacherId || '', name: sch.teacherName });
+                }
+            });
+
+            if (coachMap.size > 0) {
+                const coaches = Array.from(coachMap.values());
+                return {
+                    coaches,
+                    displayText: coaches.map(c => c.name).join(', '),
+                    fromSchedule: true
+                };
+            }
+
+            // Fallback ke pembina manual di master ekskul jika belum ada jadwal staf
+            const manualStaff = ek.coachId ? staffList.find(st => st.id === ek.coachId) : null;
+            const manualName = (manualStaff ? manualStaff.name : ek.coachName) || '';
+            if (manualName) {
+                return {
+                    coaches: [{ id: manualStaff ? manualStaff.id : (ek.coachId || ''), name: manualName }],
+                    displayText: manualName,
+                    fromSchedule: false
+                };
+            }
+
+            return { coaches: [], displayText: '', fromSchedule: false };
+        };
+
+        window.isStaffCoachOfEkskul = (staff, ek) => {
+            if (!staff || !ek) return false;
+            const norm = (str) => String(str || '').trim().toLowerCase();
+            let schedules = window.filterByActiveAcademicYear(window.appState.data.schedules || []);
+            if (schedules.length === 0 && (window.appState.data.schedules || []).length > 0) {
+                schedules = window.appState.data.schedules || [];
+            }
+
+            const matchingSchedules = schedules.filter(sch => window.isScheduleMatchingEkskul(sch, ek));
+            if (matchingSchedules.length > 0) {
+                return matchingSchedules.some(sch => window.isTeacherMatchingSchedule(staff, sch));
+            }
+
+            return (
+                (ek.coachId && String(ek.coachId).trim() === String(staff.id || '').trim()) ||
+                (ek.coachName && staff.name && norm(ek.coachName) === norm(staff.name))
+            );
+        };
+
+        // ==========================================
         // PENYELARASAN & HARMONISASI DATA SEMUA ROLE
         // ==========================================
         window.harmonizeAllRoleData = () => {
@@ -3846,9 +3961,10 @@
 
                 // Cocokkan Mapel / Ekskul
                 if (sch.category === 'ekskul') {
-                    const matchedEk = ekskul.find(e => e.id === sch.activityId || String(e.name).trim().toLowerCase() === String(sch.activityName).trim().toLowerCase());
+                    const matchedEk = ekskul.find(e => window.isScheduleMatchingEkskul(sch, e));
                     if (matchedEk) {
                         sch.activityId = matchedEk.id;
+                        sch.activityCode = matchedEk.code || '';
                         sch.activityName = matchedEk.name;
                     }
                 } else if (sch.category === 'mapel' || !sch.category) {
@@ -4950,7 +5066,7 @@
             const isKepalaSekolah = role === 'staff' && position === 'Kepala Sekolah';
             const isWaliKelas = role === 'staff' && (window.appState.data.classes || []).some(c => c.homeroomTeacherId === me?.id || (c.homeroomTeacherName && me?.name && c.homeroomTeacherName.trim().toLowerCase() === me?.name.trim().toLowerCase()));
             const isPembinaEkskul = role === 'staff' && (
-                (window.appState.data.ekskul || []).some(e => e.coachId === me?.id || (e.coachName && me?.name && e.coachName.trim().toLowerCase() === me?.name.trim().toLowerCase())) ||
+                (window.appState.data.ekskul || []).some(e => window.isStaffCoachOfEkskul(me, e)) ||
                 (window.appState.data.schedules || []).some(s => s.category === 'ekskul' && window.isTeacherMatchingSchedule(me, s))
             );
             
@@ -5238,6 +5354,8 @@
                 window.ensureDefaultAcademicYear(window.appState.data.schedules);
                 window.deduplicateAllData();
                 window.harmonizeAllRoleData();
+                if (window.appState.role === 'staff') renderNavigation();
+                if (window.appState.currentCurriculumTab === 'ekskul' && document.getElementById('table-curriculum')) window.renderCurriculum();
                 if (document.getElementById('table-schedules')) window.renderSchedulesTable();
                 if (document.getElementById('attendance-class')) window.updateAttendanceClassOptions();
                 window.saveAppStateDataToCache();
@@ -7407,16 +7525,16 @@
                 }
                 return;
             }
-
+            const isAdminUser = window.appState.role === 'admin';
             const isWakaKurikulumUser = window.appState.role === 'staff' && window.appState.currentUser?.position === 'Waka Kurikulum';
             const isPembinaEkskulUser = window.appState.role === 'staff' && (
                 (window.appState.data.ekskul || []).some(e => e.coachId === window.appState.currentUser?.id || (e.coachName && window.appState.currentUser?.name && e.coachName.trim().toLowerCase() === window.appState.currentUser?.name.trim().toLowerCase())) ||
                 (window.appState.data.schedules || []).some(s => s.category === 'ekskul' && window.isTeacherMatchingSchedule(window.appState.currentUser, s))
             );
             const isReadOnlyViewer = cat === 'pkl'
-                ? !(isWakaKurikulumUser && window.appState.specialAccessMode === 'waka')
+                ? !(isAdminUser || (isWakaKurikulumUser && window.appState.specialAccessMode === 'waka'))
                 : (cat === 'ekskul'
-                    ? !(isPembinaEkskulUser && window.appState.specialAccessMode === 'pembina_ekskul')
+                    ? !(isAdminUser || (isPembinaEkskulUser && window.appState.specialAccessMode === 'pembina_ekskul'))
                     : (window.appState.specialAccessMode === 'kepsek' || window.appState.specialAccessMode === 'waka' || window.appState.specialAccessMode === 'walikelas' || window.appState.role === 'student'));
 
             // Render khusus untuk Kategori Nilai Ekstrakurikuler (Hanya Predikat)
@@ -7433,7 +7551,7 @@
                 tbody.innerHTML = studentsInClass.map((st, idx) => {
                     if (!window.currentGradesState[st.id]) window.currentGradesState[st.id] = {};
                     const rec = window.currentGradesState[st.id];
-                    const predikat = rec.ekskul_predikat || 'Sangat Baik';
+                    const predikat = rec.ekskul_predikat || '';
 
                     return `
                         <tr class="hover:bg-yellow-50/20 transition">
@@ -7444,6 +7562,7 @@
                             </td>
                             <td class="p-2 text-center border-l border-gray-100">
                                 <select onchange="window.setEkskulGrade('${st.id}', 'predikat', this.value)" class="w-full max-w-[180px] h-8 px-2 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-yellow-500 cursor-pointer mx-auto" ${isReadOnlyViewer ? 'disabled' : ''}>
+                                    <option value="" ${predikat === '' ? 'selected' : ''}>-</option>
                                     <option value="Sangat Baik" ${predikat === 'Sangat Baik' ? 'selected' : ''}>Sangat Baik</option>
                                     <option value="Baik" ${predikat === 'Baik' ? 'selected' : ''}>Baik</option>
                                     <option value="Cukup" ${predikat === 'Cukup' ? 'selected' : ''}>Cukup</option>
@@ -8314,9 +8433,18 @@
             const step2 = document.getElementById('grades-step-2');
             const stepTP = document.getElementById('grades-step-tp');
             const btnOpenTP = document.getElementById('btn-open-tp-config');
+            const btnAdminPKL = document.getElementById('btn-admin-grade-pkl');
+            const btnAdminEkskul = document.getElementById('btn-admin-grade-ekskul');
+            const isAdmin = window.appState.role === 'admin';
 
             if (btnOpenTP) {
                 btnOpenTP.classList.toggle('hidden', window.appState.role === 'student');
+            }
+            if (btnAdminPKL) {
+                btnAdminPKL.classList.toggle('hidden', !isAdmin);
+            }
+            if (btnAdminEkskul) {
+                btnAdminEkskul.classList.toggle('hidden', !isAdmin);
             }
 
             if (step1) step1.classList.remove('hidden');
@@ -12098,7 +12226,10 @@
                         activityName = item.activityName || 'Upacara / Kegiatan';
                         categoryBadge = `<span class="bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded text-[11px] font-semibold mr-1.5"><i class="fa-solid fa-flag mr-1"></i>Upacara/Kegiatan</span>`;
                     } else if (cat === 'ekskul') {
-                        activityName = window.appState.data.ekskul.find(e => e.id === item.activityId)?.name || item.activityName || item.mapelName || '-';
+                        const matchedEk = (window.appState.data.ekskul || []).find(e => window.isScheduleMatchingEkskul(item, e));
+                        const ekCode = matchedEk?.code || item.activityCode || '';
+                        const ekName = matchedEk?.name || item.activityName || item.mapelName || '-';
+                        activityName = ekCode ? `${ekName} <span class="text-xs font-mono text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 ml-1">${ekCode}</span>` : ekName;
                         categoryBadge = `<span class="bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded text-[11px] font-semibold mr-1.5"><i class="fa-solid fa-award mr-1"></i>Ekskul</span>`;
                     } else {
                         activityName = window.appState.data.mapel.find(m => m.id === (item.activityId || item.mapelId))?.name || item.activityName || item.mapelName || '-';
@@ -12450,6 +12581,7 @@
             const selectedTeacher = window.appState.data.staff.find(t => t.id === teacherId);
 
             let activityId = '';
+            let activityCode = '';
             let activityName = '';
 
             if (category === 'istirahat' || category === 'kegiatan') {
@@ -12461,6 +12593,7 @@
                     return UI.showToast('Silakan pilih ekstrakurikuler terlebih dahulu', 'error');
                 }
                 const selectedEkskul = window.appState.data.ekskul.find(e => e.id === activityId);
+                activityCode = selectedEkskul ? (selectedEkskul.code || '') : '';
                 activityName = selectedEkskul ? selectedEkskul.name : '';
             } else {
                 activityId = document.getElementById('schedule-activity').value;
@@ -12468,6 +12601,7 @@
                     return UI.showToast('Silakan pilih mata pelajaran terlebih dahulu', 'error');
                 }
                 const selectedMapel = window.appState.data.mapel.find(m => m.id === activityId);
+                activityCode = selectedMapel ? (selectedMapel.code || '') : '';
                 activityName = selectedMapel ? selectedMapel.name : '';
             }
 
@@ -12489,6 +12623,7 @@
                 className: classId === 'all' ? 'Semua Rombel' : (selectedClass ? selectedClass.name : ''),
                 category: category || 'mapel',
                 activityId: activityId || '',
+                activityCode: activityCode || '',
                 activityName: activityName || '-',
                 mapelId: category === 'mapel' ? (activityId || '') : '',
                 mapelName: category === 'mapel' ? (activityName || '') : '',
@@ -13525,8 +13660,13 @@
                 if (emptyMobile) emptyMobile.classList.add('hidden');
 
                 items.forEach((item, idx) => {
-                    const matchedCoach = item.coachId ? staffList.find(st => st.id === item.coachId) : null;
-                    const coachDisplayName = (matchedCoach ? matchedCoach.name : item.coachName) || '';
+                    const coachInfo = !isMapel ? window.resolveEkskulCoaches(item) : { displayText: '', fromSchedule: false };
+                    const coachDisplayName = coachInfo.displayText || '';
+                    const coachIcon = coachInfo.fromSchedule ? 'fa-calendar-check text-emerald-600' : 'fa-user-tie text-blue-500';
+                    const coachBadgeStyle = coachInfo.fromSchedule
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-blue-50 text-blue-700 border-blue-100';
+                    const coachTitle = coachInfo.fromSchedule ? 'Otomatis disesuaikan dari Jadwal Staf (berdasarkan Kode Ekskul)' : 'Pembina dari pengaturan manual';
 
                     // Desktop Row
                     tbody.innerHTML += `
@@ -13537,8 +13677,8 @@
                             ${!isMapel ? `
                                 <td class="p-4 border-b border-gray-50 text-sm text-gray-700">
                                     ${coachDisplayName 
-                                        ? `<span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-blue-100"><i class="fa-solid fa-user-tie text-[11px] text-blue-500"></i> ${coachDisplayName}</span>` 
-                                        : `<span class="text-xs text-gray-400 italic">Belum diatur</span>`}
+                                        ? `<span class="inline-flex items-center gap-1.5 ${coachBadgeStyle} px-2.5 py-1 rounded-lg text-xs font-semibold border" title="${coachTitle}"><i class="fa-solid ${coachIcon} text-[11px]"></i> ${coachDisplayName}</span>` 
+                                        : `<span class="text-xs text-gray-400 italic">Belum diatur di jadwal</span>`}
                                 </td>
                             ` : ''}
                             <td class="p-4 border-b border-gray-50 text-right">
@@ -13567,11 +13707,11 @@
                             ${!isMapel ? `
                                 <div class="pt-2 border-t border-gray-100 flex items-center justify-between gap-2 text-xs">
                                     <span class="font-semibold text-gray-500 flex items-center gap-1.5 shrink-0">
-                                        <i class="fa-solid fa-user-tie text-blue-500"></i> Pembina Ekskul:
+                                        <i class="fa-solid ${coachIcon}"></i> Pembina Ekskul:
                                     </span>
                                     ${coachDisplayName 
-                                        ? `<span class="font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100 truncate">${coachDisplayName}</span>` 
-                                        : `<span class="text-gray-400 italic">Belum diatur</span>`}
+                                        ? `<span class="font-semibold ${coachBadgeStyle} px-2.5 py-0.5 rounded-md border truncate" title="${coachTitle}">${coachDisplayName}</span>` 
+                                        : `<span class="text-gray-400 italic">Belum diatur di jadwal</span>`}
                                 </div>
                             ` : ''}
                         </div>
@@ -14756,7 +14896,7 @@
             } else if (colName === 'ekskul') {
                 title = "Data Ekstrakurikuler";
                 head = [["Kode", "Nama Ekstrakurikuler", "Pembina"]];
-                body = dataToExport.map(item => [item.code, item.name, item.coachName || '-']);
+                body = dataToExport.map(item => [item.code, item.name, window.resolveEkskulCoaches(item).displayText || '-']);
             } else if (colName === 'alumni') {
                 title = "Data Alumni";
                 head = [["Nama", "Tahun Lulus", "Status", "No. WhatsApp"]];
@@ -14930,13 +15070,30 @@
                             }
 
                             let actName = String(item['Kegiatan/Pelajaran'] || '').trim();
+                            let actCode = String(item['Kode Ekskul'] || item['Kode'] || '').trim();
                             let actId = cat === 'istirahat' || cat === 'kegiatan' ? cat : '';
                             if (cat === 'mapel') {
-                                const foundMapel = (window.appState.data.mapel || []).find(m => m.name.toLowerCase() === actName.toLowerCase());
-                                if (foundMapel) actId = foundMapel.id;
+                                const foundMapel = (window.appState.data.mapel || []).find(m =>
+                                    (actCode && String(m.code || '').trim().toLowerCase() === actCode.toLowerCase()) ||
+                                    String(m.name || '').trim().toLowerCase() === actName.toLowerCase()
+                                );
+                                if (foundMapel) {
+                                    actId = foundMapel.id;
+                                    actCode = foundMapel.code || actCode;
+                                    actName = foundMapel.name || actName;
+                                }
                             } else if (cat === 'ekskul') {
-                                const foundEkskul = (window.appState.data.ekskul || []).find(e => e.name.toLowerCase() === actName.toLowerCase());
-                                if (foundEkskul) actId = foundEkskul.id;
+                                const codeInParen = actName.match(/\(([^)]+)\)/);
+                                if (!actCode && codeInParen) actCode = codeInParen[1].trim();
+                                const foundEkskul = (window.appState.data.ekskul || []).find(e =>
+                                    (actCode && String(e.code || '').trim().toLowerCase() === actCode.toLowerCase()) ||
+                                    String(e.name || '').trim().toLowerCase() === actName.toLowerCase()
+                                );
+                                if (foundEkskul) {
+                                    actId = foundEkskul.id;
+                                    actCode = foundEkskul.code || actCode;
+                                    actName = foundEkskul.name || actName;
+                                }
                             }
 
                             payload = {
@@ -14948,6 +15105,7 @@
                                 className: cName,
                                 category: cat,
                                 activityId: actId,
+                                activityCode: actCode,
                                 activityName: actName,
                                 mapelId: cat === 'mapel' ? actId : '',
                                 mapelName: cat === 'mapel' ? actName : '',
@@ -15050,9 +15208,10 @@
                 templateData = [{ "Kode": "EK01", "Nama": "Pramuka", "Pembina": "Budi Santoso" }];
             } else if (colName === 'schedules') {
                 templateData = [
-                    { "Hari": "Senin", "Jam Mulai": "07:00", "Jam Selesai": "07:45", "Kelas": "Semua Rombel", "Kategori": "Kegiatan", "Kegiatan/Pelajaran": "Upacara Bendera", "Guru": "" },
-                    { "Hari": "Senin", "Jam Mulai": "07:45", "Jam Selesai": "08:30", "Kelas": "X RPL 1", "Kategori": "Mapel", "Kegiatan/Pelajaran": "Matematika", "Guru": "Budi Santoso" },
-                    { "Hari": "Senin", "Jam Mulai": "09:15", "Jam Selesai": "09:45", "Kelas": "Semua Rombel", "Kategori": "Istirahat", "Kegiatan/Pelajaran": "Istirahat Pagi", "Guru": "Siti Aminah" }
+                    { "Hari": "Senin", "Jam Mulai": "07:00", "Jam Selesai": "07:45", "Kelas": "Semua Rombel", "Kategori": "Kegiatan", "Kode Ekskul": "", "Kegiatan/Pelajaran": "Upacara Bendera", "Guru": "" },
+                    { "Hari": "Senin", "Jam Mulai": "07:45", "Jam Selesai": "08:30", "Kelas": "X RPL 1", "Kategori": "Mapel", "Kode Ekskul": "", "Kegiatan/Pelajaran": "Matematika", "Guru": "Budi Santoso" },
+                    { "Hari": "Senin", "Jam Mulai": "09:15", "Jam Selesai": "09:45", "Kelas": "Semua Rombel", "Kategori": "Istirahat", "Kode Ekskul": "", "Kegiatan/Pelajaran": "Istirahat Pagi", "Guru": "Siti Aminah" },
+                    { "Hari": "Sabtu", "Jam Mulai": "15:00", "Jam Selesai": "16:30", "Kelas": "Semua Rombel", "Kategori": "Ekskul", "Kode Ekskul": "EK01", "Kegiatan/Pelajaran": "Pramuka", "Guru": "Budi Santoso" }
                 ];
             }
 
@@ -17372,14 +17531,9 @@
 
             if (window.appState.role === 'staff' && !isSupervisory) {
                 const me = window.appState.currentUser || {};
-                const norm = (str) => String(str || '').trim().toLowerCase();
 
                 if (cat === 'ekskul') {
-                    itemsList = itemsList.filter(e => 
-                        (e.coachId && e.coachId === me.id) ||
-                        (e.coachName && me.name && norm(e.coachName) === norm(me.name)) ||
-                        (window.appState.data.schedules || []).some(s => s.category === 'ekskul' && window.isTeacherMatchingSchedule(me, s) && (s.activityId === e.id || norm(s.activityName) === norm(e.name)))
-                    );
+                    itemsList = itemsList.filter(e => window.isStaffCoachOfEkskul(me, e));
                 } else {
                     const myClassSchedules = (window.appState.data.schedules || []).filter(s => {
                         const matchTeacher = window.isTeacherMatchingSchedule(me, s);
@@ -18113,9 +18267,69 @@
             if (!student) return UI.showToast("Data siswa tidak ditemukan", "error");
 
             const rombel = (window.appState.data.classes || []).find(c => c.id === student.classId);
-            const mapels = window.appState.data.mapel || [];
-            const ekskuls = window.appState.data.ekskul || [];
+            const allMasterMapels = window.appState.data.mapel || [];
+            const allMasterEkskuls = window.appState.data.ekskul || [];
             const profile = window.appState.data.profile || {};
+
+            // Saring jadwal berdasarkan tahun ajaran aktif & kelas/rombel siswa
+            let activeRaporSchedules = window.filterByActiveAcademicYear(window.appState.data.schedules || []);
+            if (activeRaporSchedules.length === 0 && (window.appState.data.schedules || []).length > 0) {
+                activeRaporSchedules = window.appState.data.schedules || [];
+            }
+
+            const normMatch = (str) => String(str || '').trim().toLowerCase();
+            const classSchedulesForRapor = activeRaporSchedules.filter(s => {
+                if (!s) return false;
+                if (s.classId === 'all') return true;
+                if (student.classId && s.classId && String(s.classId).trim() === String(student.classId).trim()) return true;
+                if (rombel?.name && s.className && normMatch(s.className) === normMatch(rombel.name)) return true;
+                return false;
+            });
+
+            // Ambil daftar Mata Pelajaran unik sesuai jadwal kelas siswa
+            const scheduledMapelsMap = new Map();
+            classSchedulesForRapor
+                .filter(s => s.category === 'mapel' || !s.category)
+                .forEach(s => {
+                    const matchedMapel = allMasterMapels.find(m =>
+                        (m.id && (m.id === s.mapelId || m.id === s.activityId)) ||
+                        (m.code && s.activityCode && normMatch(m.code) === normMatch(s.activityCode)) ||
+                        (m.name && (normMatch(m.name) === normMatch(s.activityName) || normMatch(m.name) === normMatch(s.mapelName)))
+                    );
+                    if (matchedMapel) {
+                        scheduledMapelsMap.set(matchedMapel.id, matchedMapel);
+                    } else if (s.activityName || s.mapelName) {
+                        const fallbackId = s.mapelId || s.activityId || normMatch(s.activityName || s.mapelName);
+                        if (!scheduledMapelsMap.has(fallbackId)) {
+                            scheduledMapelsMap.set(fallbackId, {
+                                id: fallbackId,
+                                name: s.activityName || s.mapelName
+                            });
+                        }
+                    }
+                });
+            const mapels = Array.from(scheduledMapelsMap.values());
+
+            // Ambil daftar Ekstrakurikuler unik sesuai jadwal kelas siswa (memperhatikan Kode Ekskul)
+            const scheduledEkskulsMap = new Map();
+            classSchedulesForRapor
+                .filter(s => s.category === 'ekskul')
+                .forEach(s => {
+                    const matchedEkskul = allMasterEkskuls.find(ek => window.isScheduleMatchingEkskul(s, ek));
+                    if (matchedEkskul) {
+                        scheduledEkskulsMap.set(matchedEkskul.id, matchedEkskul);
+                    } else if (s.activityName) {
+                        const fallbackId = s.activityId || s.activityCode || normMatch(s.activityName);
+                        if (!scheduledEkskulsMap.has(fallbackId)) {
+                            scheduledEkskulsMap.set(fallbackId, {
+                                id: fallbackId,
+                                code: s.activityCode || '',
+                                name: s.activityName
+                            });
+                        }
+                    }
+                });
+            const ekskuls = Array.from(scheduledEkskulsMap.values());
             
             UI.showToast('Menyiapkan dokumen rapor kurikulum merdeka...', 'success');
 
@@ -18144,6 +18358,9 @@
 
             // 1. Data Rekap Akademik & Capaian Kompetensi
             let raporBody = [];
+            let allKepribadianScores = [];
+            const kepribadianLetterToScore = { 'A': 4, 'B': 3, 'C': 2, 'D': 1 };
+            const kepribadianScoreToLetter = { 4: 'A', 3: 'B', 2: 'C', 1: 'D' };
             for (let i = 0; i < mapels.length; i++) {
                 const mapel = mapels[i];
                 const docKey = `${semester}_${student.classId}_${mapel.id}`;
@@ -18165,6 +18382,25 @@
                             window.appState.data.gradesRecords[docKey] = docObj;
                         }
                     } catch (e) {}
+                }
+
+                // Kumpulkan seluruh nilai kepribadian yang diinput guru pada mapel ini
+                if (marks) {
+                    const colCount = window.getKepribadianColCount(colLingkup);
+                    let foundNumbered = false;
+                    for (let kIdx = 1; kIdx <= colCount; kIdx++) {
+                        const rawK = String(marks[`kepribadian${kIdx}`] || '').toUpperCase().trim();
+                        if (kepribadianLetterToScore[rawK]) {
+                            allKepribadianScores.push(kepribadianLetterToScore[rawK]);
+                            foundNumbered = true;
+                        }
+                    }
+                    if (!foundNumbered && marks.kepribadian) {
+                        const rawK = String(marks.kepribadian).toUpperCase().trim();
+                        if (kepribadianLetterToScore[rawK]) {
+                            allKepribadianScores.push(kepribadianLetterToScore[rawK]);
+                        }
+                    }
                 }
 
                 // Hitung Nilai Akhir dari capaian rata-rata tugas, lisan, uh, uas, praktek
@@ -18281,6 +18517,53 @@
                 raporBody.push([
                     { content: para2 }
                 ]);
+            }
+
+            // Hitung rata-rata akhir nilai kepribadian siswa dari seluruh input guru
+            let avgKepribadianLetter = '-';
+            if (allKepribadianScores.length > 0) {
+                const avgKepScore = Math.round(allKepribadianScores.reduce((a, b) => a + b, 0) / allKepribadianScores.length);
+                avgKepribadianLetter = kepribadianScoreToLetter[avgKepScore] || '-';
+            }
+
+            // Ambil Nilai PKL khusus untuk Kelas XII pada Semester Genap
+            const isClassXII = String(rombel?.level || '').toUpperCase() === 'XII' || String(rombel?.name || '').toUpperCase().startsWith('XII');
+            const isGenapSemester = String(semester || '').toLowerCase() === 'genap';
+            let pklDisplayVal = '-';
+            let pklDesc = '-';
+
+            if (isClassXII && isGenapSemester) {
+                const pklDocKey = `genap_${student.classId}_pkl_umum`;
+                let pklRecord = null;
+
+                if (window.appState.data.gradesRecords && window.appState.data.gradesRecords[pklDocKey]) {
+                    pklRecord = window.appState.data.gradesRecords[pklDocKey][studentId] || null;
+                } else {
+                    try {
+                        const snap = await getDoc(doc(db, getColPath('grades'), pklDocKey));
+                        if (snap.exists() && snap.data().records) {
+                            const docObj = snap.data().records;
+                            pklRecord = docObj[studentId] || null;
+                            if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
+                            window.appState.data.gradesRecords[pklDocKey] = docObj;
+                        }
+                    } catch (e) {}
+                }
+
+                const rawPkl = pklRecord?.pkl;
+                if (rawPkl !== undefined && rawPkl !== '' && !isNaN(rawPkl)) {
+                    const pklNum = Number(rawPkl);
+                    pklDisplayVal = `${pklNum}`;
+                    if (pklNum >= 90) {
+                        pklDesc = 'Sangat Baik — Ananda melaksanakan Praktik Kerja Lapangan (PKL) dengan sangat kompeten, disiplin, dan bertanggung jawab.';
+                    } else if (pklNum >= 80) {
+                        pklDesc = 'Baik — Ananda melaksanakan Praktik Kerja Lapangan (PKL) dengan kompeten, disiplin, dan bertanggung jawab dengan baik.';
+                    } else if (pklNum >= 70) {
+                        pklDesc = 'Cukup — Ananda melaksanakan Praktik Kerja Lapangan (PKL) dengan cukup baik dan memenuhi standar kompetensi minimal.';
+                    } else {
+                        pklDesc = 'Kurang — Ananda memerlukan pembinaan lebih lanjut dalam pelaksanaan dan penguasaan kompetensi Praktik Kerja Lapangan (PKL).';
+                    }
+                }
             }
 
             // Hitung akumulasi ketidakhadiran semester siswa per HARI (sesuai logika halaman absensi siswa)
@@ -18403,6 +18686,7 @@
             if (ekskuls.length > 0) {
                 for (let eIdx = 0; eIdx < ekskuls.length; eIdx++) {
                     const ek = ekskuls[eIdx];
+                    const ekskulNameProper = toTitleCase(ek.name);
                     const ekskulDocKey = `${semester}_${student.classId}_${ek.id}`;
                     let ekskulRecord = null;
 
@@ -18420,31 +18704,27 @@
                         } catch (e) {}
                     }
 
-                    const predikat = (ekskulRecord && ekskulRecord.ekskul_predikat) ? ekskulRecord.ekskul_predikat : 'Baik';
+                    const predikat = (ekskulRecord && ekskulRecord.ekskul_predikat) ? ekskulRecord.ekskul_predikat : '';
 
                     // Generate keterangan narasi otomatis berdasarkan predikat nilai ekskul
-                    let generatedDesc = "";
+                    let generatedDesc = "-";
                     if (predikat === 'Sangat Baik') {
-                        generatedDesc = `Ananda sangat aktif, menunjukkan kemandirian dan penguasaan teknik/kegiatan ${ek.name} dengan Sangat Baik`;
+                        generatedDesc = `Ananda sangat aktif, menunjukkan kemandirian dan penguasaan teknik/kegiatan ${ekskulNameProper} dengan Sangat Baik`;
                     } else if (predikat === 'Baik') {
-                        generatedDesc = `Ananda mampu mengikuti kegiatan ${ek.name} dengan aktif, disiplin, dan bertanggung jawab dengan Baik`;
+                        generatedDesc = `Ananda mampu mengikuti kegiatan ${ekskulNameProper} dengan aktif, disiplin, dan bertanggung jawab dengan Baik`;
                     } else if (predikat === 'Cukup') {
-                        generatedDesc = `Ananda cukup aktif dalam mengikuti latihan dan kegiatan ${ek.name}`;
+                        generatedDesc = `Ananda cukup aktif dalam mengikuti latihan dan kegiatan ${ekskulNameProper}`;
                     } else if (predikat === 'Kurang') {
-                        generatedDesc = `Ananda perlu meningkatkan keaktifan dan kehadiran dalam pelaksanaan kegiatan ${ek.name}`;
-                    } else {
-                        generatedDesc = `Mengikuti kegiatan ${ek.name} dengan predikat ${predikat}`;
+                        generatedDesc = `Ananda perlu meningkatkan keaktifan dan kehadiran dalam pelaksanaan kegiatan ${ekskulNameProper}`;
+                    } else if (predikat) {
+                        generatedDesc = `Mengikuti kegiatan ${ekskulNameProper} dengan predikat ${predikat}`;
                     }
 
-                    ekskulRows.push([eIdx + 1, ek.name, generatedDesc]);
+                    ekskulRows.push([eIdx + 1, ekskulNameProper, generatedDesc]);
                 }
             } else {
                 ekskulRows = [
-                    [1, "Les Komputer", "Siswa mampu mengaplikasikan microsoft word dan excel dengan Sangat Baik"],
-                    [2, "Kewirausahaan", "Ananda menunjukkan sikap kreatif dan bertanggung jawab dalam kegiatan kewirausahaan dengan Baik"],
-                    [3, "0", "0"],
-                    [4, "0", "0"],
-                    [5, "0", "0"]
+                    ["-", "-", "-"]
                 ];
             }
 
@@ -18547,6 +18827,50 @@
             // Lanjutkan langsung tepat di bawah tabel nilai tanpa loncat halaman paksa
             let curY = doc.lastAutoTable.finalY + 4;
 
+            // Tabel Nilai Praktik Kerja Lapangan (PKL) khusus Kelas XII Semester Genap
+            if (isClassXII && isGenapSemester) {
+                if (curY + 24 > 287) {
+                    doc.addPage();
+                    curY = 14;
+                }
+
+                doc.autoTable({
+                    head: [
+                        [{ content: "Nilai Praktik Kerja Lapangan (PKL)", colSpan: 2, styles: { halign: 'center', fontStyle: 'bold' } }],
+                        ["Nilai", "Keterangan"]
+                    ],
+                    body: [
+                        [pklDisplayVal, pklDesc]
+                    ],
+                    startY: curY,
+                    theme: 'grid',
+                    pageBreak: 'avoid',
+                    rowPageBreak: 'avoid',
+                    margin: { top: 10, bottom: 10, left: 14, right: 14 },
+                    styles: {
+                        font: 'times',
+                        fontSize: 8,
+                        textColor: [20, 20, 20],
+                        lineColor: [40, 40, 40],
+                        lineWidth: 0.25,
+                        cellPadding: 2,
+                        overflow: 'linebreak'
+                    },
+                    headStyles: {
+                        fillColor: [245, 245, 245],
+                        textColor: [20, 20, 20],
+                        fontStyle: 'bold',
+                        halign: 'center'
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 32, halign: 'center', valign: 'middle', fontStyle: 'bold' },
+                        1: { cellWidth: 150, valign: 'middle' }
+                    }
+                });
+
+                curY = doc.lastAutoTable.finalY + 4;
+            }
+
             // Tabel Ekstrakurikuler (mengalir mengisi ruang hingga batas margin bawah)
             doc.autoTable({
                 head: [["No", "Ekstrakurikuler", "Keterangan"]],
@@ -18575,6 +18899,61 @@
                     0: { cellWidth: 10, halign: 'center' },
                     1: { cellWidth: 46 },
                     2: { cellWidth: 126 }
+                }
+            });
+
+            curY = doc.lastAutoTable.finalY + 4;
+
+            // Pastikan tabel Nilai Kepribadian Siswa tidak terpotong antar halaman
+            if (curY + 24 > 287) {
+                doc.addPage();
+                curY = 14;
+            }
+
+            // Keterangan otomatis berdasarkan rata-rata nilai kepribadian siswa
+            let kepribadianDesc = '-';
+            if (avgKepribadianLetter === 'A') {
+                kepribadianDesc = 'Sangat Baik — Ananda menunjukkan sikap disiplin, kesantunan, dan tanggung jawab yang sangat baik.';
+            } else if (avgKepribadianLetter === 'B') {
+                kepribadianDesc = 'Baik — Ananda menunjukkan sikap disiplin, kesantunan, dan tanggung jawab dengan baik.';
+            } else if (avgKepribadianLetter === 'C') {
+                kepribadianDesc = 'Cukup — Ananda menunjukkan sikap yang cukup baik, namun perlu peningkatan dalam kedisiplinan dan tanggung jawab.';
+            } else if (avgKepribadianLetter === 'D') {
+                kepribadianDesc = 'Kurang — Ananda memerlukan bimbingan dan pembinaan lebih lanjut dalam sikap, kedisiplinan, serta tanggung jawab.';
+            }
+
+            // Tabel Nilai Kepribadian Siswa (1 baris: Nilai rata-rata & Keterangan)
+            doc.autoTable({
+                head: [
+                    [{ content: "Nilai Kepribadian Siswa", colSpan: 2, styles: { halign: 'center', fontStyle: 'bold' } }],
+                    ["Nilai", "Keterangan"]
+                ],
+                body: [
+                    [avgKepribadianLetter, kepribadianDesc]
+                ],
+                startY: curY,
+                theme: 'grid',
+                pageBreak: 'avoid',
+                rowPageBreak: 'avoid',
+                margin: { top: 10, bottom: 10, left: 14, right: 14 },
+                styles: {
+                    font: 'times',
+                    fontSize: 8,
+                    textColor: [20, 20, 20],
+                    lineColor: [40, 40, 40],
+                    lineWidth: 0.25,
+                    cellPadding: 2,
+                    overflow: 'linebreak'
+                },
+                headStyles: {
+                    fillColor: [245, 245, 245],
+                    textColor: [20, 20, 20],
+                    fontStyle: 'bold',
+                    halign: 'center'
+                },
+                columnStyles: {
+                    0: { cellWidth: 32, halign: 'center', valign: 'middle', fontStyle: 'bold' },
+                    1: { cellWidth: 150, valign: 'middle' }
                 }
             });
 
