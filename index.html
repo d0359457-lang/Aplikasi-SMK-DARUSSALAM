@@ -17718,19 +17718,72 @@
 
             if (classSelect) {
                 classSelect.innerHTML = optionsHtml;
-                if (classes.length === 1) classSelect.value = classes[0].id;
+                if (classes.length > 0 && !classSelect.value) classSelect.value = classes[0].id;
             }
             if (sampulClass) {
                 sampulClass.innerHTML = optionsHtml;
-                if (classes.length === 1) sampulClass.value = classes[0].id;
+                if (classes.length > 0 && !sampulClass.value) sampulClass.value = classes[0].id;
             }
             if (siswaClass) {
                 siswaClass.innerHTML = optionsHtml;
-                if (classes.length === 1) siswaClass.value = classes[0].id;
+                if (classes.length > 0 && !siswaClass.value) siswaClass.value = classes[0].id;
             }
 
             // Default buka tab Cetak Rapor
             window.switchRaporDigitalTab('rapor');
+        };
+
+        window.switchRaporDigitalTab = (tab) => {
+            const tabConfig = {
+                sampul: { btn: 'tab-rd-sampul', sec: 'rd-section-sampul', activeClasses: ['border-orange-500', 'ring-2', 'ring-orange-500/20', 'bg-orange-50/40'] },
+                sekolah: { btn: 'tab-rd-sekolah', sec: 'rd-section-sekolah', activeClasses: ['border-blue-500', 'ring-2', 'ring-blue-500/20', 'bg-blue-50/40'] },
+                siswa: { btn: 'tab-rd-siswa', sec: 'rd-section-siswa', activeClasses: ['border-emerald-500', 'ring-2', 'ring-emerald-500/20', 'bg-emerald-50/40'] },
+                rapor: { btn: 'tab-rd-rapor', sec: 'rd-section-rapor', activeClasses: ['border-purple-500', 'ring-2', 'ring-purple-500/20', 'bg-purple-50/40'] }
+            };
+
+            Object.keys(tabConfig).forEach((key) => {
+                const cfg = tabConfig[key];
+                const btnEl = document.getElementById(cfg.btn);
+                const secEl = document.getElementById(cfg.sec);
+                const isActive = key === tab;
+
+                if (btnEl) {
+                    if (isActive) {
+                        btnEl.classList.remove('border-gray-200/90', 'bg-white');
+                        btnEl.classList.add(...cfg.activeClasses);
+                    } else {
+                        btnEl.classList.remove(...cfg.activeClasses);
+                        btnEl.classList.add('border-gray-200/90', 'bg-white');
+                    }
+                }
+
+                if (secEl) {
+                    if (isActive) {
+                        secEl.classList.remove('hidden');
+                        secEl.classList.add('flex');
+                    } else {
+                        secEl.classList.add('hidden');
+                        secEl.classList.remove('flex');
+                    }
+                }
+            });
+
+            if (tab === 'sekolah') {
+                const p = window.appState.data.profile || {};
+                const schNameEl = document.getElementById('rd-info-sch-name');
+                const schNpsnEl = document.getElementById('rd-info-sch-npsn');
+                const schAddrEl = document.getElementById('rd-info-sch-address');
+                const schYearEl = document.getElementById('rd-info-sch-academic-year');
+                const addrParts = [p.jalan, p.desa, p.kecamatan, p.kabupaten, p.provinsi].filter(Boolean);
+                if (schNameEl) schNameEl.textContent = p.name || '-';
+                if (schNpsnEl) schNpsnEl.textContent = p.npsn || '-';
+                if (schAddrEl) schAddrEl.textContent = addrParts.length > 0 ? addrParts.join(', ') : (p.address || '-');
+                if (schYearEl) schYearEl.textContent = p.academicYear || window.getActiveAcademicYear();
+            } else if (tab === 'sampul' || tab === 'siswa') {
+                window.renderRaporDigitalSubTables();
+            } else if (tab === 'rapor') {
+                window.renderRaporDigitalTable();
+            }
         };
 
         window.renderRaporDigitalSubTables = () => {
@@ -17747,9 +17800,14 @@
                 listSampulMobile.innerHTML = '';
                 if (!sampulClassId) {
                     emptySampul.classList.remove('hidden');
+                    emptySampul.innerHTML = 'Pilih rombel untuk menampilkan data peserta didik.';
                     tbodySampul.parentElement.classList.add('hidden');
                 } else {
-                    const students = (window.appState.data.students || []).filter(s => s.classId === sampulClassId);
+                    let students = window.filterByActiveAcademicYear(window.appState.data.students || []).filter(s => s.classId === sampulClassId);
+                    if (students.length === 0) {
+                        students = (window.appState.data.students || []).filter(s => s.classId === sampulClassId);
+                    }
+                    students.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
                     if (students.length === 0) {
                         emptySampul.classList.remove('hidden');
                         emptySampul.innerHTML = '<span class="text-xs">Tidak ada siswa di rombel ini.</span>';
@@ -17766,7 +17824,7 @@
                                     <td class="p-4 font-mono text-xs text-blue-600">${st.nisn || '-'}</td>
                                     <td class="p-4 text-center">
                                         <div class="flex items-center justify-center gap-2">
-                                            <button type="button" onclick="window.generateSampulRaporPDF('${st.id}', 'view')" class="bg-white hover:bg-orange-50 text-orange-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-orange-200 shadow-sm active:scale-95 cursor-pointer"><i class="fa-regular fa-eye"></i> Lihat Sampul</button>
+                                            <button type="button" onclick="window.generateSampulRaporPDF('${st.id}', 'view')" class="bg-white hover:bg-orange-50 text-orange-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-orange-200 shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-print"></i> Cetak Sampul</button>
                                             <button type="button" onclick="window.generateSampulRaporPDF('${st.id}', 'download')" class="bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-download"></i> Unduh</button>
                                         </div>
                                     </td>
@@ -17782,7 +17840,7 @@
                                         </div>
                                     </div>
                                     <div class="flex gap-2">
-                                        <button type="button" onclick="window.generateSampulRaporPDF('${st.id}', 'view')" class="flex-1 bg-white hover:bg-orange-50 text-orange-600 py-1.5 rounded-lg text-xs font-semibold transition border border-orange-200 shadow-sm active:scale-95 cursor-pointer"><i class="fa-regular fa-eye"></i> Lihat Sampul</button>
+                                        <button type="button" onclick="window.generateSampulRaporPDF('${st.id}', 'view')" class="flex-1 bg-white hover:bg-orange-50 text-orange-600 py-1.5 rounded-lg text-xs font-semibold transition border border-orange-200 shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-print"></i> Cetak Sampul</button>
                                         <button type="button" onclick="window.generateSampulRaporPDF('${st.id}', 'download')" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white py-1.5 rounded-lg text-xs font-semibold transition shadow-sm active:scale-95 cursor-pointer"><i class="fa-solid fa-download"></i> Unduh</button>
                                     </div>
                                 </div>
@@ -17859,86 +17917,126 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('p', 'mm', 'a4');
 
-            // Logo Tut Wuri Handayani (Menggunakan logo kustom eduLogo dari profil atau fallback SVG resmi)
-            const eduLogoImg = profile.eduLogo || profile.logo;
-            const logoWidth = 46;
-            const logoHeight = 44;
-            const logoX = (210 - logoWidth) / 2;
-            const logoY = 28;
+            // 1. Watermark pola teks nama sekolah di latar belakang (halus seperti pada gambar)
+            const watermarkSchoolName = (profile.name || 'SMK DARUSSALAM').toUpperCase();
+            try {
+                if (typeof doc.GState === 'function') {
+                    doc.saveGraphicsState();
+                    doc.setGState(new doc.GState({ opacity: 0.08 }));
+                }
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(7.5);
+                doc.setTextColor(120, 130, 145);
+                for (let wy = 8; wy <= 292; wy += 6.2) {
+                    for (let wx = 4; wx <= 205; wx += 32) {
+                        doc.text(watermarkSchoolName, wx, wy);
+                    }
+                }
 
-            if (eduLogoImg) {
+                // Watermark logo sekolah besar di tengah latar belakang (jika tersedia di profil sekolah)
+                if (profile.logo) {
+                    try {
+                        if (typeof doc.GState === 'function') {
+                            doc.setGState(new doc.GState({ opacity: 0.09 }));
+                        }
+                        const wmSize = 132;
+                        const wmX = (210 - wmSize) / 2;
+                        const wmY = 74;
+                        doc.addImage(profile.logo, 'PNG', wmX, wmY, wmSize, wmSize);
+                    } catch (wmErr) {
+                        console.warn("Watermark logo sekolah note:", wmErr);
+                    }
+                }
+
+                if (typeof doc.GState === 'function') {
+                    doc.restoreGraphicsState();
+                }
+            } catch (e) {
+                console.warn("Watermark rendering note:", e);
+            }
+
+            // 2. Bingkai Garis Kotak Utama Sampul Rapor
+            doc.setDrawColor(25, 25, 25);
+            doc.setLineWidth(0.5);
+            doc.rect(18, 16, 174, 265);
+
+            // 3. Judul Bagian Atas (Sesuai Format Gambar)
+            doc.setFont("times", "bold");
+            doc.setTextColor(25, 25, 25);
+
+            doc.setFontSize(14.5);
+            doc.text("RAPOR SISWA", 105, 33, { align: "center" });
+
+            doc.setFontSize(14.5);
+            doc.text("SEKOLAH MENENGAH KEJURUAN", 105, 41, { align: "center" });
+
+            doc.setFontSize(14.5);
+            doc.text("(SMK)", 105, 49, { align: "center" });
+
+            // 4. Logo Tut Wuri Handayani dari Halaman Profil Sekolah (eduLogo)
+            const tutWuriLogo = profile.eduLogo || '';
+            const logoWidth = 54;
+            const logoHeight = 54;
+            const logoX = (210 - logoWidth) / 2;
+            const logoY = 72;
+
+            if (tutWuriLogo) {
                 try {
-                    doc.addImage(eduLogoImg, 'PNG', logoX, logoY, logoWidth, logoHeight);
-                } catch(e) {
-                    console.warn("Gagal menambahkan gambar logo ke PDF sampul:", e);
+                    const imgFormat = tutWuriLogo.includes('image/jpeg') || tutWuriLogo.includes('image/jpg') ? 'JPEG' : 'PNG';
+                    doc.addImage(tutWuriLogo, imgFormat, logoX, logoY, logoWidth, logoHeight);
+                } catch (e) {
+                    console.warn("Gagal menambahkan logo Tut Wuri Handayani dari profil:", e);
                 }
             } else {
-                // Fallback gambar logo Tut Wuri Handayani jika belum diunggah di profil
                 const fallbackLogo = new Image();
                 fallbackLogo.crossOrigin = 'Anonymous';
                 fallbackLogo.src = 'https://upload.wikimedia.org/wikipedia/commons/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.png';
                 try {
                     doc.addImage(fallbackLogo, 'PNG', logoX, logoY, logoWidth, logoHeight);
-                } catch(e) {}
+                } catch (e) {}
             }
 
-            // Bagian Judul Dokumen (Sesuai format foto fisik)
-            doc.setFont("times", "bold");
-            doc.setTextColor(30, 41, 59);
-
-            // R A P O R
-            doc.setFontSize(16);
-            doc.text("R  A  P  O  R", 105, 115, { align: "center" });
-
-            // PESERTA DIDIK
-            doc.setFontSize(13);
-            doc.text("PESERTA DIDIK", 105, 125, { align: "center" });
-
-            // SEKOLAH MENENGAH KEJURUAN
-            doc.setFontSize(13);
-            doc.text("SEKOLAH MENENGAH KEJURUAN", 105, 134, { align: "center" });
-
-            // (SMK)
-            doc.setFontSize(13);
-            doc.text("(SMK)", 105, 143, { align: "center" });
-
-            // Bagian Nama Peserta Didik
+            // 5. Bagian NAMA SISWA dengan Kotak Bingkai Ganda (Double Border)
             doc.setFont("times", "normal");
             doc.setFontSize(11);
-            doc.text("Nama Peserta Didik :", 105, 185, { align: "center" });
+            doc.setTextColor(25, 25, 25);
+            doc.text("NAMA SISWA", 105, 165, { align: "center" });
 
-            // Kotak persegi panjang Nama Peserta Didik
-            const boxWidth = 152;
-            const boxHeight = 10.5;
+            const boxWidth = 128;
+            const boxHeight = 11.5;
             const boxX = (210 - boxWidth) / 2;
+            const nameBoxY = 169;
 
-            doc.setDrawColor(40, 40, 40);
-            doc.setLineWidth(0.6);
-            doc.rect(boxX, 192, boxWidth, boxHeight);
+            doc.setDrawColor(25, 25, 25);
+            doc.setLineWidth(0.5);
+            doc.rect(boxX, nameBoxY, boxWidth, boxHeight);
+            doc.setLineWidth(0.25);
+            doc.rect(boxX + 0.9, nameBoxY + 0.9, boxWidth - 1.8, boxHeight - 1.8);
 
             doc.setFont("times", "bold");
             doc.setFontSize(12);
-            doc.text((student.name || '-').toUpperCase(), 105, 199, { align: "center" });
+            doc.text((student.name || '-').toUpperCase(), 105, nameBoxY + 7.5, { align: "center" });
 
-            // Bagian NIS / NISN
+            // 6. Bagian NIS/NISN dengan Kotak Bingkai Tegas
             doc.setFont("times", "normal");
             doc.setFontSize(11);
-            doc.text("NIS / NISN", 105, 218, { align: "center" });
+            doc.text("NIS/NISN", 105, 191, { align: "center" });
 
-            // Kotak persegi panjang NIS / NISN
-            doc.rect(boxX, 225, boxWidth, boxHeight);
+            const nisBoxY = 195;
+            doc.setLineWidth(0.55);
+            doc.rect(boxX, nisBoxY, boxWidth, boxHeight);
 
             const nisVal = student.nis || '-';
             const nisnVal = student.nisn || '-';
+            doc.setFont("times", "normal");
+            doc.setFontSize(11.5);
+            doc.text(`${nisVal}/${nisnVal}`, 105, nisBoxY + 7.4, { align: "center" });
+
+            // 7. Footer Kementerian Pendidikan dan Kebudayaan Republik Indonesia
             doc.setFont("times", "bold");
             doc.setFontSize(12);
-            doc.text(`${nisVal} / ${nisnVal}`, 105, 232, { align: "center" });
-
-            // Footer Kementerian
-            doc.setFont("times", "bold");
-            doc.setFontSize(11);
-            doc.text("KEMENTERIAN PENDIDIKAN DAN KEBUDAYAAN", 105, 274, { align: "center" });
-            doc.text("REPUBLIK INDONESIA", 105, 281, { align: "center" });
+            doc.text("KEMENTERIAN PENDIDIKAN DAN KEBUDAYAAN", 105, 254, { align: "center" });
+            doc.text("REPUBLIK INDONESIA", 105, 261, { align: "center" });
 
             if (action === 'view') {
                 const blobUrl = URL.createObjectURL(doc.output('blob'));
@@ -17963,24 +18061,36 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('p', 'mm', 'a4');
 
-            // Header Dokumen sesuai gambar fisik
+            // 1. Watermark Logo Sekolah besar & transparan di tengah halaman
+            if (p.logo) {
+                try {
+                    if (typeof doc.GState === 'function') {
+                        doc.saveGraphicsState();
+                        doc.setGState(new doc.GState({ opacity: 0.12 }));
+                    }
+                    const wmSize = 140;
+                    const wmX = (210 - wmSize) / 2;
+                    const wmY = 74;
+                    const imgFormat = p.logo.includes('image/jpeg') || p.logo.includes('image/jpg') ? 'JPEG' : 'PNG';
+                    doc.addImage(p.logo, imgFormat, wmX, wmY, wmSize, wmSize);
+                    if (typeof doc.GState === 'function') {
+                        doc.restoreGraphicsState();
+                    }
+                } catch (wmErr) {
+                    console.warn("Watermark logo sekolah note:", wmErr);
+                }
+            }
+
+            // 2. Header Dokumen sesuai format gambar
             doc.setFont("times", "bold");
-            doc.setTextColor(30, 41, 59);
-
-            // R A P O R
-            doc.setFontSize(14);
-            doc.text("R  A  P  O  R", 105, 42, { align: "center" });
-
-            // PESERTA DIDIK
+            doc.setTextColor(30, 30, 30);
             doc.setFontSize(12);
-            doc.text("PESERTA DIDIK", 105, 49, { align: "center" });
-
-            // SEKOLAH MENENGAH KEJURUAN ( SMK )
-            doc.setFontSize(12);
-            doc.text("SEKOLAH MENENGAH KEJURUAN ( SMK )", 105, 56, { align: "center" });
+            doc.text("RAPOR SISWA", 105, 30, { align: "center" });
+            doc.text("SEKOLAH MENENGAH KEJURUAN", 105, 36, { align: "center" });
+            doc.text("(SMK)", 105, 42, { align: "center" });
 
             // Cari URL website jika ada di daftar medsos/web profil
-            let websiteVal = '-';
+            let websiteVal = '';
             if (Array.isArray(p.socials)) {
                 const webObj = p.socials.find(s => s.platform === 'Website' || (s.url && (s.url.includes('http') || s.url.includes('.sch.id') || s.url.includes('.com') || s.url.includes('.id'))));
                 if (webObj && webObj.url) {
@@ -17989,40 +18099,75 @@
             }
 
             // Alamat Sekolah: utamakan input jalan jika ada
-            const alamatSekolahVal = p.jalan || (p.desa ? `Jl. Raya ${p.desa}` : (p.address || '-'));
+            const alamatSekolahVal = p.jalan || (p.desa ? `Jl. Raya ${p.desa}` : (p.address || ''));
+            const telponVal = p.wa || p.telpon || '';
 
-            // Susunan Baris Data Identitas Sekolah (Sesuai persis dengan gambar)
-            const schoolData = [
-                ["Nama Sekolah", ":", (p.name || '-').toUpperCase()],
-                ["NPSN", ":", p.npsn || '-'],
-                ["Alamat Sekolah", ":", alamatSekolahVal],
-                ["Kode Pos", ":", p.kodepos || '-'],
-                ["Desa / Kelurahan", ":", p.desa || '-'],
-                ["Kecamatan", ":", p.kecamatan || '-'],
-                ["Kabupaten / Kota", ":", p.kabupaten || '-'],
-                ["Provinsi", ":", p.provinsi || '-'],
-                ["Website", ":", websiteVal],
-                ["E-mail", ":", p.email || '-']
-            ];
+            // 3. Susunan Baris Data Identitas Sekolah dengan garis bawah tipis
+            const labelX = 28;
+            const colonX = 64;
+            const valX = 69;
+            const lineEndX = 182;
+            const rowGap = 9.5;
+            let curY = 64;
 
-            // Render daftar menggunakan autoTable tanpa border/garis luar
-            doc.autoTable({
-                body: schoolData,
-                startY: 85,
-                margin: { left: 38 },
-                theme: 'plain',
-                styles: { 
-                    font: 'times',
-                    fontSize: 11, 
-                    cellPadding: { top: 2.2, bottom: 2.2, left: 1, right: 1 }, 
-                    textColor: [30, 41, 59] 
-                },
-                columnStyles: { 
-                    0: { cellWidth: 50, fontStyle: 'normal' }, 
-                    1: { cellWidth: 8, halign: 'center' },
-                    2: { cellWidth: 85, fontStyle: 'normal' }
+            doc.setFont("times", "normal");
+            doc.setFontSize(10.5);
+            doc.setTextColor(30, 30, 30);
+            doc.setDrawColor(160, 160, 160);
+            doc.setLineWidth(0.25);
+
+            const drawFieldRow = (label, value) => {
+                doc.text(label, labelX, curY);
+                doc.text(":", colonX, curY);
+                if (value) {
+                    doc.text(String(value), valX, curY);
                 }
-            });
+                doc.line(valX, curY + 2, lineEndX, curY + 2);
+                curY += rowGap;
+            };
+
+            drawFieldRow("Nama Sekolah", (p.name || '').toUpperCase());
+            drawFieldRow("NPSN", p.npsn || '');
+            drawFieldRow("NSS", p.nss || '');
+
+            // Alamat Sekolah (2 baris garis sesuai gambar)
+            doc.text("Alamat Sekolah", labelX, curY);
+            doc.text(":", colonX, curY);
+            const alamatLines = alamatSekolahVal ? doc.splitTextToSize(String(alamatSekolahVal), lineEndX - valX) : [];
+            if (alamatLines[0]) {
+                doc.text(alamatLines[0], valX, curY);
+            }
+            doc.line(valX, curY + 2, lineEndX, curY + 2);
+            curY += rowGap;
+
+            if (alamatLines[1]) {
+                doc.text(alamatLines[1], valX, curY);
+            }
+            doc.line(valX, curY + 2, lineEndX, curY + 2);
+            curY += rowGap;
+
+            // Baris Kode POS & Telpon sejajar di kolom isian
+            const telpLabelX = 122;
+            doc.text("Kode POS :", valX, curY);
+            if (p.kodepos) {
+                doc.text(String(p.kodepos), valX + 21, curY);
+            }
+            doc.line(valX, curY + 2, telpLabelX - 4, curY + 2);
+
+            doc.text("Telpon  :", telpLabelX, curY);
+            if (telponVal) {
+                doc.text(String(telponVal), telpLabelX + 17, curY);
+            }
+            doc.line(telpLabelX, curY + 2, lineEndX, curY + 2);
+            curY += rowGap;
+
+            // Baris Wilayah & Kontak
+            drawFieldRow("Kelurahan", p.desa || '');
+            drawFieldRow("Kecamatan", p.kecamatan || '');
+            drawFieldRow("Kabupaten/Kota", p.kabupaten || '');
+            drawFieldRow("Provinsi", p.provinsi || '');
+            drawFieldRow("Website", websiteVal);
+            drawFieldRow("Email", p.email || '');
 
             if (action === 'view') {
                 const blobUrl = URL.createObjectURL(doc.output('blob'));
@@ -18047,115 +18192,269 @@
             if (!student) return UI.showToast("Data siswa tidak ditemukan", "error");
 
             const profile = window.appState.data.profile || {};
+            const rombel = (window.appState.data.classes || []).find(c => c.id === student.classId);
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('p', 'mm', 'a4');
 
-            // Header Dokumen sesuai gambar fisik
-            doc.setFont("times", "bold");
-            doc.setFontSize(13);
-            doc.setTextColor(30, 41, 59);
-            doc.text("IDENTITAS PESERTA DIDIK", 105, 30, { align: "center" });
+            // 1. Watermark pola teks nama sekolah & logo sekolah transparan di latar belakang
+            const watermarkSchoolName = (profile.name || 'SMK DARUSSALAM').toUpperCase();
+            try {
+                if (typeof doc.GState === 'function') {
+                    doc.saveGraphicsState();
+                    doc.setGState(new doc.GState({ opacity: 0.07 }));
+                }
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(7.5);
+                doc.setTextColor(120, 130, 145);
+                for (let wy = 8; wy <= 292; wy += 6.2) {
+                    for (let wx = 4; wx <= 205; wx += 32) {
+                        doc.text(watermarkSchoolName, wx, wy);
+                    }
+                }
 
-            // Format Tempat dan Tanggal Lahir (contoh: PEMATANG 05 Mei 2009)
-            let ttlFormatted = '-';
-            if (student.pob || student.dob) {
-                const dobText = student.dob ? new Date(student.dob).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
-                ttlFormatted = `${student.pob || ''} ${dobText}`.trim();
+                if (profile.logo) {
+                    try {
+                        if (typeof doc.GState === 'function') {
+                            doc.setGState(new doc.GState({ opacity: 0.11 }));
+                        }
+                        const wmSize = 142;
+                        const wmX = (210 - wmSize) / 2;
+                        const wmY = 66;
+                        const imgFormat = profile.logo.includes('image/jpeg') || profile.logo.includes('image/jpg') ? 'JPEG' : 'PNG';
+                        doc.addImage(profile.logo, imgFormat, wmX, wmY, wmSize, wmSize);
+                    } catch (wmErr) {
+                        console.warn("Watermark logo sekolah note:", wmErr);
+                    }
+                }
+
+                if (typeof doc.GState === 'function') {
+                    doc.restoreGraphicsState();
+                }
+            } catch (e) {
+                console.warn("Watermark rendering note:", e);
             }
 
-            // Gabungan NIS dan NISN
+            // 2. Judul Dokumen sesuai format gambar
+            doc.setFont("times", "bold");
+            doc.setFontSize(12);
+            doc.setTextColor(25, 25, 25);
+            doc.text("KETERANGAN DATA SISWA", 105, 22, { align: "center" });
+
+            // Helper format teks agar tidak full capslock & format tanggal bulan Indonesia yang rapi
+            const indoMonths = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const preserveAcronyms = new Set(['SMP', 'SMA', 'SMK', 'MA', 'MI', 'SD', 'TK', 'RT', 'RW', 'PNS', 'TNI', 'BUMN', 'BUMD', 'ASN', 'DKI', 'DIY', 'WNI', 'WNA']);
+
+            const formatProperText = (val) => {
+                if (val === undefined || val === null) return '-';
+                const raw = String(val).trim();
+                if (!raw || raw === '-') return '-';
+
+                const hasUpper = /[A-Z]/.test(raw);
+                const hasLower = /[a-z]/.test(raw);
+                if (hasUpper && hasLower) {
+                    return raw;
+                }
+
+                return raw.split(/\s+/).map(word => {
+                    const cleanWord = word.replace(/[.,()]/g, '').toUpperCase();
+                    if (preserveAcronyms.has(cleanWord)) return word.toUpperCase();
+                    if (cleanWord === 'MTS') return word.replace(/mts/i, 'MTs');
+                    if (word.includes('-')) {
+                        return word.split('-').map((part, idx) => {
+                            const lowerPart = part.toLowerCase();
+                            return idx === 0 ? (lowerPart.charAt(0).toUpperCase() + lowerPart.slice(1)) : lowerPart;
+                        }).join('-');
+                    }
+                    const lower = word.toLowerCase();
+                    return lower.charAt(0).toUpperCase() + lower.slice(1);
+                }).join(' ');
+            };
+
+            const formatIndoDate = (rawDate) => {
+                if (!rawDate) return '';
+                const d = new Date(rawDate);
+                if (isNaN(d.getTime())) return formatProperText(rawDate);
+                return `${d.getDate()} ${indoMonths[d.getMonth()]} ${d.getFullYear()}`;
+            };
+
+            const formatPrincipalName = (rawName) => {
+                if (!rawName) return 'Abdullah, S.Pd.I';
+                const parts = String(rawName).split(',');
+                const namePart = formatProperText(parts[0]);
+                if (parts.length > 1) {
+                    const degreePart = parts.slice(1).join(',').trim();
+                    return `${namePart}, ${degreePart}`;
+                }
+                return namePart;
+            };
+
+            // Format Tempat/Tanggal Lahir (contoh: Sampang, 12 Mei 2009)
+            let ttlFormatted = '-';
+            if (student.pob || student.dob) {
+                const pobText = student.pob ? formatProperText(student.pob) : '';
+                const dobText = student.dob ? formatIndoDate(student.dob) : '';
+                if (pobText && dobText) ttlFormatted = `${pobText}, ${dobText}`;
+                else ttlFormatted = `${pobText}${dobText}`.trim() || '-';
+            }
+
+            // Gabungan Nomor Induk / NISN
             const nisVal = student.nis || '-';
             const nisnVal = student.nisn || '-';
             const nisNisnCombined = `${nisVal} / ${nisnVal}`;
 
-            // Susunan Baris Data Identitas Peserta Didik (Sesuai persis dengan gambar)
-            const studentTable = [
-                ["Nama Peserta Didik", ":", (student.name || '-').toUpperCase()],
-                ["NIS / NISN", ":", nisNisnCombined],
-                ["Tempat, Tanggal Lahir", ":", ttlFormatted],
-                ["Jenis Kelamin", ":", student.gender || '-'],
-                ["Agama", ":", (student.religion || '-').toUpperCase()],
-                ["Pendidikan sebelumnya", ":", student.prevEducation || '-'],
-                ["Alamat Peserta Didik", ":", (student.studentAddress || '-').toUpperCase()],
-                ["", "", ""],
-                ["Nama Orang Tua", "", ""],
-                ["Ayah", ":", (student.fatherName || '-').toUpperCase()],
-                ["Ibu", ":", (student.motherName || '-').toUpperCase()],
-                ["", "", ""],
-                ["Pekerjaan Orang Tua", "", ""],
-                ["Ayah", ":", student.fatherJob || '-'],
-                ["Ibu", ":", student.motherJob || '-'],
-                ["", "", ""],
-                ["Alamat Orang Tua", "", ""],
-                ["Jalan", ":", (student.parentStreet || '-').toUpperCase()],
-                ["Kelurahan/Desa", ":", (student.parentVillage || '-').toUpperCase()],
-                ["Kecamatan", ":", (student.parentDistrict || '-').toUpperCase()],
-                ["Kabupaten / Kota", ":", student.parentRegency || '-'],
-                ["Provinsi", ":", (student.parentProvince || '-').toUpperCase()],
-                ["", "", ""],
-                ["Wali Peserta Didik", "", ""],
-                ["Nama", ":", student.guardianName ? student.guardianName.toUpperCase() : ""],
-                ["Pekerjaan", ":", student.guardianJob || ""],
-                ["Alamat", ":", student.guardianAddress ? student.guardianAddress.toUpperCase() : ""]
-            ];
+            // Gabungan Alamat Orang Tua
+            const parentAddrParts = [
+                student.parentStreet,
+                student.parentVillage,
+                student.parentDistrict,
+                student.parentRegency,
+                student.parentProvince
+            ].filter(part => part && String(part).trim() !== '').map(part => formatProperText(part));
+            const parentAddressFull = parentAddrParts.length > 0 ? parentAddrParts.join(', ') : '-';
 
-            doc.autoTable({
-                body: studentTable,
-                startY: 42,
-                margin: { left: 38 },
-                theme: 'plain',
-                styles: { 
-                    font: 'times',
-                    fontSize: 10, 
-                    cellPadding: { top: 1.1, bottom: 1.1, left: 1, right: 1 }, 
-                    textColor: [30, 41, 59] 
-                },
-                columnStyles: { 
-                    0: { cellWidth: 52, fontStyle: 'normal' }, 
-                    1: { cellWidth: 5, halign: 'center' },
-                    2: { cellWidth: 90, fontStyle: 'normal' }
+            // Tanggal Diterima
+            const admittedDateText = student.admittedDate ? formatIndoDate(student.admittedDate) : '-';
+
+            // 3. Susunan Daftar Isian Bernomor 1 - 19 dengan Garis Bawah Tipis
+            const numX = 22;
+            const labelX = 30;
+            const subNumX = 30;
+            const subLabelX = 36;
+            const colonX = 82;
+            const valX = 87;
+            const lineEndX = 186;
+            const rowGap = 6.7;
+            let curY = 34;
+
+            doc.setFont("times", "normal");
+            doc.setFontSize(9.5);
+            doc.setTextColor(25, 25, 25);
+            doc.setDrawColor(150, 150, 150);
+            doc.setLineWidth(0.25);
+
+            const drawNumberedRow = (num, label, value, isBoldVal = false) => {
+                doc.setFont("times", "normal");
+                doc.text(num, numX, curY);
+                doc.text(label, labelX, curY);
+                doc.text(":", colonX, curY);
+                if (value !== undefined && value !== null && String(value).trim() !== '') {
+                    doc.setFont("times", isBoldVal ? "bold" : "normal");
+                    const maxW = lineEndX - valX - 1;
+                    const lines = doc.splitTextToSize(String(value), maxW);
+                    doc.text(lines[0], valX, curY);
                 }
-            });
+                doc.line(valX, curY + 1.5, lineEndX, curY + 1.5);
+                curY += rowGap;
+            };
 
-            // Pas foto kotak & Pengesahan Kepala Sekolah di bagian bawah
-            const photoX = 98;
-            const photoY = 222;
-            const photoWidth = 26;
-            const photoHeight = 36;
+            const drawSectionHeader = (num, label) => {
+                doc.setFont("times", "normal");
+                doc.text(num, numX, curY);
+                doc.text(label, labelX, curY);
+                curY += rowGap;
+            };
 
-            // Kotak pas foto
-            doc.setDrawColor(40, 40, 40);
-            doc.setLineWidth(0.5);
+            const drawSubRow = (subNum, label, value, isBoldVal = false) => {
+                doc.setFont("times", "normal");
+                doc.text(subNum, subNumX, curY);
+                doc.text(label, subLabelX, curY);
+                doc.text(":", colonX, curY);
+                if (value !== undefined && value !== null && String(value).trim() !== '') {
+                    doc.setFont("times", isBoldVal ? "bold" : "normal");
+                    const maxW = lineEndX - valX - 1;
+                    const lines = doc.splitTextToSize(String(value), maxW);
+                    doc.text(lines[0], valX, curY);
+                }
+                doc.line(valX, curY + 1.5, lineEndX, curY + 1.5);
+                curY += rowGap;
+            };
+
+            drawNumberedRow("1.", "Nama Lengkap Siswa", formatProperText(student.name));
+            drawNumberedRow("2.", "Nomor Induk/NISN", nisNisnCombined);
+            drawNumberedRow("3.", "Tempat/Tanggal Lahir", ttlFormatted);
+            drawNumberedRow("4.", "Jenis Kelamin", formatProperText(student.gender));
+            drawNumberedRow("5.", "Agama", formatProperText(student.religion));
+            drawNumberedRow("6.", "Status dalam Keluarga", formatProperText(student.familyStatus || 'Anak Kandung'));
+            drawNumberedRow("7.", "Anak ke-", student.childOrder || '-');
+            drawNumberedRow("8.", "Alamat Siswa", formatProperText(student.studentAddress));
+            drawNumberedRow("9.", "Nomor Telpon Rumah", student.homePhone || '-');
+            drawNumberedRow("10.", "Sekolah Asal", formatProperText(student.prevEducation));
+
+            drawSectionHeader("11.", "Diterima disekolah ini");
+            drawSubRow("a.", "Di kelas", student.admittedClass || (rombel ? rombel.level : 'X'));
+            drawSubRow("b.", "Pada tanggal", admittedDateText);
+
+            drawSectionHeader("12.", "Nama Orangtua");
+            drawSubRow("a.", "Ayah", formatProperText(student.fatherName));
+            drawSubRow("b.", "Ibu", formatProperText(student.motherName));
+
+            drawNumberedRow("13.", "Alamat Orangtua", parentAddressFull);
+            drawNumberedRow("14.", "Nomor Telpon Orangtua", student.parentPhone || '-');
+
+            drawSectionHeader("15.", "Pekerjaan Orangtua");
+            drawSubRow("a.", "Ayah", formatProperText(student.fatherJob));
+            drawSubRow("b.", "Ibu", formatProperText(student.motherJob));
+
+            drawNumberedRow("16.", "Nama Wali Siswa", formatProperText(student.guardianName));
+            drawNumberedRow("17.", "Alamat Wali Siswa", formatProperText(student.guardianAddress));
+            drawNumberedRow("18.", "Nomor Telpon Wali Siswa", student.guardianPhone || '-');
+            drawNumberedRow("19.", "Pekerjaan Wali Siswa", formatProperText(student.guardianJob));
+
+            // 4. Bagian Bawah: Pas Foto (Kiri) & Pengesahan Kepala Sekolah (Kanan)
+            const footerY = curY + 7;
+            const photoX = 56;
+            const photoY = footerY;
+            const photoWidth = 34;
+            const photoHeight = 44;
+
+            // Kotak Pas Foto (menampilkan foto siswa jika tersedia)
+            doc.setDrawColor(150, 150, 150);
+            doc.setLineWidth(0.35);
             doc.rect(photoX, photoY, photoWidth, photoHeight);
 
+            if (student.photo && String(student.photo).startsWith('data:image')) {
+                try {
+                    const pFormat = student.photo.includes('image/png') ? 'PNG' : 'JPEG';
+                    doc.addImage(student.photo, pFormat, photoX + 0.5, photoY + 0.5, photoWidth - 1, photoHeight - 1);
+                } catch (photoErr) {
+                    console.warn("Gagal memuat pas foto siswa:", photoErr);
+                }
+            } else {
+                doc.setFont("times", "normal");
+                doc.setFontSize(8.5);
+                doc.setTextColor(140, 140, 140);
+                doc.text("Pas Foto", photoX + (photoWidth / 2), photoY + (photoHeight / 2) - 1, { align: "center" });
+                doc.text("3 x 4", photoX + (photoWidth / 2), photoY + (photoHeight / 2) + 4, { align: "center" });
+            }
+
             // Titimangsa & Tanda Tangan Kepala Sekolah (Kanan Bawah)
-            const signX = 138;
-            const signY = 224;
+            const signX = 118;
+            const signY = footerY + 6;
 
-            const city = profile.kabupaten || 'Sampang';
-            const issueDate = new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
-            
+            const city = formatProperText(profile.kabupaten || 'Sampang');
+            const nowSignDate = new Date();
+            const issueDateFormatted = `${nowSignDate.getDate()} ${indoMonths[nowSignDate.getMonth()]} ${nowSignDate.getFullYear()}`;
+
             doc.setFont("times", "normal");
-            doc.setFontSize(10.5);
-            doc.setTextColor(30, 41, 59);
+            doc.setFontSize(9.5);
+            doc.setTextColor(25, 25, 25);
 
-            doc.text(`${city} / ${issueDate}`, signX, signY);
-            doc.text("Kepala Sekolah,", signX, signY + 5.5);
+            doc.text(`${city}, ${issueDateFormatted}`, signX, signY);
+            doc.text("Kepala Sekolah", signX, signY + 5);
 
-            // Cari nama kepala sekolah dari profile atau staf
+            // Cari data kepala sekolah dari profile atau staf
             const kepsekStaff = (window.appState.data.staff || []).find(s => s.position === 'Kepala Sekolah');
-            const principalName = profile.principal || (kepsekStaff ? kepsekStaff.name : 'Abdullah, S.Pd.I');
+            const principalName = formatPrincipalName(profile.principal || (kepsekStaff ? kepsekStaff.name : 'Abdullah, S.Pd.I'));
+            const principalNip = (kepsekStaff && kepsekStaff.nip) ? kepsekStaff.nip : '-';
 
             doc.setFont("times", "bold");
-            doc.text(principalName, signX, signY + 31);
-            
-            // Garis bawah nama kepala sekolah
-            const textWidth = doc.getTextWidth(principalName);
-            doc.setLineWidth(0.4);
-            doc.line(signX, signY + 31.8, signX + textWidth, signY + 31.8);
+            doc.text(principalName, signX, signY + 26);
 
             doc.setFont("times", "normal");
-            doc.text("NIP. -", signX, signY + 36.5);
+            doc.text(`NIP. ${principalNip}`, signX, signY + 31);
 
             if (action === 'view') {
                 const blobUrl = URL.createObjectURL(doc.output('blob'));
