@@ -2506,10 +2506,10 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <form id="perangkat-form" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+            <form id="perangkat-form" onsubmit="window.savePerangkat(event)" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Rombel / Kelas</label>
-                    <select id="modal-perangkat-class" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition"></select>
+                    <select id="modal-perangkat-class" onchange="window.updateModalPerangkatMapelOptions()" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition"></select>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran</label>
@@ -2523,7 +2523,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Unggahan</label>
                     <select id="perangkat-type" onchange="window.handlePerangkatTypeChange()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
-                        <option value="file">Dokumen / File (Max 1MB)</option>
+                        <option value="file">Dokumen / File (Max 700KB)</option>
                         <option value="link">Tautan Eksternal (G-Drive, YouTube, dll)</option>
                     </select>
                 </div>
@@ -2532,7 +2532,9 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">Pilih File</label>
                     <input type="file" id="perangkat-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition cursor-pointer">
                     <input type="hidden" id="perangkat-file-base64">
-                    <p class="text-[10px] text-gray-400 mt-1">Format PDF, Word, Excel, PPT dibatasi maksimal 1MB.</p>
+                    <input type="hidden" id="perangkat-file-name">
+                    <p id="perangkat-file-status" class="text-[11px] text-emerald-600 font-medium mt-1 hidden"></p>
+                    <p class="text-[10px] text-gray-400 mt-1">Format PDF, Word, Excel, PPT dibatasi maksimal 700KB (batas penyimpanan database). Gunakan Tautan jika ukuran file lebih besar.</p>
                 </div>
 
                 <div id="perangkat-link-wrap" class="hidden">
@@ -2542,7 +2544,7 @@
 
                 <div class="pt-4 flex space-x-3">
                     <button type="button" onclick="window.closeModalPerangkat()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-lg font-medium transition active:scale-95">Batal</button>
-                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition shadow-md shadow-blue-500/20 active:scale-95">Simpan</button>
+                    <button type="submit" id="btn-submit-perangkat" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition shadow-md shadow-blue-500/20 active:scale-95">Simpan</button>
                 </div>
             </form>
         </div>
@@ -15639,11 +15641,12 @@
         };
 
         window.processFileBase64 = (id) => {
-            const item = window.appState.data.perangkat.find(p => p.id === id);
-            if (!item || !item.fileData) return null;
+            const item = (window.appState.data.perangkat || []).find(p => p.id === id);
+            if (!item || !item.fileData || !String(item.fileData).includes(',')) return null;
 
             const [meta, base64] = item.fileData.split(',');
-            const mimeString = meta.split(':')[1].split(';')[0];
+            const mimeMatch = meta.match(/:(.*?);/);
+            const mimeString = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
             const byteString = atob(base64);
             const ab = new ArrayBuffer(byteString.length);
             const ia = new Uint8Array(ab);
@@ -15661,7 +15664,7 @@
             else if(mimeString === 'application/vnd.ms-powerpoint') ext = '.ppt';
             else if(mimeString === 'application/vnd.openxmlformats-officedocument.presentationml.presentation') ext = '.pptx';
             
-            const filename = (item.title || 'Dokumen').replace(/[^a-zA-Z0-9]/g, '_') + ext;
+            const filename = item.fileName || ((item.title || 'Dokumen').replace(/[^a-zA-Z0-9]/g, '_') + ext);
             return { blob, mimeString, filename, rawData: item.fileData };
         };
 
@@ -15719,16 +15722,24 @@
             form.reset();
 
             document.getElementById('perangkat-file-base64').value = '';
+            const fileNameInput = document.getElementById('perangkat-file-name');
+            if (fileNameInput) fileNameInput.value = '';
+            const fileStatusEl = document.getElementById('perangkat-file-status');
+            if (fileStatusEl) {
+                fileStatusEl.textContent = '';
+                fileStatusEl.classList.add('hidden');
+            }
             
             const classSelect = document.getElementById('modal-perangkat-class');
-            const mapelSelect = document.getElementById('modal-perangkat-mapel');
+            const mainClassSelect = document.getElementById('perangkat-class');
+            const mainMapelSelect = document.getElementById('perangkat-mapel');
             
-            // Salin pilihan dropdown dari filter induk
-            classSelect.innerHTML = document.getElementById('perangkat-class').innerHTML;
-            mapelSelect.innerHTML = document.getElementById('perangkat-mapel').innerHTML;
-
-            classSelect.value = document.getElementById('perangkat-class').value;
-            mapelSelect.value = document.getElementById('perangkat-mapel').value;
+            // Salin pilihan rombel dari filter induk lalu perbarui daftar mapel sesuai rombel
+            if (classSelect && mainClassSelect) {
+                classSelect.innerHTML = mainClassSelect.innerHTML;
+                classSelect.value = mainClassSelect.value;
+            }
+            window.updateModalPerangkatMapelOptions(mainMapelSelect ? mainMapelSelect.value : null);
 
             window.handlePerangkatTypeChange();
 
@@ -15741,6 +15752,59 @@
                     content.classList.add('translate-y-0', 'md:scale-100');
                 }
             }, 10);
+        };
+
+        window.updateModalPerangkatMapelOptions = (presetMapelId = null) => {
+            const classSelect = document.getElementById('modal-perangkat-class');
+            const mapelSelect = document.getElementById('modal-perangkat-mapel');
+            if (!classSelect || !mapelSelect) return;
+
+            const selectedClassId = classSelect.value;
+            if (!selectedClassId) {
+                mapelSelect.innerHTML = `<option value="">-- Pilih Rombel Terlebih Dahulu --</option>`;
+                return;
+            }
+
+            const currentRombel = (window.appState.data.classes || []).find(c => c.id === selectedClassId);
+            const selectedClassName = currentRombel ? currentRombel.name : selectedClassId;
+
+            let mapels = [...(window.appState.data.mapel || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            const isSpecialWaka = window.appState.specialAccessMode === 'waka';
+            const isSpecialKepsek = window.appState.specialAccessMode === 'kepsek';
+
+            if (window.appState.role === 'staff' && !isSpecialWaka && !isSpecialKepsek) {
+                const me = window.appState.currentUser;
+                const myClassSchedules = (window.appState.data.schedules || []).filter(s => {
+                    const matchTeacher = window.isTeacherMatchingSchedule(me, s);
+                    const matchClass = (s.classId === selectedClassId || s.classId === 'all' ||
+                                       (s.className && String(s.className).trim().toLowerCase() === String(selectedClassName).trim().toLowerCase()));
+                    const matchCat = s.category === 'mapel' || !s.category;
+                    return matchTeacher && matchClass && matchCat;
+                });
+
+                const allowedMapelIds = new Set();
+                const allowedMapelNames = new Set();
+
+                myClassSchedules.forEach(s => {
+                    if (s.activityId && s.activityId.trim()) allowedMapelIds.add(String(s.activityId).trim());
+                    if (s.mapelId && s.mapelId.trim()) allowedMapelIds.add(String(s.mapelId).trim());
+                    if (s.activityName && s.activityName.trim()) allowedMapelNames.add(String(s.activityName).trim().toLowerCase());
+                    if (s.mapelName && s.mapelName.trim()) allowedMapelNames.add(String(s.mapelName).trim().toLowerCase());
+                });
+
+                mapels = mapels.filter(m =>
+                    (m.id && allowedMapelIds.has(String(m.id).trim())) ||
+                    (m.name && allowedMapelNames.has(String(m.name).trim().toLowerCase()))
+                );
+            }
+
+            mapelSelect.innerHTML = mapels.length > 0
+                ? `<option value="">-- Pilih Mapel --</option>` + mapels.map(m => `<option value="${m.id}">${m.name}</option>`).join('')
+                : `<option value="">-- Tidak ada mapel di rombel ini --</option>`;
+
+            if (presetMapelId && mapels.some(m => m.id === presetMapelId)) {
+                mapelSelect.value = presetMapelId;
+            }
         };
 
         window.closeModalPerangkat = () => {
@@ -15770,381 +15834,149 @@
             }
         };
 
-        // File compression logic for documents (Convert to Base64)
-        document.getElementById('perangkat-file')?.addEventListener('change', function(e) {
+        // Helper pembacaan file perangkat ke Base64 secara asinkron
+        window.readPerangkatFileAsDataURL = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (event) => resolve(event.target.result);
+            reader.onerror = () => reject(new Error('Gagal membaca file'));
+            reader.readAsDataURL(file);
+        });
+
+        // File validation & conversion logic for documents (Convert to Base64, max 700KB agar aman di Firestore 1MB limit)
+        document.getElementById('perangkat-file')?.addEventListener('change', async function(e) {
             const file = e.target.files[0];
+            const base64Input = document.getElementById('perangkat-file-base64');
+            const fileNameInput = document.getElementById('perangkat-file-name');
+            const fileStatusEl = document.getElementById('perangkat-file-status');
+
+            if (base64Input) base64Input.value = '';
+            if (fileNameInput) fileNameInput.value = '';
+            if (fileStatusEl) {
+                fileStatusEl.textContent = '';
+                fileStatusEl.classList.add('hidden');
+            }
+
             if (!file) return;
 
-            // Membatasi ukuran maksimal 1MB agar database tidak kepenuhan
-            if (file.size > 1 * 1024 * 1024) {
-                UI.showToast('Ukuran file maksimal 1MB. Silakan gunakan Tautan jika ukuran file terlalu besar.', 'error');
+            const MAX_BYTES = 700 * 1024; // 700KB raw -> ~933KB Base64 (< 1MB batas dokumen Firestore)
+            if (file.size > MAX_BYTES) {
+                UI.showToast('Ukuran file maksimal 700KB agar tersimpan aman. Silakan gunakan Tautan jika ukuran file lebih besar.', 'error');
                 this.value = '';
                 return;
             }
 
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                document.getElementById('perangkat-file-base64').value = event.target.result;
-            };
-            reader.readAsDataURL(file);
+            try {
+                const dataUrl = await window.readPerangkatFileAsDataURL(file);
+                if (base64Input) base64Input.value = dataUrl;
+                if (fileNameInput) fileNameInput.value = file.name;
+                if (fileStatusEl) {
+                    const sizeKB = Math.max(1, Math.round(file.size / 1024));
+                    fileStatusEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>File siap diunggah: ${file.name} (${sizeKB} KB)`;
+                    fileStatusEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                console.error("Read perangkat file error:", err);
+                UI.showToast('Gagal membaca file yang dipilih', 'error');
+                this.value = '';
+            }
         });
 
-        // ==========================================
-        // FITUR GRAFIK & ANALITIK (CHART.JS)
-        // ==========================================
-        window.chartInstances = {};
+        window.savePerangkat = async (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) {
+                return UI.showToast('Sesi autentikasi belum siap, silakan coba lagi', 'error');
+            }
 
-        window.onChartDateChange = () => {
-            window.syncDateRangePicker('chart-start-date', 'chart-end-date', 'chart-start-day-name', 'chart-end-day-name');
-            window.renderChartsData();
-        };
+            const classId = document.getElementById('modal-perangkat-class')?.value;
+            const mapelId = document.getElementById('modal-perangkat-mapel')?.value;
+            const title = document.getElementById('perangkat-title')?.value.trim();
+            const type = document.getElementById('perangkat-type')?.value || 'file';
 
-        window.initChartsView = () => {
-            window.syncDateRangePicker('chart-start-date', 'chart-end-date', 'chart-start-day-name', 'chart-end-day-name');
-            window.renderChartsData();
-        };
+            if (!classId || !mapelId) {
+                return UI.showToast('Silakan pilih rombel dan mata pelajaran terlebih dahulu', 'error');
+            }
+            if (!title) {
+                return UI.showToast('Judul / nama materi wajib diisi', 'error');
+            }
 
-        window.handleChartFilterChange = () => {
-            window.onChartDateChange();
-        };
-
-        window.renderChartsData = async () => {
-            const startDate = document.getElementById('chart-start-date')?.value;
-            const endDate = document.getElementById('chart-end-date')?.value;
-            if (!startDate || !endDate) return;
-
-            const dates = window.calculateDateRangeList(startDate, endDate);
-            if (dates.length === 0) return;
-
-            // Initialize wadah per tanggal
-            let dailyStudAtt = {}; 
-            let dailyStaffAtt = {};
-
-            dates.forEach(d => {
-                dailyStudAtt[d.str] = { total: 0, hadir: 0 };
-                dailyStaffAtt[d.str] = { total: 0, hadir: 0 };
-            });
+            const submitBtn = document.getElementById('btn-submit-perangkat');
+            const origText = submitBtn ? submitBtn.innerHTML : 'Simpan';
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...';
+                submitBtn.disabled = true;
+            }
 
             try {
-                // 1. Ambil data Absensi
-                const attQuery = query(collection(db, getColPath('attendance')), where('date', '>=', startDate), where('date', '<=', endDate));
-                const attDocs = await getDocs(attQuery);
-                
-                attDocs.forEach(docSnap => {
-                    const data = docSnap.data();
-                    const dateStr = data.date;
-                    if(!dailyStudAtt[dateStr]) return;
-
-                    const isStaff = data.classId === 'staff';
-                    const recs = data.records || {};
-                    
-                    Object.values(recs).forEach(studentMap => {
-                        Object.values(studentMap).forEach(status => {
-                            const s = String(status).charAt(0).toUpperCase();
-                            if (isStaff) {
-                                dailyStaffAtt[dateStr].total++;
-                                if(s === 'H') dailyStaffAtt[dateStr].hadir++;
-                            } else {
-                                dailyStudAtt[dateStr].total++;
-                                if(s === 'H') dailyStudAtt[dateStr].hadir++;
-                            }
-                        });
-                    });
-                });
-
-                // 2. Ambil data Penanganan
-                const penangananQuery = query(collection(db, getColPath('penanganan')), where('date', '>=', startDate), where('date', '<=', endDate));
-                const penangananDocs = await getDocs(penangananQuery);
-                let dailyPenanganan = {};
-                penangananDocs.forEach(docSnap => {
-                    const data = docSnap.data();
-                    const dateStr = data.date;
-                    if(!dailyPenanganan[dateStr]) dailyPenanganan[dateStr] = 0;
-                    dailyPenanganan[dateStr]++;
-                });
-
-                // Menghitung array untuk dirender ke grafik
-                const xLabels = dates.map(d => d.label);
-                
-                const studAttData = dates.map(d => {
-                    const dayData = dailyStudAtt[d.str];
-                    return dayData.total > 0 ? Math.round((dayData.hadir / dayData.total) * 100) : 0;
-                });
-
-                const staffAttData = dates.map(d => {
-                    const dayData = dailyStaffAtt[d.str];
-                    return dayData.total > 0 ? Math.round((dayData.hadir / dayData.total) * 100) : 0;
-                });
-
-                // 3. Ambil data Nilai Keseluruhan (Sumbu X tetap kategori)
-                let gradeSums = { tugas:0, lisan:0, uh:0, uas:0, praktek:0, pkl:0 };
-                let gradeCounts = { tugas:0, lisan:0, uh:0, uas:0, praktek:0, pkl:0 };
-                
-                const gradesDocs = await getDocs(collection(db, getColPath('grades')));
-                gradesDocs.forEach(docSnap => {
-                    const recs = docSnap.data().records || {};
-                    Object.values(recs).forEach(marks => {
-                        Object.keys(gradeSums).forEach(cat => {
-                            if (marks[cat] && !isNaN(marks[cat])) {
-                                gradeSums[cat] += Number(marks[cat]);
-                                gradeCounts[cat]++;
-                            }
-                        });
-                    });
-                });
-
-                const gradeAverages = Object.keys(gradeSums).map(k => gradeCounts[k] ? (gradeSums[k] / gradeCounts[k]).toFixed(1) : 0);
-
-                // Render Chart: Kehadiran Siswa
-                window.renderSingleChart(
-                    'chart-attendance-student', 
-                    'line', 
-                    xLabels, 
-                    studAttData, 
-                    '#3b82f6', // blue-500
-                    'Kehadiran Siswa (%)',
-                    100
-                );
-
-                // Render Chart: Kehadiran Staf
-                window.renderSingleChart(
-                    'chart-attendance-staff', 
-                    'line', 
-                    xLabels, 
-                    staffAttData, 
-                    '#0891b2', // cyan-600
-                    'Kehadiran Staf (%)',
-                    100
-                );
-
-                // Render Chart: Nilai
-                window.renderSingleChart(
-                    'chart-grades', 
-                    'line', 
-                    ['Tugas', 'Lisan', 'UH', 'UAS', 'Praktek', 'PKL'], 
-                    gradeAverages, 
-                    '#4f46e5', // indigo-600
-                    'Rata-rata Nilai Keseluruhan (1-100)',
-                    100
-                );
-
-                // Simpan cache data ringkasan analitik untuk ekspor PDF
-                window._lastChartAnalysis = {
-                    startDate,
-                    endDate,
-                    dates,
-                    xLabels,
-                    studAttData,
-                    staffAttData,
-                    gradeAverages,
-                    dailyPenanganan
+                const payload = {
+                    classId,
+                    mapelId,
+                    title,
+                    type,
+                    uploadedBy: window.appState.currentUser?.name || (window.appState.role === 'admin' ? 'Administrator' : 'Guru'),
+                    academicYear: window.getActiveAcademicYear(),
+                    createdAt: Date.now()
                 };
 
+                if (type === 'file') {
+                    const fileInput = document.getElementById('perangkat-file');
+                    let fileData = document.getElementById('perangkat-file-base64')?.value || '';
+                    let fileName = document.getElementById('perangkat-file-name')?.value || '';
+
+                    if (!fileData && fileInput?.files?.[0]) {
+                        const file = fileInput.files[0];
+                        const MAX_BYTES = 700 * 1024;
+                        if (file.size > MAX_BYTES) {
+                            UI.showToast('Ukuran file maksimal 700KB. Gunakan Tautan jika ukuran file lebih besar.', 'error');
+                            return;
+                        }
+                        fileData = await window.readPerangkatFileAsDataURL(file);
+                        fileName = file.name;
+                    }
+
+                    if (!fileData) {
+                        UI.showToast('Silakan pilih file dokumen terlebih dahulu', 'error');
+                        return;
+                    }
+
+                    payload.fileData = fileData;
+                    payload.fileName = fileName || `${title.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
+                } else {
+                    const linkUrl = document.getElementById('perangkat-link')?.value.trim();
+                    if (!linkUrl) {
+                        UI.showToast('Silakan masukkan URL / tautan terlebih dahulu', 'error');
+                        return;
+                    }
+                    payload.url = linkUrl;
+                }
+
+                await addDoc(collection(db, getColPath('perangkat')), payload);
+                UI.showToast('Perangkat pembelajaran berhasil diunggah');
+
+                // Sinkronkan filter tampilan utama agar file yang baru diunggah langsung terlihat
+                const mainClassSelect = document.getElementById('perangkat-class');
+                const mainMapelSelect = document.getElementById('perangkat-mapel');
+                if (mainClassSelect && mainClassSelect.value !== classId) {
+                    mainClassSelect.value = classId;
+                    window.updatePerangkatMapelOptions();
+                }
+                if (mainMapelSelect) {
+                    mainMapelSelect.value = mapelId;
+                }
+
+                window.closeModalPerangkat();
+                window.renderPerangkatCards();
             } catch (err) {
-                console.error("Error fetching charts data:", err);
-            }
-        };
-
-        window.exportChartsPDF = async () => {
-            if (!window.jspdf) {
-                return UI.showToast("Pustaka PDF belum siap, silakan coba lagi", "error");
-            }
-
-            const analysis = window._lastChartAnalysis;
-            if (!analysis || !analysis.dates || analysis.dates.length === 0) {
-                return UI.showToast("Data grafik belum dimuat atau kosong", "error");
-            }
-
-            const btn = document.getElementById('btn-export-charts');
-            const origText = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm"></i> <span>Menyiapkan PDF...</span>';
-                btn.disabled = true;
-            }
-
-            try {
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF('p', 'mm', 'a4');
-                const schoolName = window.appState.data.profile?.name || 'Sekolah Darussalam';
-
-                // Hitung Rata-rata & Ringkasan Metrik
-                const validStud = analysis.studAttData.filter(v => v > 0);
-                const avgStud = validStud.length > 0 ? Math.round(validStud.reduce((a, b) => a + b, 0) / validStud.length) : 0;
-
-                const validStaff = analysis.staffAttData.filter(v => v > 0);
-                const avgStaff = validStaff.length > 0 ? Math.round(validStaff.reduce((a, b) => a + b, 0) / validStaff.length) : 0;
-
-                const validGrades = analysis.gradeAverages.map(Number).filter(v => v > 0);
-                const avgGrades = validGrades.length > 0 ? (validGrades.reduce((a, b) => a + b, 0) / validGrades.length).toFixed(1) : '0';
-
-                // Hitung total pelanggaran/kasus penanganan
-                let totalPelanggaran = 0;
-                if (analysis.dailyPenanganan) {
-                    Object.values(analysis.dailyPenanganan).forEach(v => { totalPelanggaran += Number(v || 0); });
+                console.error("Save perangkat error:", err);
+                const msg = String(err?.message || '').toLowerCase();
+                if (msg.includes('size') || msg.includes('longer than')) {
+                    UI.showToast('Ukuran file terlalu besar untuk disimpan langsung. Silakan gunakan Tautan Eksternal.', 'error');
+                } else {
+                    UI.showToast('Gagal mengunggah perangkat pembelajaran', 'error');
                 }
-
-                // ==================== HALAMAN 1: HEADER, REKAPITULASI, DAN GRAFIK ====================
-                // Header Laporan
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(16);
-                doc.setTextColor(30, 41, 59);
-                doc.text(schoolName.toUpperCase(), 105, 15, { align: "center" });
-
-                doc.setFontSize(12);
-                doc.text("LAPORAN ANALITIK KEHADIRAN & AKADEMIK", 105, 22, { align: "center" });
-
-                doc.setFont("helvetica", "normal");
-                doc.setFontSize(9);
-                doc.setTextColor(100, 116, 139);
-                doc.text(`Periode Pemantauan: ${analysis.startDate} s/d ${analysis.endDate} | Dicetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, 105, 27, { align: "center" });
-
-                doc.setDrawColor(203, 213, 225);
-                doc.setLineWidth(0.5);
-                doc.line(14, 30, 196, 30);
-
-                // Tabel 1: Rekapitulasi Rata-rata Ringkasan
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(11);
-                doc.setTextColor(15, 23, 42);
-                doc.text("1. Rekapitulasi Indikator Utama", 14, 37);
-
-                const summaryTableData = [
-                    ["Rata-rata Kehadiran Siswa", `${avgStud}%`, avgStud >= 85 ? "Sangat Baik" : (avgStud >= 75 ? "Cukup Baik" : "Perlu Perhatian")],
-                    ["Rata-rata Kehadiran Staf & Guru", `${avgStaff}%`, avgStaff >= 90 ? "Sangat Disiplin" : (avgStaff >= 80 ? "Disiplin" : "Kurang Optimal")],
-                    ["Rata-rata Nilai Akademik Gabungan", `${avgGrades} / 100`, Number(avgGrades) >= 80 ? "Tuntas Unggul" : (Number(avgGrades) >= 70 ? "Tuntas KKM" : "Perlu Remidial")],
-                    ["Total Catatan Penanganan Siswa", `${totalPelanggaran} Kasus`, totalPelanggaran === 0 ? "Kondusif & Tertib" : "Telah Diberikan Solusi"]
-                ];
-
-                doc.autoTable({
-                    head: [["Indikator Evaluasi", "Pencapaian Rata-Rata", "Status Capaian"]],
-                    body: summaryTableData,
-                    startY: 40,
-                    styles: { fontSize: 8.5, cellPadding: 2.5 },
-                    headStyles: { fillColor: [37, 99, 235], halign: 'center' },
-                    columnStyles: { 0: { cellWidth: 95 }, 1: { halign: 'center', fontStyle: 'bold', cellWidth: 45 }, 2: { halign: 'center', cellWidth: 42 } }
-                });
-
-                // Tabel 2: Rincian Nilai per Kategori Asesmen
-                const gradeCatLabels = ['Tugas', 'Lisan', 'UH', 'UAS', 'Praktek', 'PKL'];
-                const gradeRow = gradeCatLabels.map((cat, i) => `${cat}: ${analysis.gradeAverages[i] || 0}`);
-                
-                doc.autoTable({
-                    head: [["Rincian Capaian Asesmen Akademik Keseluruhan (Skala 1 - 100)"]],
-                    body: [[gradeRow.join("    |    ")]],
-                    startY: doc.lastAutoTable.finalY + 4,
-                    styles: { fontSize: 8, cellPadding: 2, halign: 'center', textColor: [51, 65, 85] },
-                    headStyles: { fillColor: [79, 70, 229], halign: 'center' }
-                });
-
-                // Lampiran 2 Grafik di Halaman 1
-                let nextY = doc.lastAutoTable.finalY + 6;
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(11);
-                doc.setTextColor(15, 23, 42);
-                doc.text("2. Visualisasi Grafik Tren Harian", 14, nextY);
-                nextY += 3;
-
-                const chartStudent = document.getElementById('chart-attendance-student');
-                const chartStaff = document.getElementById('chart-attendance-staff');
-                const chartGrades = document.getElementById('chart-grades');
-
-                // Render Chart Siswa & Chart Staf
-                if (chartStudent && chartStaff) {
-                    const imgStud = chartStudent.toDataURL('image/png', 1.0);
-                    const imgStaff = chartStaff.toDataURL('image/png', 1.0);
-
-                    doc.setFontSize(9);
-                    doc.setFont("helvetica", "bold");
-                    doc.setTextColor(37, 99, 235);
-                    doc.text("A. Tren Kehadiran Siswa (%)", 14, nextY + 4);
-                    doc.addImage(imgStud, 'PNG', 14, nextY + 6, 88, 48);
-
-                    doc.setTextColor(8, 145, 178);
-                    doc.text("B. Tren Kehadiran Staf & Guru (%)", 106, nextY + 4);
-                    doc.addImage(imgStaff, 'PNG', 106, nextY + 6, 88, 48);
-                }
-
-                // ==================== HALAMAN 2: GRAFIK LANJUTAN & KESIMPULAN ====================
-                doc.addPage();
-
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(11);
-                doc.setTextColor(15, 23, 42);
-                doc.text("2. Visualisasi Grafik Tren Harian (Lanjutan)", 14, 18);
-
-                if (chartGrades) {
-                    const imgGrades = chartGrades.toDataURL('image/png', 1.0);
-
-                    doc.setFontSize(9);
-                    doc.setFont("helvetica", "bold");
-                    doc.setTextColor(79, 70, 229);
-                    doc.text("C. Rata-rata Capaian Nilai Akademik", 14, 25);
-                    doc.addImage(imgGrades, 'PNG', 14, 27, 180, 48);
-                }
-
-                // Bagian 3: Kesimpulan & Analisis Evaluatif
-                const conclusionY = 84;
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(11);
-                doc.setTextColor(15, 23, 42);
-                doc.text("3. Kesimpulan Analisis & Rekomendasi Sekolah", 14, conclusionY);
-
-                doc.setFont("helvetica", "normal");
-                doc.setFontSize(8.5);
-                doc.setTextColor(51, 65, 85);
-
-                const studVerdict = avgStud >= 85 
-                    ? `Kehadiran peserta didik selama periode ini menunjukkan stabilitas yang sangat memuaskan (${avgStud}%), mencerminkan motivasi dan ketertiban belajar yang terpelihara dengan baik.`
-                    : `Tingkat kehadiran peserta didik tercatat rata-rata ${avgStud}%. Perlu dilakukan koordinasi berkelanjutan bersama wali kelas dan guru BP untuk memantau peserta didik dengan presensi rendah.`;
-
-                const staffVerdict = avgStaff >= 85
-                    ? `Kehadiran staf pendidik dan tenaga kependidikan berjalan sangat disiplin (${avgStaff}%), menjamin kelancaran seluruh jam pembelajaran tatap muka terjadwal.`
-                    : `Kehadiran staf dan guru tercatat rata-rata ${avgStaff}%. Pemanfaatan sistem guru pengganti (inval) telah membantu menutup kekosongan jam belajar mengajar.`;
-
-                const academicVerdict = Number(avgGrades) >= 75
-                    ? `Hasil capaian nilai akademik gabungan (${avgGrades}) berada di atas Kriteria Ketuntasan Minimal (KKM). Kategori nilai tertinggi dan terendah dapat dijadikan acuan penyusunan modul tindak lanjut.`
-                    : `Capaian rata-rata nilai akademik gabungan (${avgGrades}) menunjukkan beberapa kompetensi dan tugas membutuhkan penguatan melalui program remedial serta pengayaan materi.`;
-
-                const conclusionTexts = [
-                    `a. Aspek Kehadiran Siswa: ${studVerdict}`,
-                    `b. Aspek Kehadiran Guru/Staf: ${staffVerdict}`,
-                    `c. Aspek Nilai Akademik: ${academicVerdict}`,
-                    `d. Rekomendasi: Sekolah disarankan mempertahankan monitoring harian berbasis barcode/digital dan mengoptimalkan kolaborasi wali kelas dalam penanganan berkala.`
-                ];
-
-                let curY = conclusionY + 6;
-                conclusionTexts.forEach(para => {
-                    const splitText = doc.splitTextToSize(para, 182);
-                    doc.text(splitText, 14, curY);
-                    curY += (splitText.length * 4.2) + 2;
-                });
-
-                // Tanda Tangan Pengesahan
-                const signY = Math.min(curY + 10, 240);
-                const issueDate = new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
-                const city = window.appState.data.profile?.kabupaten || 'Malang';
-
-                doc.setFont("helvetica", "normal");
-                doc.setFontSize(9);
-                doc.setTextColor(30, 41, 59);
-                doc.text(`${city}, ${issueDate}`, 145, signY);
-                doc.text("Mengetahui,", 145, signY + 5);
-                doc.text("Kepala Sekolah", 145, signY + 10);
-
-                doc.setFont("helvetica", "bold");
-                doc.text("_______________________", 145, signY + 32);
-                doc.setFont("helvetica", "normal");
-                doc.text(`NIP / NBM: -`, 145, signY + 37);
-
-                doc.save(`Laporan_Analitik_${analysis.startDate}_sd_${analysis.endDate}.pdf`);
-                UI.showToast("Ekspor Laporan PDF Grafik berhasil");
-            } catch (err) {
-                console.error("Export Charts PDF error:", err);
-                UI.showToast("Gagal mengekspor laporan PDF grafik", "error");
             } finally {
-                if (btn) {
-                    btn.innerHTML = origText;
-                    btn.disabled = false;
+                if (submitBtn) {
+                    submitBtn.innerHTML = origText;
+                    submitBtn.disabled = false;
                 }
             }
         };
