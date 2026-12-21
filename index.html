@@ -8055,6 +8055,11 @@
         };
 
         window.setGrade = (studentId, cat, val) => {
+            if (val !== '' && !isNaN(val) && (Number(val) < 0 || Number(val) > 100)) {
+                UI.showToast('Nilai harus 0 sampai 100', 'error');
+                window.renderGradesTable();
+                return;
+            }
             if (!window.currentGradesState[studentId]) window.currentGradesState[studentId] = {};
             window.currentGradesState[studentId][cat] = val;
 
@@ -17512,6 +17517,49 @@
             window.loadGradesData();
         };
 
+        // Ambil dokumen nilai TERBARU dari server; cache hanya cadangan (offline / simpan gagal)
+        const pendingGradeSaves = {};
+        const failedGradeSaves = new Set();
+        window.fetchGradeDoc = async (key) => {
+            if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
+            const cache = window.appState.data.gradesRecords;
+            await pendingGradeSaves[key];
+            if (auth.currentUser && !failedGradeSaves.has(key)) {
+                try {
+                    const snap = await getDoc(doc(db, getColPath('grades'), key));
+                    if (snap.exists() && snap.data().records) cache[key] = snap.data().records;
+                } catch (e) { console.warn("Fetch grades error:", e); }
+            }
+            return cache[key] || null;
+        };
+
+        // Cari nilai PKL siswa di semua dokumen PKL (semester & rombel mana pun)
+        window.findPklScore = async (studentId, classId, semester) => {
+            const docs = {};
+            for (const sem of ['ganjil', 'genap']) {
+                const key = `${sem}_${classId}_pkl_umum`;
+                const records = await window.fetchGradeDoc(key);
+                if (records) docs[key] = { records, semester: sem, classId, updatedAt: 0 };
+            }
+            try {
+                const snap = await getDocs(query(collection(db, getColPath('grades')), where('mapelId', '==', 'pkl_umum')));
+                snap.forEach(d => {
+                    const data = d.data();
+                    // dokumen rombel sendiri sudah diambil di atas, cukup pakai waktunya
+                    if (docs[d.id]) docs[d.id].updatedAt = data.updatedAt || 0;
+                    else if (data.records) docs[d.id] = data;
+                });
+            } catch (e) { console.warn("Fetch PKL error:", e); }
+            const filled = Object.values(docs).filter(d => {
+                const v = d.records[studentId]?.pkl;
+                return v !== undefined && v !== '' && !isNaN(v);
+            });
+            // Utamakan semester yang dicetak, lalu rombel siswa, lalu yang terbaru
+            const rank = d => (d.semester === semester ? 2 : 0) + (d.classId === classId ? 1 : 0);
+            filled.sort((a, b) => rank(b) - rank(a) || (b.updatedAt || 0) - (a.updatedAt || 0));
+            return filled[0]?.records[studentId].pkl;
+        };
+
         window.loadGradesData = async () => {
             const classId = document.getElementById('grades-class')?.value;
             const mapelId = window.currentGradeCategory === 'pkl' ? 'pkl_umum' : document.getElementById('grades-mapel')?.value;
@@ -17523,21 +17571,10 @@
 
             const docKey = `${window.currentSemester}_${classId}_${mapelId}`;
             window.currentGradesState = {};
-
-            if (window.appState.data.gradesRecords && window.appState.data.gradesRecords[docKey]) {
-                window.currentGradesState = JSON.parse(JSON.stringify(window.appState.data.gradesRecords[docKey]));
-            } else {
-                try {
-                    const snap = await getDoc(doc(db, getColPath('grades'), docKey));
-                    if (snap.exists() && snap.data().records) {
-                        window.currentGradesState = snap.data().records;
-                        if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
-                        window.appState.data.gradesRecords[docKey] = window.currentGradesState;
-                    }
-                } catch (e) {
-                    console.warn("Fetch grades error:", e);
-                }
-            }
+            const reqId = window._gradeReqId = (window._gradeReqId || 0) + 1;
+            const records = await window.fetchGradeDoc(docKey);
+            if (reqId !== window._gradeReqId) return; // pilihan sudah berganti
+            if (records) window.currentGradesState = JSON.parse(JSON.stringify(records));
 
             window.renderGradesTable();
         };
@@ -17552,19 +17589,26 @@
             if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
             window.appState.data.gradesRecords[docKey] = JSON.parse(JSON.stringify(window.currentGradesState));
 
-            try {
-                if (auth.currentUser) {
-                    await setDoc(doc(db, getColPath('grades'), docKey), {
-                        semester: window.currentSemester,
-                        classId: classId,
-                        mapelId: mapelId,
-                        records: window.currentGradesState,
-                        updatedAt: Date.now()
-                    }, { merge: true });
+            const payload = {
+                semester: window.currentSemester,
+                classId: classId,
+                mapelId: mapelId,
+                records: JSON.parse(JSON.stringify(window.currentGradesState)),
+                updatedAt: Date.now()
+            };
+            const task = (async () => {
+                try {
+                    if (!auth.currentUser) throw new Error('Belum terautentikasi');
+                    await setDoc(doc(db, getColPath('grades'), docKey), payload, { merge: true });
+                    failedGradeSaves.delete(docKey);
+                } catch (err) {
+                    failedGradeSaves.add(docKey);
+                    console.warn("Auto save grades error:", err);
+                    UI.showToast('Nilai BELUM tersimpan ke server. Periksa koneksi lalu isi ulang.', 'error');
                 }
-            } catch (err) {
-                console.warn("Auto save grades error:", err);
-            }
+            })();
+            pendingGradeSaves[docKey] = task;
+            await task;
         };
 
         // ==========================================
@@ -18983,7 +19027,14 @@
                         }
                     }
                 });
-            const mapels = Array.from(scheduledMapelsMap.values());
+            // Sertakan mapel yang sudah dinilai walau belum ada di jadwal kelas
+    await Promise.all(allMasterMapels.filter(m => !scheduledMapelsMap.has(m.id)).map(async m => {
+        const rec = (await window.fetchGradeDoc(`${semester}_${student.classId}_${m.id}`))?.[studentId];
+        if (rec && Object.entries(rec).some(([k, v]) => /^(tugas|lisan|uh|praktek|uas)\d*$/.test(k) && v !== '' && !isNaN(v))) {
+            scheduledMapelsMap.set(m.id, m);
+        }
+    }));
+    const mapels = Array.from(scheduledMapelsMap.values());
 
             // Ambil daftar Ekstrakurikuler unik sesuai jadwal kelas siswa (memperhatikan Kode Ekskul)
             const scheduledEkskulsMap = new Map();
@@ -19042,22 +19093,11 @@
                 let marks = null;
                 let colLingkup = {};
 
-                if (window.appState.data.gradesRecords && window.appState.data.gradesRecords[docKey]) {
-                    const docObj = window.appState.data.gradesRecords[docKey];
-                    marks = docObj[studentId] || null;
-                    colLingkup = docObj;
-                } else {
-                    try {
-                        const snap = await getDoc(doc(db, getColPath('grades'), docKey));
-                        if (snap.exists() && snap.data().records) {
-                            const docObj = snap.data().records;
-                            marks = docObj[studentId] || null;
-                            colLingkup = docObj;
-                            if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
-                            window.appState.data.gradesRecords[docKey] = docObj;
-                        }
-                    } catch (e) {}
-                }
+                const docObj = await window.fetchGradeDoc(docKey);
+        if (docObj) {
+            marks = docObj[studentId] || null;
+            colLingkup = docObj;
+        }
 
                 // Kumpulkan seluruh nilai kepribadian yang diinput guru pada mapel ini
                 if (marks) {
@@ -19082,9 +19122,10 @@
                 let totalMarks = [];
                 if (marks) {
                     const gatherAvg = (prefix) => {
-                        const arr = [1,2,3,4,5,6,7,8].map(n => marks[`${prefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
+                        const colTotal = Math.max(8, window.getCategoryTPList(colLingkup, prefix).length);
+                const arr = Array.from({ length: colTotal }, (_, i) => i + 1).map(n => marks[`${prefix}${n}`]).filter(v => v !== undefined && v !== '' && !isNaN(v)).map(Number);
                         if (arr.length > 0) return arr.reduce((a, b) => a + b, 0) / arr.length;
-                        if (marks[prefix] && !isNaN(marks[prefix])) return Number(marks[prefix]);
+                        if (marks[prefix] !== undefined && marks[prefix] !== '' && !isNaN(marks[prefix])) return Number(marks[prefix]);
                         return null;
                     };
 
@@ -19092,8 +19133,8 @@
                     const avgL = gatherAvg('lisan');
                     const avgU = gatherAvg('uh');
                     const avgP = gatherAvg('praktek');
-                    const uas = (marks.uas && !isNaN(marks.uas)) ? Number(marks.uas) : null;
-                    const pkl = (marks.pkl && !isNaN(marks.pkl)) ? Number(marks.pkl) : null;
+                    const uas = (marks.uas !== undefined && marks.uas !== '' && !isNaN(marks.uas)) ? Number(marks.uas) : null;
+                    const pkl = (marks.pkl !== undefined && marks.pkl !== '' && !isNaN(marks.pkl)) ? Number(marks.pkl) : null;
 
                     [avgT, avgL, avgU, uas, avgP, pkl].forEach(val => {
                         if (val !== null) totalMarks.push(val);
@@ -19167,7 +19208,7 @@
                 let para1 = '';
                 let para2 = '';
 
-                if (finalScore === 0) {
+                if (totalMarks.length === 0) {
                     para1 = `${studentNameProper} belum memiliki catatan asesmen ketercapaian kompetensi pembelajaran.`;
                     para2 = `${studentNameProper} membutuhkan bimbingan menyeluruh dalam seluruh lingkup materi pembelajaran ${mapelNameProper}.`;
                 } else {
@@ -19201,31 +19242,14 @@
                 avgKepribadianLetter = kepribadianScoreToLetter[avgKepScore] || '-';
             }
 
-            // Ambil Nilai PKL khusus untuk Kelas XII pada Semester Genap
-            const isClassXII = String(rombel?.level || '').toUpperCase() === 'XII' || String(rombel?.name || '').toUpperCase().startsWith('XII');
-            const isGenapSemester = String(semester || '').toLowerCase() === 'genap';
-            let pklDisplayVal = '-';
-            let pklDesc = '-';
+            // Ambil Nilai PKL khusus untuk Kelas XII di semua semester
+const isClassXII = String(rombel?.level || '').toUpperCase() === 'XII' || String(rombel?.name || '').toUpperCase().startsWith('XII');
+const semesterKey = String(semester || '').trim().toLowerCase();
+let pklDisplayVal = '-';
+let pklDesc = '-';
 
-            if (isClassXII && isGenapSemester) {
-                const pklDocKey = `genap_${student.classId}_pkl_umum`;
-                let pklRecord = null;
-
-                if (window.appState.data.gradesRecords && window.appState.data.gradesRecords[pklDocKey]) {
-                    pklRecord = window.appState.data.gradesRecords[pklDocKey][studentId] || null;
-                } else {
-                    try {
-                        const snap = await getDoc(doc(db, getColPath('grades'), pklDocKey));
-                        if (snap.exists() && snap.data().records) {
-                            const docObj = snap.data().records;
-                            pklRecord = docObj[studentId] || null;
-                            if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
-                            window.appState.data.gradesRecords[pklDocKey] = docObj;
-                        }
-                    } catch (e) {}
-                }
-
-                const rawPkl = pklRecord?.pkl;
+if (isClassXII && semesterKey) {
+    const rawPkl = await window.findPklScore(studentId, student.classId, semesterKey);
                 if (rawPkl !== undefined && rawPkl !== '' && !isNaN(rawPkl)) {
                     const pklNum = Number(rawPkl);
                     pklDisplayVal = `${pklNum}`;
@@ -19365,19 +19389,7 @@
                     const ekskulDocKey = `${semester}_${student.classId}_${ek.id}`;
                     let ekskulRecord = null;
 
-                    if (window.appState.data.gradesRecords && window.appState.data.gradesRecords[ekskulDocKey]) {
-                        ekskulRecord = window.appState.data.gradesRecords[ekskulDocKey][studentId] || null;
-                    } else {
-                        try {
-                            const snap = await getDoc(doc(db, getColPath('grades'), ekskulDocKey));
-                            if (snap.exists() && snap.data().records) {
-                                const docObj = snap.data().records;
-                                ekskulRecord = docObj[studentId] || null;
-                                if (!window.appState.data.gradesRecords) window.appState.data.gradesRecords = {};
-                                window.appState.data.gradesRecords[ekskulDocKey] = docObj;
-                            }
-                        } catch (e) {}
-                    }
+                    ekskulRecord = (await window.fetchGradeDoc(ekskulDocKey))?.[studentId] || null;
 
                     const predikat = (ekskulRecord && ekskulRecord.ekskul_predikat) ? ekskulRecord.ekskul_predikat : '';
 
@@ -19502,49 +19514,50 @@
             // Lanjutkan langsung tepat di bawah tabel nilai tanpa loncat halaman paksa
             let curY = doc.lastAutoTable.finalY + 4;
 
-            // Tabel Nilai Praktik Kerja Lapangan (PKL) khusus Kelas XII Semester Genap
-            if (isClassXII && isGenapSemester) {
-                if (curY + 24 > 287) {
-                    doc.addPage();
-                    curY = 14;
-                }
+            // Tabel Nilai Praktik Kerja Lapangan (PKL) khusus Kelas XII di semua semester
+if (isClassXII) {
+    if (curY + 24 > 287) {
+        doc.addPage();
+        curY = 14;
+    }
 
-                doc.autoTable({
-                    head: [
-                        [{ content: "Nilai Praktik Kerja Lapangan (PKL)", colSpan: 2, styles: { halign: 'center', fontStyle: 'bold' } }],
-                        ["Nilai", "Keterangan"]
-                    ],
-                    body: [
-                        [pklDisplayVal, pklDesc]
-                    ],
-                    startY: curY,
-                    theme: 'grid',
-                    pageBreak: 'avoid',
-                    rowPageBreak: 'avoid',
-                    margin: { top: 10, bottom: 10, left: 14, right: 14 },
-                    styles: {
-                        font: 'times',
-                        fontSize: 8,
-                        textColor: [20, 20, 20],
-                        lineColor: [40, 40, 40],
-                        lineWidth: 0.25,
-                        cellPadding: 2,
-                        overflow: 'linebreak'
-                    },
-                    headStyles: {
-                        fillColor: [245, 245, 245],
-                        textColor: [20, 20, 20],
-                        fontStyle: 'bold',
-                        halign: 'center'
-                    },
-                    columnStyles: {
-                        0: { cellWidth: 32, halign: 'center', valign: 'middle', fontStyle: 'bold' },
-                        1: { cellWidth: 150, valign: 'middle' }
-                    }
-                });
+    doc.autoTable({
+        head: [
+            [{ content: "Nilai Praktik Kerja Lapangan (PKL)", colSpan: 2, styles: { halign: 'center', fontStyle: 'bold' } }],
+            ["Nilai", "Keterangan"]
+        ],
+        body: [
+            [pklDisplayVal, pklDesc]
+        ],
+        startY: curY,
+        theme: 'grid',
+        pageBreak: 'avoid',
+        rowPageBreak: 'avoid',
+        margin: { top: 10, bottom: 10, left: 14, right: 14 },
+        styles: {
+            font: 'times',
+            fontSize: 8,
+            textColor: [20, 20, 20],
+            lineColor: [40, 40, 40],
+            lineWidth: 0.25,
+            cellPadding: 2,
+            overflow: 'linebreak'
+        },
+        headStyles: {
+            fillColor: [245, 245, 245],
+            textColor: [20, 20, 20],
+            fontStyle: 'bold',
+            halign: 'center'
+        },
+        columnStyles: {
+            0: { cellWidth: 32, halign: 'center', valign: 'middle', fontStyle: 'bold' },
+            1: { cellWidth: 150, valign: 'middle' }
+        }
+    });
 
-                curY = doc.lastAutoTable.finalY + 4;
-            }
+    curY = doc.lastAutoTable.finalY + 4;
+}
+
 
             // Tabel Ekstrakurikuler (mengalir mengisi ruang hingga batas margin bawah)
             doc.autoTable({
